@@ -1,0 +1,8 @@
+# Ключи — только на твоём компьютере
+.env
+
+# Служебное
+node_modules/
+Claude outputs/
+.DS_Store
+Thumbs.db

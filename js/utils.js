@@ -1,0 +1,73 @@
+/*
+ * Общие помощники для страниц «Стримы» (js/streams.js, js/catalog.js, js/content.js).
+ */
+window.Zhmil = (function () {
+   // Для сравнения и поиска: "Жмиль Подкаст (х/ф Ёлки)" → "жмиль подкаст х ф елки"
+   function simplify(text) {
+      return String(text || "")
+         .toLowerCase()
+         .replace(/ё/g, "е")
+         .replace(/[^a-zа-я0-9]+/g, " ")
+         .trim();
+   }
+
+   function escapeHtml(text) {
+      return String(text)
+         .replace(/&/g, "&amp;")
+         .replace(/</g, "&lt;")
+         .replace(/>/g, "&gt;")
+         .replace(/"/g, "&quot;");
+   }
+
+   // 5025 → "1:23:45"
+   function formatTime(seconds) {
+      seconds = Math.max(0, Math.floor(seconds || 0));
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = seconds % 60;
+      return (h ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(s).padStart(2, "0");
+   }
+
+   // "1:23:45" → 5025
+   function toSeconds(time) {
+      if (!time) return 0;
+      const parts = String(time).trim().split(":").map(Number);
+      if (parts.some(isNaN)) return 0;
+      return parts.reduce((total, part) => total * 60 + part, 0);
+   }
+
+   // "2026-11-19" → "19 ноября 2026"
+   function formatDate(date) {
+      if (!/^\d{4}-\d{2}-\d{2}/.test(date || "")) return date || "";
+      const d = new Date(date.slice(0, 10) + "T12:00:00");
+      return d
+         .toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
+         .replace(" г.", "");
+   }
+
+   function plural(n, one, few, many) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return one;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+      return many;
+   }
+
+   function readStore(key) {
+      try {
+         return JSON.parse(localStorage.getItem(key)) || {};
+      } catch (e) {
+         return {};
+      }
+   }
+
+   function writeStore(key, value) {
+      try {
+         localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+         // нет доступа к хранилищу — просто не запомним
+      }
+   }
+
+   return { simplify, escapeHtml, formatTime, toSeconds, formatDate, plural, readStore, writeStore };
+})();
