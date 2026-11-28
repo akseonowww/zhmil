@@ -17,7 +17,7 @@
  * всё уже собранное сохранится.
  */
 (async function collectStreams() {
-   const CACHE_KEY = "zhmil.collector.v1";
+   const CACHE_KEY = "zhmil.collector.v2";
    const SCROLL_PAUSE = 1200; // мс между прокрутками
    const DETAILS_PAUSE = 700; // мс между заходами в видео, чтобы VK не ругался
    const EMPTY_SCROLLS_TO_STOP = 6; // столько прокруток подряд без новых видео — конец канала
@@ -28,6 +28,10 @@
       return;
    }
 
+   const vkAccessToken = window.prompt(
+      "Необязательно: вставь VK API access_token с доступом video, чтобы получить описания через video.get. " +
+      "Токен используется только в этом запуске; оставь поле пустым для сбора со страниц видео."
+   );
    const panel = createPanel();
    let stopped = false;
    panel.onStop(() => (stopped = true));
@@ -59,18 +63,37 @@
    const cache = loadCache();
    let checked = 0;
    let captcha = false;
+   let vkApiError = "";
+   let vkApiDisabled = !vkAccessToken;
    stopped = false;
 
    for (const video of list) {
       if (stopped) break;
-      if (!cache[video.id]) {
-         const details = await fetchDetails(video.id);
-         if (details === "captcha") {
+      if (!cache[video.id] || (vkAccessToken && !cache[video.id].descriptionFetched)) {
+         let apiDetails = null;
+         if (!vkApiDisabled) {
+            try {
+               apiDetails = await fetchVkDetails(video.id, vkAccessToken);
+            } catch (error) {
+               vkApiDisabled = true;
+               vkApiError = error.message || String(error);
+               console.warn("[zhmil] VK API недоступно, пробую метаданные страницы:", vkApiError);
+            }
+         }
+         const pageDetails = apiDetails && apiDetails.description
+            ? null
+            : await fetchDetails(video.id);
+         if (pageDetails === "captcha") {
             captcha = true;
             break;
          }
-         if (details && details.title) {
-            cache[video.id] = details;
+         const details = Object.assign({}, pageDetails || {}, apiDetails || {});
+         ["title", "description", "date", "duration", "image", "hash"].forEach((key) => {
+            if (!details[key] && pageDetails && pageDetails[key]) details[key] = pageDetails[key];
+         });
+         if (details && (details.title || details.descriptionFetched)) {
+            details.title = details.title || video.title;
+            cache[video.id] = Object.assign({}, cache[video.id] || {}, details);
             saveCache(cache);
          }
          await sleep(DETAILS_PAUSE);
@@ -91,6 +114,9 @@
    const withDescription = streams.filter((s) => s.description).length;
    panel.done(
       "Готово: " + streams.length + " видео, с описанием — " + withDescription + ".\n" +
+         (vkApiError
+            ? "VK API не ответило (" + vkApiError + "); для получения описаний через API проверь токен и доступ video. Использованы доступные метаданные страниц.\n"
+            : "") +
          (captcha
             ? "VK попросил проверку на робота — пройди её и запусти скрипт ещё раз, докачаются остальные.\n"
             : "") +
@@ -223,6 +249,32 @@
       } catch (e) {
          return null;
       }
+   }
+
+   async function fetchVkDetails(id, accessToken) {
+      const url = new URL("https://api.vk.com/method/video.get");
+      url.searchParams.set("videos", id);
+      url.searchParams.set("access_token", accessToken.trim());
+      url.searchParams.set("v", "5.199");
+
+      const response = await fetch(url.toString(), { credentials: "omit" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const payload = await response.json();
+      if (payload.error) {
+         throw new Error(payload.error.error_msg || "VK API error " + payload.error.error_code);
+      }
+
+      const item = payload.response && payload.response.items && payload.response.items[0];
+      if (!item) return { title: "", description: "", descriptionFetched: true };
+      return {
+         title: item.title || "",
+         description: clean(item.description || "", true).slice(0, MAX_DESCRIPTION),
+         descriptionFetched: true,
+         date: item.date ? new Date(item.date * 1000).toISOString().slice(0, 10) : "",
+         duration: Number(item.duration) || 0,
+         image: (item.image && item.image.length && item.image[item.image.length - 1].url) || "",
+         hash: item.access_key || "",
+      };
    }
 
    function readJsonLd(doc) {

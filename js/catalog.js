@@ -6,12 +6,12 @@
  *      Серия открывает запись стрима, где её смотрели.
  *   2. Вручную из data/catalog.js — если нужны точные ссылки и тайминги на серии.
  *      Если название совпало с найденным в записях, ручная карточка заменяет автоматическую.
- * Обложки — data/posters.js (создаёт tools/posters.html через API Кинопоиска).
+ * Обложки — data/posters.js (создаёт tools/kp.mjs через API Кинопоиска).
  *
  * Здесь — карточка и окно с выбором серии. Страницу собирает js/content.js.
  */
 window.Reactions = (function () {
-   const { escapeHtml, plural, toSeconds, formatDate } = window.Zhmil;
+   const { escapeHtml, plural, toSeconds, formatDate, MEDIA_STATUSES, getMediaStatus, setMediaStatus } = window.Zhmil;
    const Parser = window.TitleParser;
    const POSTERS = window.POSTERS || {};
 
@@ -34,6 +34,7 @@ window.Reactions = (function () {
       .map((t, i) => normalizeManual(t, i));
 
    const modal = document.querySelector("[data-modal]");
+   const sourceModal = document.querySelector("[data-source-modal]");
    const els = {
       cover: modal.querySelector("[data-cover]"),
       name: modal.querySelector("[data-name]"),
@@ -43,6 +44,7 @@ window.Reactions = (function () {
       episodes: modal.querySelector("[data-episodes]"),
    };
    let lastFocus = null;
+   const sourceTitles = new Map();
 
    // ================= Данные =================
 
@@ -101,7 +103,17 @@ window.Reactions = (function () {
 
    function withPoster(title) {
       const found = POSTERS[title.key];
-      if (!found || found.missing) return title;
+      if (!found || found.missing) {
+         return {
+            ...title,
+            rating: title.rating ?? 7,
+            ratingDemo: title.rating == null,
+            zhmilRating: title.zhmilRating ?? 7,
+            zhmilRatingDemo: title.zhmilRating == null,
+         };
+      }
+      const rating = title.rating ?? found.rating ?? 7;
+      const zhmilRating = title.zhmilRating ?? found.zhmilRating ?? 7;
       return {
          ...title,
          poster: title.poster || found.poster,
@@ -109,7 +121,10 @@ window.Reactions = (function () {
          original: title.original || (found.name && found.name !== title.title ? found.name : ""),
          kp: found.kp,
          genres: found.genres || [],
-         rating: found.rating || null,
+         rating,
+         ratingDemo: title.rating == null && found.rating == null,
+         zhmilRating,
+         zhmilRatingDemo: title.zhmilRating == null && found.zhmilRating == null,
       };
    }
 
@@ -137,14 +152,113 @@ window.Reactions = (function () {
 
    // ================= Карточка =================
 
-   function cardHtml(title) {
+   function cardHtml(title, featured) {
+      featured = featured === true;
+      if (featured) {
+         const image = (title.watch.find((item) => item.stream.image) || {}).stream;
+         const poster = (image && image.image) || title.poster;
+         const ratings =
+            (title.rating
+               ? '<span class="title-card__featured-rating title-card__featured-rating--kp">КП-' +
+                 escapeHtml(String(title.rating).replace(".", ",")) + "</span>"
+               : "") +
+            (title.zhmilRating !== null && title.zhmilRating !== undefined && title.zhmilRating !== ""
+               ? '<span class="title-card__featured-rating title-card__featured-rating--zhmil">Ж-' +
+                 escapeHtml(String(title.zhmilRating)) + "</span>"
+               : "");
+         return (
+            '<button class="title-card title-card--featured" type="button" aria-expanded="false" data-title-id="' + title.id + '">' +
+            '<span class="title-card__featured-art">' +
+               (poster
+                  ? '<img src="' + escapeHtml(poster) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+                  : '<span class="title-card__featured-placeholder">' + escapeHtml(title.title) + "</span>") +
+            "</span>" +
+            '<span class="title-card__featured-scrim"></span>' +
+            progressHtml(title) +
+            '<span class="title-card__featured-body">' +
+               '<span class="title-card__featured-type">' + escapeHtml(TYPES[title.type]) +
+                  (title.year ? " · " + escapeHtml(title.year) : "") + "</span>" +
+               '<span class="title-card__name">' + escapeHtml(title.title) + "</span>" +
+               (ratings ? '<span class="title-card__featured-ratings">' + ratings + "</span>" : "") +
+               (title.original ? '<span class="title-card__featured-original">' + escapeHtml(title.original) + "</span>" : "") +
+               (title.genres && title.genres.length
+                  ? '<span class="title-card__featured-genres">' + escapeHtml(title.genres.slice(0, 3).join(" · ")) + "</span>"
+                  : "") +
+               '<span class="title-card__featured-action">Смотреть</span>' +
+            "</span></button>"
+         );
+      }
+      const content = '<span class="title-card__name">' + escapeHtml(title.title) + "</span>" +
+         '<span class="title-card__meta">' + metaText(title) + "</span>";
       return (
-         '<button class="title-card" type="button" data-title-id="' + title.id + '">' +
+         '<button class="title-card" type="button" aria-expanded="false" data-title-id="' + title.id + '">' +
          coverHtml(title, "title-card__cover") +
-         '<span class="title-card__name">' + escapeHtml(title.title) + "</span>" +
-         '<span class="title-card__meta">' + metaText(title) + "</span>" +
+         content +
          "</button>"
       );
+   }
+
+   function featuredCardHtml(title) {
+      return cardHtml(title, true);
+   }
+
+   function progressHtml(title) {
+      const history = new Set(window.StreamPlayer.getHistory().map((entry) => entry.id));
+      const episodes = new Map();
+      const streams = new Set();
+      const videoId = (url) => (String(url || "").match(/video(-?\d+_\d+)/) || [])[1];
+
+      title.watch.forEach((watch) => {
+         const id = watch.stream && watch.stream.id;
+         if (!id) return;
+         streams.add(id);
+         watch.episodes.forEach((episode) => {
+            const key = (watch.season || 1) + ":" + episode;
+            if (!episodes.has(key)) episodes.set(key, id);
+         });
+      });
+
+      if (title.seasons.length) {
+         title.seasons.forEach((season, seasonIndex) =>
+            season.episodes.forEach((episode, episodeIndex) => {
+               const key = (seasonIndex + 1) + ":" + (episodeIndex + 1);
+               const id = videoId(episode.url);
+               if (!episodes.has(key) || id) episodes.set(key, id || episodes.get(key) || "");
+            })
+         );
+      }
+
+      if (episodes.size) {
+         const watched = [...episodes.values()].filter((id) => id && history.has(id)).length;
+         if (!watched) return "";
+         return progressBadge(watched, episodes.size);
+      }
+
+      const directId = videoId(title.video && title.video.url);
+      if (directId) streams.add(directId);
+      if (!streams.size) return "";
+      const watched = [...streams].filter((id) => history.has(id)).length;
+      if (!watched) return "";
+      return progressBadge(watched, streams.size);
+   }
+
+   function progressBadge(watched, total) {
+      const percent = Math.min(100, Math.round((watched / total) * 100));
+      return (
+         '<span class="title-card__progress" aria-label="Просмотрено ' + percent + '%">' +
+         percent + "%</span>"
+      );
+   }
+
+   function statusSelectHtml(key) {
+      const active = getMediaStatus(key);
+      return '<label class="media-status"><span>Мой статус</span><select data-media-status="' + escapeHtml(key) + '">' +
+         '<option value="">Не выбрано</option>' +
+         MEDIA_STATUSES.map((status) =>
+            '<option value="' + status.id + '"' + (active === status.id ? " selected" : "") + '>' +
+               escapeHtml(status.label) + "</option>"
+         ).join("") +
+         "</select></label>";
    }
 
    function coverHtml(title, className) {
@@ -152,10 +266,17 @@ window.Reactions = (function () {
          ? '<img src="' + escapeHtml(title.poster) + '" alt="" loading="lazy" referrerpolicy="no-referrer" />'
          : '<span class="cover-placeholder">' + escapeHtml(title.title) + "</span>";
       const draft = title.draft ? '<span class="cover-draft">черновик</span>' : "";
-      const rating = title.rating ? '<span class="cover-rating">' + String(title.rating).replace(".", ",") + "</span>" : "";
+      const ratings =
+         (title.rating
+            ? '<span class="cover-rating" title="' + (title.ratingDemo ? "Демо-оценка КП" : "Рейтинг Кинопоиска") + '">КП-' + escapeHtml(String(title.rating).replace(".", ",")) + "</span>"
+            : "") +
+         (title.zhmilRating !== null && title.zhmilRating !== undefined && title.zhmilRating !== ""
+            ? '<span class="cover-rating cover-rating--zhmil" title="' + (title.zhmilRatingDemo ? "Демо-оценка Жмиля" : "Оценка Жмиля") + '">Ж-' +
+              escapeHtml(String(title.zhmilRating)) + "</span>"
+            : "");
       return (
          '<span class="' + className + " cover cover--" + title.type + '">' +
-         picture + draft + rating +
+         picture + draft + ratings + progressHtml(title) +
          '<span class="cover-type">' + TYPES[title.type] + "</span>" +
          "</span>"
       );
@@ -166,9 +287,6 @@ window.Reactions = (function () {
       if (title.year) parts.push(title.year);
       const episodes = countEpisodes(title);
       if (episodes) parts.push(episodes + " " + plural(episodes, "серия", "серии", "серий"));
-      if (title.watch.length) {
-         parts.push(title.watch.length + " " + plural(title.watch.length, "стрим", "стрима", "стримов"));
-      }
       return parts.join(" · ");
    }
 
@@ -185,6 +303,9 @@ window.Reactions = (function () {
       if (title.year) info.push(["Год", title.year]);
       if (title.genres && title.genres.length) info.push(["Жанр", title.genres.slice(0, 3).join(", ")]);
       if (title.rating) info.push(["Рейтинг КП", String(title.rating).replace(".", ",")]);
+      if (title.zhmilRating !== null && title.zhmilRating !== undefined && title.zhmilRating !== "") {
+         info.push(["Оценка Жмиля", String(title.zhmilRating)]);
+      }
       const episodes = countEpisodes(title);
       if (episodes) info.push(["Серий", episodes]);
       if (title.watch.length) info.push(["Стримов", title.watch.length]);
@@ -220,13 +341,261 @@ window.Reactions = (function () {
       if (lastFocus && lastFocus.isConnected) lastFocus.focus();
    }
 
+   function openInline(title, anchor) {
+      if (!title) return;
+      const section = anchor && anchor.closest(".catalog-section");
+      if (section) {
+         section.querySelectorAll(".title-card.is-open").forEach((card) => {
+            card.classList.remove("is-open");
+            card.setAttribute("aria-expanded", "false");
+         });
+         const existing = section.nextElementSibling;
+         if (existing && existing.classList.contains("title-inline")) existing.remove();
+         section.querySelectorAll(".title-inline").forEach((panel) => panel.remove());
+      }
+
+      const panel = document.createElement("section");
+      panel.className = "title-inline";
+      panel.setAttribute("role", "region");
+      panel.setAttribute("aria-label", title.title);
+      if (anchor && anchor.matches(".title-card")) {
+         anchor.classList.add("is-open");
+         anchor.setAttribute("aria-expanded", "true");
+      }
+      panel.innerHTML =
+         '<button class="title-inline__close" type="button" data-inline-close aria-label="Закрыть">×</button>' +
+         '<div class="title-inline__top">' +
+            '<div class="title-inline__media">' +
+               '<div class="title-inline__player">' +
+                  '<div class="title-inline__loading" data-inline-loading>Загрузка плеера…</div>' +
+                  '<div data-inline-player></div>' +
+               '</div>' +
+               '<div class="title-inline__caption">' +
+                  '<h2 class="title-inline__name">' + escapeHtml(title.title) + "</h2>" +
+               '<div class="title-inline__badges">' +
+                  (title.rating ? '<span class="title-inline__rating" title="' + (title.ratingDemo ? "Демо-оценка КП" : "Рейтинг Кинопоиска") + '">КП-' + escapeHtml(String(title.rating).replace(".", ",")) + "</span>" : "") +
+                  (title.zhmilRating !== null && title.zhmilRating !== undefined ? '<span class="title-inline__zhmil" title="' + (title.zhmilRatingDemo ? "Демо-оценка Жмиля" : "Оценка Жмиля") + '">Ж-' + escapeHtml(String(title.zhmilRating)) + "</span>" : "") +
+               "</div>" +
+               "</div>" +
+            '</div>' +
+            '<div class="title-inline__body">' +
+            (title.original ? '<div class="title-inline__original">' + escapeHtml(title.original) + "</div>" : "") +
+            '<div class="title-inline__facts">' +
+               (title.year ? '<span><b>Год</b>' + escapeHtml(title.year) + "</span>" : "") +
+               '<span><b>Тип</b>' + escapeHtml(TYPES[title.type]) + "</span>" +
+               (title.genres && title.genres.length ? '<span><b>Жанр</b>' + escapeHtml(title.genres.slice(0, 3).join(", ")) + "</span>" : "") +
+            "</div>" +
+            statusSelectHtml("title:" + title.key) +
+            "</div>" +
+         "</div>" +
+         '<div class="title-inline__bottom">' +
+            '<div class="title-inline__seasons" data-inline-seasons></div>' +
+            '<div class="title-inline__episodes" data-inline-episodes></div>' +
+            '<div class="title-inline__watch" data-inline-watch>' + watchListHtml(title) + "</div>" +
+         "</div>";
+
+      if (section) section.insertAdjacentElement("afterend", panel);
+      else (anchor && anchor.parentNode ? anchor.parentNode : document.body).appendChild(panel);
+
+      if (title.video) {
+         panel.querySelector("[data-inline-episodes]").innerHTML = videoHtml(title.video);
+         loadInlineEpisode(panel, title.video.url, title.video.time);
+      } else if (title.seasons.length) {
+         renderInlineManualSeason(panel, title, 0, true);
+      } else {
+         renderInlineWatchedSeason(panel, title, null, true);
+      }
+
+      panel.querySelector("[data-inline-close]").addEventListener("click", () => {
+         if (anchor && anchor.isConnected) {
+            anchor.classList.remove("is-open");
+            anchor.setAttribute("aria-expanded", "false");
+         }
+         panel.remove();
+         window.dispatchEvent(new CustomEvent("zhmil:inline-panel-close"));
+      });
+      panel.querySelector("[data-media-status]").addEventListener("change", (event) => {
+         setMediaStatus(event.currentTarget.dataset.mediaStatus, event.currentTarget.value);
+      });
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+   }
+
+   function renderInlineWatchedSeason(panel, title, active, autoPlay) {
+      const seasons = watchedSeasons(title);
+      if (!seasons.size) {
+         renderInlineRecords(panel, title, autoPlay);
+         return;
+      }
+      const numbers = Array.from(seasons.keys());
+      if (active === null) active = numbers[0];
+      const seasonBox = panel.querySelector("[data-inline-seasons]");
+      seasonBox.innerHTML = seasonButtons(numbers.map((n) => [n, n + " сезон"]), active);
+      seasonBox.onclick = (event) => {
+         const button = event.target.closest("[data-season]");
+         if (button) renderInlineWatchedSeason(panel, title, Number(button.dataset.season), true);
+      };
+      const episodes = seasons.get(active);
+      const playlist = episodes
+         ? [...new Map(Array.from(episodes.entries()).sort((a, b) => a[0] - b[0])
+            .map(([, stream]) => [stream.id, stream])).values()]
+         : [];
+      panel.querySelector("[data-inline-episodes]").innerHTML = episodes
+         ? '<div class="episodes">' +
+           Array.from(episodes.entries()).sort((a, b) => a[0] - b[0]).map(([ep, stream]) =>
+              '<button class="episode" type="button" data-inline-stream="' + escapeHtml(stream.id) + '" title="' + escapeHtml(stream.title) + '">' +
+                 '<span class="episode__num">' + ep + "</span>" +
+                 '<span class="episode__time">' + escapeHtml(shortDate(stream.date) || "стрим") + "</span>" +
+              "</button>"
+           ).join("") +
+           "</div>"
+         : '<p class="title-modal__empty">Серии скоро появятся</p>';
+      const buttons = [...panel.querySelectorAll("[data-inline-stream]")];
+      buttons.forEach((button) => {
+         button.addEventListener("click", () =>
+            playInlineStreamAt(panel, playlist, buttons, playlist.findIndex((stream) => stream.id === button.dataset.inlineStream))
+         );
+      });
+      if (autoPlay && playlist.length) playInlineStreamAt(panel, playlist, buttons, 0);
+   }
+
+   function playInlineStreamAt(panel, playlist, buttons, index) {
+      if (index < 0 || index >= playlist.length) return;
+      const stream = playlist[index];
+      buttons.forEach((button) => {
+         button.classList.toggle("is-active", button.dataset.inlineStream === stream.id);
+      });
+      loadInlineStream(panel, stream.id, () => {
+         window.Zhmil.setMediaStatus("stream:" + stream.id, "finished");
+         playInlineStreamAt(panel, playlist, buttons, index + 1);
+      });
+   }
+
+   function renderInlineRecords(panel, title, autoPlay) {
+      const streams = [...new Map(title.watch.map((item) => [item.stream.id, item.stream])).values()]
+         .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+      const seasonBox = panel.querySelector("[data-inline-seasons]");
+      const episodesBox = panel.querySelector("[data-inline-episodes]");
+      seasonBox.innerHTML = "";
+      episodesBox.innerHTML = streams.length
+         ? '<div class="episodes">' +
+           streams.map((stream) =>
+              '<button class="episode" type="button" data-inline-stream="' + escapeHtml(stream.id) + '"' +
+              ' title="' + escapeHtml(stream.title) + '">' +
+              '<span class="episode__num">Смотреть</span>' +
+              '<span class="episode__time">' + escapeHtml(shortDate(stream.date) || "Запись") + "</span>" +
+              "</button>"
+           ).join("") +
+           "</div>"
+         : '<p class="title-modal__empty">Ссылка на просмотр скоро появится</p>';
+      const buttons = [...episodesBox.querySelectorAll("[data-inline-stream]")];
+      buttons.forEach((button, index) => {
+         button.addEventListener("click", () => playInlineStreamAt(panel, streams, buttons, index));
+      });
+      if (autoPlay && streams.length) playInlineStreamAt(panel, streams, buttons, 0);
+   }
+
+   function renderInlineManualSeason(panel, title, active, autoPlay) {
+      const seasonBox = panel.querySelector("[data-inline-seasons]");
+      seasonBox.innerHTML = seasonButtons(title.seasons.map((season, index) => [index, String(index + 1)]), active);
+      seasonBox.onclick = (event) => {
+         const button = event.target.closest("[data-season]");
+         if (button) renderInlineManualSeason(panel, title, Number(button.dataset.season), true);
+      };
+      const episodes = (title.seasons[active] || { episodes: [] }).episodes;
+      panel.querySelector("[data-inline-episodes]").innerHTML =
+         episodes.length
+            ? '<div class="episodes">' +
+              episodes.map((episode, index) =>
+                 '<button class="episode" type="button" data-inline-url="' + escapeHtml(episode.url || "") + '"' +
+                 ' data-inline-time="' + escapeHtml(episode.time || "") + '">' +
+                 '<span class="episode__num">' + escapeHtml(episode.title || String(index + 1)) + "</span>" +
+                 '<span class="episode__time">' + escapeHtml(episode.time || "смотреть") + "</span></button>"
+              ).join("") +
+              "</div>"
+            : '<p class="title-modal__empty">Серии скоро появятся</p>';
+      const buttons = [...panel.querySelectorAll("[data-inline-url]")];
+      buttons.forEach((button, index) => {
+         button.addEventListener("click", () => playManualEpisodeAt(panel, buttons, index));
+      });
+      if (autoPlay) {
+         if (buttons.length) playManualEpisodeAt(panel, buttons, 0);
+      }
+   }
+
+   function playManualEpisodeAt(panel, buttons, index) {
+      const button = buttons[index];
+      if (!button || !button.dataset.inlineUrl) return;
+      buttons.forEach((item) => item.classList.toggle("is-active", item === button));
+      loadInlineEpisode(panel, button.dataset.inlineUrl, button.dataset.inlineTime, () =>
+         playManualEpisodeAt(panel, buttons, index + 1)
+      );
+   }
+
+   function loadInlineStream(panel, streamId, onEnded) {
+      const stream = (window.STREAMS || []).find((item) => item.id === streamId);
+      const hash = stream && stream.hash ? "&hash=" + encodeURIComponent(stream.hash) : "";
+      loadInlinePlayer(panel,
+         "https://vk.ru/video_ext.php?oid=" + String(streamId).split("_")[0] +
+         "&id=" + String(streamId).split("_")[1] +
+         hash + "&hd=3&autoplay=1&js_api=1" +
+         "",
+         onEnded
+      );
+   }
+
+   function loadInlineEpisode(panel, url, time, onEnded) {
+      const vk = String(url || "").match(/video(-?\d+_\d+)/);
+      const seconds = toSeconds(time);
+      if (vk) {
+         const [oid, vid] = vk[1].split("_");
+         loadInlinePlayer(panel,
+            "https://vk.ru/video_ext.php?oid=" + oid + "&id=" + vid +
+            "&hd=3&autoplay=1&js_api=1" +
+            (seconds ? "&t=" + seconds : ""),
+            onEnded
+         );
+         return;
+      }
+      try {
+         const link = new URL(url);
+         let embed = "";
+         if (link.hostname.includes("youtube.com") || link.hostname.includes("youtu.be")) {
+            const videoId = link.hostname.includes("youtu.be") ? link.pathname.slice(1) : link.searchParams.get("v");
+            embed = videoId ? "https://www.youtube.com/embed/" + encodeURIComponent(videoId) + (seconds ? "?start=" + seconds : "") : "";
+         } else if (link.hostname.includes("rutube.ru")) {
+            const id = link.pathname.match(/\/video\/([a-f0-9]+)/i);
+            embed = id ? "https://rutube.ru/play/embed/" + id[1] : "";
+         }
+         if (embed) loadInlinePlayer(panel, embed);
+         else panel.querySelector("[data-inline-player]").innerHTML =
+            '<a class="episode" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Открыть запись/серию ↗</a>';
+      } catch (e) {
+         panel.querySelector("[data-inline-player]").innerHTML =
+            '<a class="episode" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Открыть запись/серию ↗</a>';
+      }
+   }
+
+   function loadInlinePlayer(panel, src, onEnded) {
+      const host = panel.querySelector("[data-inline-player]");
+      const loading = panel.querySelector("[data-inline-loading]");
+      if (loading) loading.hidden = false;
+      host.innerHTML =
+         '<iframe src="' + escapeHtml(src) + '" title="Плеер" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>';
+      const frame = host.querySelector("iframe");
+      frame.addEventListener("load", () => {
+         if (loading) loading.hidden = true;
+      });
+      if (onEnded && src.includes("js_api=1")) window.StreamPlayer.attachEnded(frame, onEnded);
+   }
+
    function seasonButtons(names, active) {
       if (names.length < 2) return "";
-      return names
+      return '<span class="season-picker__label">Сезон</span>' + names
          .map(
             ([value, label]) =>
                '<button class="catalog__filter" type="button" data-season="' + value + '"' +
-               ' aria-pressed="' + (value === active) + '">' + escapeHtml(label) + "</button>"
+               ' aria-pressed="' + (value === active) + '">' +
+               escapeHtml(String(label).replace(/^\s*сезон\s*/i, "")) + "</button>"
          )
          .join("");
    }
@@ -264,7 +633,7 @@ window.Reactions = (function () {
 
    // Ручные серии из data/catalog.js — со ссылками и таймингами
    function renderManualSeason(title, active) {
-      els.seasons.innerHTML = seasonButtons(title.seasons.map((s, i) => [i, s.name]), active);
+      els.seasons.innerHTML = seasonButtons(title.seasons.map((s, i) => [i, String(i + 1)]), active);
       els.seasons.onclick = (e) => {
          const button = e.target.closest("[data-season]");
          if (button) renderManualSeason(title, Number(button.dataset.season));
@@ -281,25 +650,27 @@ window.Reactions = (function () {
    // Список стримов, где смотрели
    function watchListHtml(title) {
       if (!title.watch.length) return "";
-      return (
-         '<div class="links-title title-modal__subtitle">На стримах</div>' +
-         '<div class="watch-list">' +
-         title.watch
-            .map((w) => {
-               const what = [];
-               if (w.season) what.push(w.season + " сезон");
-               if (w.episodes.length) what.push(episodesLabel(w.episodes));
-               return (
-                  '<a class="watch-row" href="#streams/' + w.stream.id + '">' +
-                  '<span class="watch-row__date">' + escapeHtml(formatDate(w.stream.date) || "Дата неизвестна") + "</span>" +
-                  (what.length ? '<span class="watch-row__what">' + escapeHtml(what.join(" · ")) + "</span>" : "") +
-                  '<span class="watch-row__title">' + escapeHtml(w.stream.title) + "</span>" +
-                  "</a>"
-               );
-            })
-            .join("") +
-         "</div>"
-      );
+      sourceTitles.set(title.id, title);
+      return '<button class="source-link" type="button" data-source-open="' + escapeHtml(title.id) + '">Источник</button>';
+   }
+
+   function openSource(title) {
+      if (!title || !sourceModal) return;
+      sourceModal.querySelector("[data-source-list]").innerHTML = title.watch
+         .map((w) => {
+            const what = [];
+            if (w.season) what.push(w.season + " сезон");
+            if (w.episodes.length) what.push(episodesLabel(w.episodes));
+            return (
+               '<a class="watch-row" href="#streams/' + encodeURIComponent(w.stream.id) + '">' +
+               '<span class="watch-row__date">' + escapeHtml(formatDate(w.stream.date) || "Дата неизвестна") + "</span>" +
+               (what.length ? '<span class="watch-row__what">' + escapeHtml(what.join(" · ")) + "</span>" : "") +
+               '<span class="watch-row__title">' + escapeHtml(w.stream.title) + "</span>" +
+               "</a>"
+            );
+         })
+         .join("");
+      if (!sourceModal.open) sourceModal.showModal();
    }
 
    // [5,6,7,9] → "серии 5–7, 9"
@@ -351,6 +722,14 @@ window.Reactions = (function () {
    modal.addEventListener("click", (e) => {
       if (e.target.closest("[data-close]")) close();
    });
+   document.addEventListener("click", (e) => {
+      const button = e.target.closest("[data-source-open]");
+      if (button) openSource(sourceTitles.get(button.dataset.sourceOpen));
+   });
+   sourceModal.addEventListener("click", (e) => {
+      if (e.target.closest("[data-source-close]")) sourceModal.close();
+      if (e.target.closest("a.watch-row")) sourceModal.close();
+   });
    document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") close();
    });
@@ -386,5 +765,5 @@ window.Reactions = (function () {
       }
    }
 
-   return { TYPES, build, cardHtml, open, close };
+   return { TYPES, build, cardHtml, featuredCardHtml, open, openInline, close };
 })();

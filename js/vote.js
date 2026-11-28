@@ -183,27 +183,15 @@
          minute: "2-digit",
       });
       tug.innerHTML =
-         '<div class="tug__head">' +
-         rows
-            .map(
-               (row) =>
-                  '<div class="tug__side" style="--color:' + COLORS[row.index % COLORS.length] + '">' +
-                  '<span class="tug__name">' + escapeHtml(row.candidate.short || row.candidate.surname) + "</span>" +
-                  '<span class="tug__pct">' + formatPct(row.pct) + "</span>" +
-                  '<span class="tug__votes">' + row.votes.toLocaleString("ru-RU") + " " + votesWord(row.votes) + "</span>" +
-                  "</div>"
-            )
-            .join("") +
-         "</div>" +
-         '<div class="tug__bar">' +
-         rows
-            .map(
-               (row) =>
-                  '<span class="tug__fill" style="width:' + row.pct.toFixed(2) + "%;background:" +
-                  COLORS[row.index % COLORS.length] + '"></span>'
-            )
-            .join("") +
-         "</div>" +
+         '<div class="tug__chart">' +
+         rows.map((row) =>
+            '<div class="tug__column" style="--color:' + COLORS[row.index % COLORS.length] + ';--height:' + Math.max(8, row.pct).toFixed(2) + '%">' +
+            '<div class="tug__value">' + formatPct(row.pct) + '</div>' +
+            '<div class="tug__bar"><span></span></div>' +
+            '<div class="tug__label"><strong>' + escapeHtml(row.candidate.short || row.candidate.surname) + '</strong><span>' + row.votes.toLocaleString("ru-RU") + " " + votesWord(row.votes) + "</span></div>" +
+            '</div>'
+         ).join("") +
+         '</div>' +
          '<div class="tug__meta">' +
          (data.closed ? "Голосование окончено · " : "") +
          "Проголосовало " + total.toLocaleString("ru-RU") + " · обновлено в " + time +

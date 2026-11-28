@@ -2,6 +2,15 @@
  * Общие помощники для страниц «Стримы» (js/streams.js, js/catalog.js, js/content.js).
  */
 window.Zhmil = (function () {
+   const MEDIA_STATUS_KEY = "zhmil.media-status";
+   const MEDIA_STATUSES = [
+      { id: "liked", label: "Понравилось" },
+      { id: "watchlist", label: "Буду смотреть" },
+      { id: "finished", label: "Досмотрел" },
+      { id: "dropped", label: "Бросил" },
+      { id: "disliked", label: "Не понравилось" },
+   ];
+
    // Для сравнения и поиска: "Жмиль Подкаст (х/ф Ёлки)" → "жмиль подкаст х ф елки"
    function simplify(text) {
       return String(text || "")
@@ -34,6 +43,18 @@ window.Zhmil = (function () {
       const parts = String(time).trim().split(":").map(Number);
       if (parts.some(isNaN)) return 0;
       return parts.reduce((total, part) => total * 60 + part, 0);
+   }
+
+   function parseTimestampLines(description) {
+      return String(description || "")
+         .split(/\r?\n/)
+         .map((text) => {
+            const match = text.match(/^\s*((?:\d{1,2}:)?\d{1,2}:\d{2})(?:\s*(?:[-–—|]\s*)?(.+))?\s*$/);
+            return match
+               ? { seconds: toSeconds(match[1]), label: (match[2] || "").trim() }
+               : { text: text.trim() };
+         })
+         .filter((line) => line.seconds !== undefined || line.text);
    }
 
    // "2026-11-19" → "19 ноября 2026"
@@ -69,5 +90,28 @@ window.Zhmil = (function () {
       }
    }
 
-   return { simplify, escapeHtml, formatTime, toSeconds, formatDate, plural, readStore, writeStore };
+   function getMediaStatuses() {
+      return readStore(MEDIA_STATUS_KEY);
+   }
+
+   function getMediaStatus(key) {
+      const status = getMediaStatuses()[key];
+      return MEDIA_STATUSES.some((item) => item.id === status) ? status : "";
+   }
+
+   function setMediaStatus(key, status) {
+      const statuses = getMediaStatuses();
+      if (status && !MEDIA_STATUSES.some((item) => item.id === status)) {
+         throw new TypeError("Неизвестный статус контента: " + status);
+      }
+      if (status) statuses[key] = status;
+      else delete statuses[key];
+      writeStore(MEDIA_STATUS_KEY, statuses);
+      window.dispatchEvent(new CustomEvent("zhmil:media-status-change", { detail: { key, status: status || "" } }));
+   }
+
+   return {
+      simplify, escapeHtml, formatTime, toSeconds, parseTimestampLines, formatDate, plural, readStore, writeStore,
+      MEDIA_STATUSES, getMediaStatuses, getMediaStatus, setMediaStatus,
+   };
 })();

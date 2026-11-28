@@ -66,6 +66,21 @@
       <!-- /Yandex.Metrika counter -->
    </head>
    <body>
+      <header class="site-header">
+         <nav class="tabs-nav" role="tablist" aria-label="Разделы сайта">
+            <button class="tab-button" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" data-hash="">
+               Главная
+            </button>
+            <button class="tab-button" role="tab" id="tab-streams" aria-controls="panel-streams" aria-selected="false" data-hash="streams">
+               Каталог
+            </button>
+            <button class="tab-button" role="tab" id="tab-auction" aria-controls="panel-auction" aria-selected="false" data-hash="auction">
+               Помойный
+            </button>
+            <a class="nav-link" href="https://pointauc.com/" target="_blank" rel="noopener">Колёсный</a>
+         </nav>
+         <a class="site-header__brand" href="#top" data-header-brand>Жмилевский.РФ</a>
+      </header>
       <!-- Иконки, которые повторяются на странице: <svg><use href="#icon-youtube" /></svg> -->
       <svg class="sprite" aria-hidden="true">
          <symbol id="icon-youtube" viewBox="0 0 24 24">
@@ -83,11 +98,24 @@
             aria-hidden="false"
          >
             <div class="page home">
-               <!-- Таймер до стрима. Время настраивается в data/config.js -->
-               <div class="stream-timer" id="streamTimer">
-                  <div class="stream-timer__time" data-time>00:00:00</div>
-                  <div class="stream-timer__note" data-note>до стрима</div>
-               </div>
+               <section class="stream-calendar" id="streamCalendar" aria-labelledby="streamCalendarTitle">
+                  <div class="stream-calendar__head">
+                     <div>
+                        <h2 class="links-title" id="streamCalendarTitle">Архив стримов</h2>
+                        <p class="stream-calendar__schedule" data-schedule>Пн–пт, вс · 12:00–13:00 · МСК</p>
+                     </div>
+                     <button class="stream-calendar__toggle" type="button" data-archive-toggle aria-expanded="false">
+                        Карта архива
+                     </button>
+                  </div>
+                  <div class="stream-calendar__dates" data-date-list aria-label="Последние даты стримов"></div>
+                  <section class="stream-calendar__selection" data-selected-day hidden aria-live="polite">
+                     <h3 data-selected-date></h3>
+                     <div class="stream-calendar__entries" data-selected-entries></div>
+                  </section>
+                  <section class="stream-calendar__archive" data-archive hidden aria-label="Архив по месяцам и датам"></section>
+                  <p class="stream-calendar__status" data-calendar-status role="status" hidden></p>
+               </section>
 
                <!-- Выборы: бюллетень. Кандидаты и ссылка на опрос — в data/config.js -->
                <div class="vote" id="vote">
@@ -393,8 +421,8 @@
                </div>
 
                <div class="footer">
-                  <p>Жмилевский.РФ</p>
-                  <a href="https://akseonowww.ru">akseonowww</a>
+                  <p>Жмилевский.РФ, 2024–2026</p>
+                  <a href="https://t.me/zhmilGOOOOOL" target="_blank" rel="noopener">Telegram @zhmilGOOOOOL</a>
                </div>
             </div>
          </section>
@@ -412,8 +440,23 @@
             <div class="page streams" id="streams">
                <div data-list>
                   <div class="catalog-head">
-                     <h1 class="page-title">Каталог</h1>
+                     <div>
+                        <h1 class="page-title">Каталог<span class="catalog-head__context" data-context hidden></span></h1>
+                        <div class="catalog-head__meta" data-catalog-meta>
+                           <span data-catalog-count></span>
+                           <div class="catalog-sources" data-catalog-sources title="Источники видео">
+                              <span style="--source:100%">VK Видео 100%</span>
+                           </div>
+                        </div>
+                     </div>
                      <input class="catalog__search" type="search" placeholder="Фильм, аниме, гость, дата…" data-search />
+                     <button class="catalog-settings" type="button" data-catalog-settings aria-label="Настройки каталога">⚙</button>
+                  </div>
+                  <div class="catalog-search-menu" data-search-menu hidden></div>
+                  <div class="catalog-mode" data-catalog-mode>
+                     <button type="button" data-mode="all" aria-pressed="true">Всё</button>
+                     <button type="button" data-mode="mine" aria-pressed="false">Моё</button>
+                     <button type="button" data-mode="other" aria-pressed="false">Другие</button>
                   </div>
                   <div class="filter-bar" data-filter-bar hidden></div>
                   <div class="catalog-browse" data-browse></div>
@@ -479,6 +522,13 @@
                   </div>
                </div>
             </div>
+            <dialog class="source-modal" data-source-modal aria-labelledby="sourceModalTitle">
+               <div class="source-modal__head">
+                  <h2 id="sourceModalTitle">Источник</h2>
+                  <button type="button" data-source-close aria-label="Закрыть">×</button>
+               </div>
+               <div class="source-modal__list" data-source-list></div>
+            </dialog>
          </section>
 
          <!-- ==================== ПОМОЙНЫЙ АУКЦИОН ==================== -->
@@ -492,9 +542,7 @@
             aria-hidden="true"
          >
             <div class="auction" id="auction">
-               <div class="auction__bg" data-bg>
-                  <video data-bg-video muted loop playsinline autoplay></video>
-               </div>
+               <div class="auction__bg" data-bg hidden></div>
 
                <div class="auction__layout">
                   <!-- Пустые зоны: сюда в OBS ставятся чат, нейросеть и камера -->
@@ -532,6 +580,7 @@
                            <input class="field" name="name" placeholder="Название лота" required />
                            <input class="field field--sum" name="amount" inputmode="numeric" placeholder="Сумма, ₽" />
                            <button class="auction-btn auction-btn--accent" type="submit">Добавить</button>
+                           <button class="auction-btn" type="button" data-already-watched hidden>Смотрели</button>
                         </form>
                         <ol class="lots" data-lots></ol>
                         <p class="lots__empty" data-empty>Лотов пока нет</p>
@@ -559,20 +608,6 @@
             </div>
          </section>
 
-         <!-- ==================== НАВИГАЦИЯ ==================== -->
-         <!-- Вкладки переключаются в js/tabs.js, адрес вкладки: #streams, #auction -->
-         <nav class="tabs-nav" role="tablist" aria-label="Разделы сайта">
-            <button class="tab-button" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" data-hash="">
-               Главная
-            </button>
-            <button class="tab-button" role="tab" id="tab-streams" aria-controls="panel-streams" aria-selected="false" data-hash="streams">
-               Каталог
-            </button>
-            <button class="tab-button" role="tab" id="tab-auction" aria-controls="panel-auction" aria-selected="false" data-hash="auction">
-               Помойный
-            </button>
-            <a class="nav-link" href="https://pointauc.com/" target="_blank" rel="noopener">Колёсный</a>
-         </nav>
       </div>
 
       <!-- Библиотеки -->
@@ -589,7 +624,7 @@
       <!-- Код сайта: один файл — один блок -->
       <script src="./js/tabs.js"></script>
       <script src="./js/books.js"></script>
-      <script src="./js/stream-timer.js"></script>
+      <script src="./js/stream-calendar.js"></script>
       <script src="./js/vote.js"></script>
       <script src="./js/utils.js"></script>
       <script src="./js/streams.js"></script>
