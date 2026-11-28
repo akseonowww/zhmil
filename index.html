@@ -96,7 +96,7 @@
                aria-selected="false"
                data-hash="auction"
             >
-               АУК 
+               АУК
             </button>
             <a
                class="nav-link"
@@ -106,9 +106,167 @@
                >Колёсный</a
             >
          </nav>
-         <a class="site-header__brand" href="#top" data-header-brand
-            >Жмилевский.РФ</a
-         >
+         <div class="site-header__brand-wrap">
+            <nav class="nav">
+               <div class="nav-dropdown">
+                  <button
+                     class="nav-link nav-toggle"
+                     type="button"
+                     aria-haspopup="true"
+                     aria-expanded="false"
+                  >
+                     Стрим
+                     <svg
+                        class="nav-caret"
+                        width="10"
+                        height="6"
+                        viewBox="0 0 10 6"
+                        aria-hidden="true"
+                     >
+                        <path
+                           d="M1 1l4 4 4-4"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="1.6"
+                           stroke-linecap="round"
+                           stroke-linejoin="round"
+                        />
+                     </svg>
+                  </button>
+                  <div class="dropdown-menu" role="menu">
+                     <a
+                        role="menuitem"
+                        class="dropdown-item"
+                        href="https://www.youtube.com/@Жмиль/live"
+                        target="_blank"
+                        rel="noopener"
+                     >
+                        <i class="logo-yt"></i>YouTube
+                     </a>
+                     <a
+                        role="menuitem"
+                        class="dropdown-item"
+                        href="https://live.vkplay.ru/zhmil"
+                        target="_blank"
+                        rel="noopener"
+                     >
+                        <i class="logo-vkp"></i>VK Play
+                     </a>
+                     <a
+                        role="menuitem"
+                        class="dropdown-item"
+                        href="https://kick.com/zhmilevsky"
+                        target="_blank"
+                        rel="noopener"
+                     >
+                        <i class="logo-kk"></i>Kick
+                     </a>
+                     <a
+                        role="menuitem"
+                        class="dropdown-item"
+                        href="https://vkvideo.ru/@karelian_balsam"
+                        target="_blank"
+                        rel="noopener"
+                     >
+                        <i class="logo-vk"></i>Карельский Бальзам
+                     </a>
+                     <a
+                        role="menuitem"
+                        class="dropdown-item"
+                        href="https://t.me/KB_Announcments"
+                        target="_blank"
+                        rel="noopener"
+                     >
+                        <i class="logo-tg"></i>Карельский Бальзам
+                     </a>
+                     <a
+                        role="menuitem"
+                        class="dropdown-item is-muted"
+                        href="https://twitch.tv/zhmil/"
+                        target="_blank"
+                        rel="noopener"
+                     >
+                        <i class="logo-tw"></i>Twitch
+                        <small>(заблокирован с лета 2022)</small>
+                     </a>
+                  </div>
+               </div>
+
+               <div class="nav-dropdown">
+                  <button
+                     class="nav-link nav-toggle"
+                     type="button"
+                     aria-haspopup="true"
+                     aria-expanded="false"
+                  >
+                     Донат
+                     <svg
+                        class="nav-caret"
+                        width="10"
+                        height="6"
+                        viewBox="0 0 10 6"
+                        aria-hidden="true"
+                     >
+                        <path
+                           d="M1 1l4 4 4-4"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="1.6"
+                           stroke-linecap="round"
+                           stroke-linejoin="round"
+                        />
+                     </svg>
+                  </button>
+                  <div class="dropdown-menu" role="menu">
+                     <a
+                        role="menuitem"
+                        class="dropdown-item"
+                        href="https://www.donationalerts.com/r/jmilevsky"
+                        target="_blank"
+                        rel="noopener"
+                     >
+                        <i class="logo-da"></i>DonationAlerts
+                     </a>
+                     <a
+                        role="menuitem"
+                        class="dropdown-item"
+                        href="https://new.donatepay.ru/@1118858"
+                        target="_blank"
+                        rel="noopener"
+                     >
+                        <i class="logo-dp"></i>DonatePay
+                     </a>
+                     <a
+                        role="menuitem"
+                        class="dropdown-item"
+                        href="https://memealerts.com/64e68bcb68226715a5af4ff7"
+                        target="_blank"
+                        rel="noopener"
+                     >
+                        <i class="logo-ma"></i>MemeAlerts
+                     </a>
+                  </div>
+               </div>
+            </nav>
+            <img
+               height="40"
+               src="  ./assets/stickers/sticker-rabbit-lnr.gif"
+               alt="Логотип"
+            />
+            <img
+               height="40"
+               src="./assets/stickers/sticker-rabbit-dnr.gif"
+               alt="Логотип"
+            />
+            <a class="site-header__brand" href="#top" data-header-brand
+               >Жмилевский.РФ</a
+            >
+            <img
+               height="40"
+               src="./assets/stickers/sticker-rabbit-rf.gif"
+               alt="Логотип"
+            />
+         </div>
       </header>
       <!-- Иконки, которые повторяются на странице: <svg><use href="#icon-youtube" /></svg> -->
       <svg class="sprite" aria-hidden="true">
@@ -169,8 +327,8 @@
                   <h1>ЖМИЛЕВСКИЙ.РФ</h1>
                   <p>
                      <strong>Владислав Жмилевский</strong> — российский
-                     политический блогер, в прошлом преподаватель
-                     политологии в Петрозаводском университете. Регулярно проводит стримы, на
+                     политический блогер, в прошлом преподаватель политологии в
+                     Петрозаводском университете. Регулярно проводит стримы, на
                      которых разбирает новости политики и общества, а также
                      отвечает на вопросы зрителей.
                   </p>
@@ -674,20 +832,39 @@
                            </div>
                         </div>
                      </div>
-                     <div class="catalog-head__search">
-                     <div>
-                        <input
-                        class="catalog__search"
-                        type="search"
-                        placeholder="Фильм, аниме, гость, дата…"
-                        data-search
-                        />
-                        <div
-                        class="catalog-search-menu"
-                        data-search-menu
-                        hidden
-                        ></div>
+                     <div class="catalog-mode" data-catalog-mode>
+                        <button type="button" data-mode="all" aria-pressed="true">
+                           Всё
+                        </button>
+                        <button
+                           type="button"
+                           data-mode="mine"
+                           aria-pressed="false"
+                        >
+                           Моё
+                        </button>
+                        <button
+                           type="button"
+                           data-mode="other"
+                           aria-pressed="false"
+                        >
+                           Другие
+                        </button>
                      </div>
+                     <div class="catalog-head__search">
+                        <div>
+                           <input
+                              class="catalog__search"
+                              type="search"
+                              placeholder="Фильм, аниме, гость, дата…"
+                              data-search
+                           />
+                           <div
+                              class="catalog-search-menu"
+                              data-search-menu
+                              hidden
+                           ></div>
+                        </div>
                         <button
                            class="catalog-settings"
                            type="button"
@@ -697,27 +874,9 @@
                            ⚙
                         </button>
                      </div>
+                     
                   </div>
 
-                  <div class="catalog-mode" data-catalog-mode>
-                     <button type="button" data-mode="all" aria-pressed="true">
-                        Всё
-                     </button>
-                     <button
-                        type="button"
-                        data-mode="mine"
-                        aria-pressed="false"
-                     >
-                        Моё
-                     </button>
-                     <button
-                        type="button"
-                        data-mode="other"
-                        aria-pressed="false"
-                     >
-                        Другие
-                     </button>
-                  </div>
                   <div class="filter-bar" data-filter-bar hidden></div>
                   <div class="catalog-browse" data-browse></div>
                   <div class="catalog-results" data-results hidden></div>

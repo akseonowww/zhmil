@@ -625,3 +625,28 @@ document.getElementById("closeModalNP").addEventListener("click", () => {
       // alert("Жмиль, есть возможность ")
    }
 });
+
+
+const dropdowns = document.querySelectorAll(".nav-dropdown");
+
+   dropdowns.forEach((dd) => {
+      const toggle = dd.querySelector(".nav-toggle");
+      toggle.addEventListener("click", (e) => {
+         e.stopPropagation();
+         const isOpen = dd.classList.toggle("open");
+         toggle.setAttribute("aria-expanded", isOpen);
+         dropdowns.forEach((other) => {
+            if (other !== dd) {
+               other.classList.remove("open");
+               other.querySelector(".nav-toggle").setAttribute("aria-expanded", "false");
+            }
+         });
+      });
+   });
+
+   document.addEventListener("click", () =>
+      dropdowns.forEach((dd) => dd.classList.remove("open"))
+   );
+   document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") dropdowns.forEach((dd) => dd.classList.remove("open"));
+   });

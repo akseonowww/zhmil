@@ -160,31 +160,31 @@ window.Reactions = (function () {
          const ratings =
             (title.rating
                ? '<span class="title-card__featured-rating title-card__featured-rating--kp">КП-' +
-                 escapeHtml(String(title.rating).replace(".", ",")) + "</span>"
+               escapeHtml(String(title.rating).replace(".", ",")) + "</span>"
                : "") +
             (title.zhmilRating !== null && title.zhmilRating !== undefined && title.zhmilRating !== ""
                ? '<span class="title-card__featured-rating title-card__featured-rating--zhmil">Ж-' +
-                 escapeHtml(String(title.zhmilRating)) + "</span>"
+               escapeHtml(String(title.zhmilRating)) + "</span>"
                : "");
          return (
             '<button class="title-card title-card--featured" type="button" aria-expanded="false" data-title-id="' + title.id + '">' +
             '<span class="title-card__featured-art">' +
-               (poster
-                  ? '<img src="' + escapeHtml(poster) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
-                  : '<span class="title-card__featured-placeholder">' + escapeHtml(title.title) + "</span>") +
+            (poster
+               ? '<img src="' + escapeHtml(poster) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+               : '<span class="title-card__featured-placeholder">' + escapeHtml(title.title) + "</span>") +
             "</span>" +
             '<span class="title-card__featured-scrim"></span>' +
             progressHtml(title) +
             '<span class="title-card__featured-body">' +
-               '<span class="title-card__featured-type">' + escapeHtml(TYPES[title.type]) +
-                  (title.year ? " · " + escapeHtml(title.year) : "") + "</span>" +
-               '<span class="title-card__name">' + escapeHtml(title.title) + "</span>" +
-               (ratings ? '<span class="title-card__featured-ratings">' + ratings + "</span>" : "") +
-               (title.original ? '<span class="title-card__featured-original">' + escapeHtml(title.original) + "</span>" : "") +
-               (title.genres && title.genres.length
-                  ? '<span class="title-card__featured-genres">' + escapeHtml(title.genres.slice(0, 3).join(" · ")) + "</span>"
-                  : "") +
-               '<span class="title-card__featured-action">Смотреть</span>' +
+            '<span class="title-card__featured-type">' + escapeHtml(TYPES[title.type]) +
+            (title.year ? " · " + escapeHtml(title.year) : "") + "</span>" +
+            '<span class="title-card__name">' + escapeHtml(title.title) + "</span>" +
+            (ratings ? '<span class="title-card__featured-ratings">' + ratings + "</span>" : "") +
+            (title.original ? '<span class="title-card__featured-original">' + escapeHtml(title.original) + "</span>" : "") +
+            (title.genres && title.genres.length
+               ? '<span class="title-card__featured-genres">' + escapeHtml(title.genres.slice(0, 3).join(" · ")) + "</span>"
+               : "") +
+            '<span class="title-card__featured-action">Смотреть</span>' +
             "</span></button>"
          );
       }
@@ -256,7 +256,7 @@ window.Reactions = (function () {
          '<option value="">Не выбрано</option>' +
          MEDIA_STATUSES.map((status) =>
             '<option value="' + status.id + '"' + (active === status.id ? " selected" : "") + '>' +
-               escapeHtml(status.label) + "</option>"
+            escapeHtml(status.label) + "</option>"
          ).join("") +
          "</select></label>";
    }
@@ -272,7 +272,7 @@ window.Reactions = (function () {
             : "") +
          (title.zhmilRating !== null && title.zhmilRating !== undefined && title.zhmilRating !== ""
             ? '<span class="cover-rating cover-rating--zhmil" title="' + (title.zhmilRatingDemo ? "Демо-оценка Жмиля" : "Оценка Жмиля") + '">Ж-' +
-              escapeHtml(String(title.zhmilRating)) + "</span>"
+            escapeHtml(String(title.zhmilRating)) + "</span>"
             : "");
       return (
          '<span class="' + className + " cover cover--" + title.type + '">' +
@@ -319,7 +319,7 @@ window.Reactions = (function () {
             .join("") +
          (title.kp
             ? '<a class="title-modal__kp" href="https://www.kinopoisk.ru/film/' + title.kp +
-              '/" target="_blank" rel="noopener">Кинопоиск ↗</a>'
+            '/" target="_blank" rel="noopener">Кинопоиск ↗</a>'
             : "");
 
       if (title.video) {
@@ -364,34 +364,34 @@ window.Reactions = (function () {
       }
       panel.innerHTML =
          '<button class="title-inline__close" type="button" data-inline-close aria-label="Закрыть">×</button>' +
-         '<div class="title-inline__top">' +
-            '<div class="title-inline__media">' +
+            '<div class="title-inline__top">' +
+               '<div class="title-inline__media">' +
                '<div class="title-inline__player">' +
-                  '<div class="title-inline__loading" data-inline-loading>Загрузка плеера…</div>' +
+               '<div class="title-inline__loading" data-inline-loading>Загрузка плеера…</div>' +
                   '<div data-inline-player></div>' +
                '</div>' +
-               '<div class="title-inline__caption">' +
-                  '<h2 class="title-inline__name">' + escapeHtml(title.title) + "</h2>" +
-               '<div class="title-inline__badges">' +
-                  (title.rating ? '<span class="title-inline__rating" title="' + (title.ratingDemo ? "Демо-оценка КП" : "Рейтинг Кинопоиска") + '">КП-' + escapeHtml(String(title.rating).replace(".", ",")) + "</span>" : "") +
-                  (title.zhmilRating !== null && title.zhmilRating !== undefined ? '<span class="title-inline__zhmil" title="' + (title.zhmilRatingDemo ? "Демо-оценка Жмиля" : "Оценка Жмиля") + '">Ж-' + escapeHtml(String(title.zhmilRating)) + "</span>" : "") +
-               "</div>" +
-               "</div>" +
             '</div>' +
-            '<div class="title-inline__body">' +
-            (title.original ? '<div class="title-inline__original">' + escapeHtml(title.original) + "</div>" : "") +
-            '<div class="title-inline__facts">' +
-               (title.year ? '<span><b>Год</b>' + escapeHtml(title.year) + "</span>" : "") +
-               '<span><b>Тип</b>' + escapeHtml(TYPES[title.type]) + "</span>" +
-               (title.genres && title.genres.length ? '<span><b>Жанр</b>' + escapeHtml(title.genres.slice(0, 3).join(", ")) + "</span>" : "") +
-            "</div>" +
-            statusSelectHtml("title:" + title.key) +
-            "</div>" +
+         '<div class="title-inline__body">' +
+         '<div class="title-inline__caption">' +
+         '<h2 class="title-inline__name">' + escapeHtml(title.title) + "</h2>" +
+         '<div class="title-inline__badges">' +
+         (title.rating ? '<span class="title-inline__rating" title="' + (title.ratingDemo ? "Демо-оценка КП" : "Рейтинг Кинопоиска") + '">КП-' + escapeHtml(String(title.rating).replace(".", ",")) + "</span>" : "") +
+         (title.zhmilRating !== null && title.zhmilRating !== undefined ? '<span class="title-inline__zhmil" title="' + (title.zhmilRatingDemo ? "Демо-оценка Жмиля" : "Оценка Жмиля") + '">Ж-' + escapeHtml(String(title.zhmilRating)) + "</span>" : "") +
+         "</div>" +
+         "</div>" +
+         (title.original ? '<div class="title-inline__original">' + escapeHtml(title.original) + "</div>" : "") +
+         '<div class="title-inline__facts">' +
+         (title.year ? '<span><b>Год</b>' + escapeHtml(title.year) + "</span>" : "") +
+         '<span><b>Тип</b>' + escapeHtml(TYPES[title.type]) + "</span>" +
+         (title.genres && title.genres.length ? '<span><b>Жанр</b>' + escapeHtml(title.genres.slice(0, 3).join(", ")) + "</span>" : "") +
+         "</div>" +
+         statusSelectHtml("title:" + title.key) +
+         "</div>" +
          "</div>" +
          '<div class="title-inline__bottom">' +
-            '<div class="title-inline__seasons" data-inline-seasons></div>' +
-            '<div class="title-inline__episodes" data-inline-episodes></div>' +
-            '<div class="title-inline__watch" data-inline-watch>' + watchListHtml(title) + "</div>" +
+         '<div class="title-inline__seasons" data-inline-seasons></div>' +
+         '<div class="title-inline__episodes" data-inline-episodes></div>' +
+         '<div class="title-inline__watch" data-inline-watch>' + watchListHtml(title) + "</div>" +
          "</div>";
 
       if (section) section.insertAdjacentElement("afterend", panel);
@@ -441,13 +441,13 @@ window.Reactions = (function () {
          : [];
       panel.querySelector("[data-inline-episodes]").innerHTML = episodes
          ? '<div class="episodes">' +
-           Array.from(episodes.entries()).sort((a, b) => a[0] - b[0]).map(([ep, stream]) =>
-              '<button class="episode" type="button" data-inline-stream="' + escapeHtml(stream.id) + '" title="' + escapeHtml(stream.title) + '">' +
-                 '<span class="episode__num">' + ep + "</span>" +
-                 '<span class="episode__time">' + escapeHtml(shortDate(stream.date) || "стрим") + "</span>" +
-              "</button>"
-           ).join("") +
-           "</div>"
+         Array.from(episodes.entries()).sort((a, b) => a[0] - b[0]).map(([ep, stream]) =>
+            '<button class="episode" type="button" data-inline-stream="' + escapeHtml(stream.id) + '" title="' + escapeHtml(stream.title) + '">' +
+            '<span class="episode__num">' + ep + "</span>" +
+            '<span class="episode__time">' + escapeHtml(shortDate(stream.date) || "стрим") + "</span>" +
+            "</button>"
+         ).join("") +
+         "</div>"
          : '<p class="title-modal__empty">Серии скоро появятся</p>';
       const buttons = [...panel.querySelectorAll("[data-inline-stream]")];
       buttons.forEach((button) => {
@@ -478,14 +478,14 @@ window.Reactions = (function () {
       seasonBox.innerHTML = "";
       episodesBox.innerHTML = streams.length
          ? '<div class="episodes">' +
-           streams.map((stream) =>
-              '<button class="episode" type="button" data-inline-stream="' + escapeHtml(stream.id) + '"' +
-              ' title="' + escapeHtml(stream.title) + '">' +
-              '<span class="episode__num">Смотреть</span>' +
-              '<span class="episode__time">' + escapeHtml(shortDate(stream.date) || "Запись") + "</span>" +
-              "</button>"
-           ).join("") +
-           "</div>"
+         streams.map((stream) =>
+            '<button class="episode" type="button" data-inline-stream="' + escapeHtml(stream.id) + '"' +
+            ' title="' + escapeHtml(stream.title) + '">' +
+            '<span class="episode__num">Смотреть</span>' +
+            '<span class="episode__time">' + escapeHtml(shortDate(stream.date) || "Запись") + "</span>" +
+            "</button>"
+         ).join("") +
+         "</div>"
          : '<p class="title-modal__empty">Ссылка на просмотр скоро появится</p>';
       const buttons = [...episodesBox.querySelectorAll("[data-inline-stream]")];
       buttons.forEach((button, index) => {
@@ -505,13 +505,13 @@ window.Reactions = (function () {
       panel.querySelector("[data-inline-episodes]").innerHTML =
          episodes.length
             ? '<div class="episodes">' +
-              episodes.map((episode, index) =>
-                 '<button class="episode" type="button" data-inline-url="' + escapeHtml(episode.url || "") + '"' +
-                 ' data-inline-time="' + escapeHtml(episode.time || "") + '">' +
-                 '<span class="episode__num">' + escapeHtml(episode.title || String(index + 1)) + "</span>" +
-                 '<span class="episode__time">' + escapeHtml(episode.time || "смотреть") + "</span></button>"
-              ).join("") +
-              "</div>"
+            episodes.map((episode, index) =>
+               '<button class="episode" type="button" data-inline-url="' + escapeHtml(episode.url || "") + '"' +
+               ' data-inline-time="' + escapeHtml(episode.time || "") + '">' +
+               '<span class="episode__num">' + escapeHtml(episode.title || String(index + 1)) + "</span>" +
+               '<span class="episode__time">' + escapeHtml(episode.time || "смотреть") + "</span></button>"
+            ).join("") +
+            "</div>"
             : '<p class="title-modal__empty">Серии скоро появятся</p>';
       const buttons = [...panel.querySelectorAll("[data-inline-url]")];
       buttons.forEach((button, index) => {
@@ -615,16 +615,16 @@ window.Reactions = (function () {
       const episodes = seasons.get(active);
       const grid = episodes
          ? '<div class="episodes">' +
-           Array.from(episodes.entries())
-              .sort((a, b) => a[0] - b[0])
-              .map(
-                 ([ep, stream]) =>
-                    '<a class="episode" href="#streams/' + stream.id + '" title="' + escapeHtml(stream.title) + '">' +
-                    '<span class="episode__num">' + ep + "</span>" +
-                    '<span class="episode__time">' + escapeHtml(shortDate(stream.date) || "стрим") + "</span></a>"
-              )
-              .join("") +
-           "</div>"
+         Array.from(episodes.entries())
+            .sort((a, b) => a[0] - b[0])
+            .map(
+               ([ep, stream]) =>
+                  '<a class="episode" href="#streams/' + stream.id + '" title="' + escapeHtml(stream.title) + '">' +
+                  '<span class="episode__num">' + ep + "</span>" +
+                  '<span class="episode__time">' + escapeHtml(shortDate(stream.date) || "стрим") + "</span></a>"
+            )
+            .join("") +
+         "</div>"
          : "";
 
       els.episodes.innerHTML = grid + watchListHtml(title);

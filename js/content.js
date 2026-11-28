@@ -167,8 +167,8 @@
       titles = Reactions.build(streams).map(tagTitle);
       titleById = new Map(titles.map((t) => [t.id, t]));
       if (els.count) els.count.textContent =
-         streams.length.toLocaleString("ru-RU") + " записей · " +
-         titles.length + " материалов";
+         streams.length.toLocaleString("ru-RU") + " видео (" +
+         titles.length + " ист.)";
 
       // Запись получает жанры того, что на ней смотрели
       titles.forEach((title) =>
@@ -293,13 +293,13 @@
       if (recentWorks.length) {
          html.push(
             section(
-               "Последние 10 работ",
+               " ",
                null,
                carousel(
                   '<div class="row row--featured" tabindex="0" aria-label="Последние работы">' +
-                     recentWorks.map(Reactions.featuredCardHtml).join("") +
-                     "</div>",
-                  "Последние 10 работ",
+                  recentWorks.map(Reactions.featuredCardHtml).join("") +
+                  "</div>",
+                  " ",
                   "catalog-row--featured"
                ),
                recentWorks.length,
@@ -318,10 +318,10 @@
                null,
                carousel(
                   '<div class="row row--streams" tabindex="0" aria-label="История просмотров">' +
-                     recent
-                        .map((entry) => streamCardHtml(streamById.get(entry.id), entry.openedAt, "history"))
-                        .join("") +
-                     "</div>",
+                  recent
+                     .map((entry) => streamCardHtml(streamById.get(entry.id), entry.openedAt, "history"))
+                     .join("") +
+                  "</div>",
                   "История просмотров"
                )
             )
@@ -338,8 +338,8 @@
                null,
                carousel(
                   '<div class="row" tabindex="0" aria-label="Кино">' +
-                     list.map(Reactions.cardHtml).join("") +
-                     "</div>",
+                  list.map(Reactions.cardHtml).join("") +
+                  "</div>",
                   "Кино"
                ),
                list.length
@@ -354,8 +354,8 @@
                null,
                carousel(
                   '<div class="row row--genres" tabindex="0" aria-label="Жанры">' +
-                     genres.map((genre, index) => genreHtml(genre, index)).join("") +
-                     "</div>",
+                  genres.map((genre, index) => genreHtml(genre, index)).join("") +
+                  "</div>",
                   "Жанры"
                )
             )
@@ -370,8 +370,8 @@
                null,
                carousel(
                   '<div class="row" tabindex="0" aria-label="Аниме">' +
-                     anime.map(Reactions.cardHtml).join("") +
-                     "</div>",
+                  anime.map(Reactions.cardHtml).join("") +
+                  "</div>",
                   "Аниме"
                ),
                anime.length
@@ -389,8 +389,8 @@
                null,
                carousel(
                   '<div class="row" tabindex="0" aria-label="Другие обзоры">' +
-                     otherReviews.map(Reactions.cardHtml).join("") +
-                     "</div>",
+                  otherReviews.map(Reactions.cardHtml).join("") +
+                  "</div>",
                   "Другие обзоры"
                ),
                otherReviews.length
@@ -404,8 +404,8 @@
             { streamsOnly: true },
             carousel(
                '<div class="row row--streams" tabindex="0" aria-label="Записи стримов">' +
-                  streams.slice(0, ROW_SIZE).map((stream) => streamCardHtml(stream, null, "recordings")).join("") +
-                  "</div>",
+               streams.slice(0, ROW_SIZE).map((stream) => streamCardHtml(stream, null, "recordings")).join("") +
+               "</div>",
                "Записи стримов"
             ),
             streams.length
@@ -414,12 +414,12 @@
 
       html.push(
          '<section class="catalog-statistics">' +
-            '<div class="catalog-statistics__head"><h2>Статистика каталога</h2><span>по годам и месяцам</span></div>' +
-            '<div class="catalog-statistics__grid">' +
-               '<div class="catalog-statistics__chart" data-stat-year></div>' +
-               '<div class="catalog-statistics__chart" data-stat-month></div>' +
-               '<div class="catalog-statistics__chart catalog-statistics__chart--people" data-stat-people></div>' +
-            '</div>' +
+         '<div class="catalog-statistics__head"><h2>Статистика каталога</h2><span>по годам и месяцам</span></div>' +
+         '<div class="catalog-statistics__grid">' +
+         '<div class="catalog-statistics__chart" data-stat-year></div>' +
+         '<div class="catalog-statistics__chart" data-stat-month></div>' +
+         '<div class="catalog-statistics__chart catalog-statistics__chart--people" data-stat-people></div>' +
+         '</div>' +
          '</section>'
       );
 
@@ -453,7 +453,7 @@
       const monthEl = els.browse.querySelector("[data-stat-month]");
       const peopleEl = els.browse.querySelector("[data-stat-people]");
       if (yearEl) yearEl.innerHTML = miniBars("По годам", Object.entries(yearCounts).sort(), "год");
-      if (monthEl) monthEl.innerHTML = miniBars("По месяцам", Object.entries(monthCounts).sort((a,b) => a[0].localeCompare(b[0])), "мес.");
+      if (monthEl) monthEl.innerHTML = miniBars("По месяцам", Object.entries(monthCounts).sort((a, b) => a[0].localeCompare(b[0])), "мес.");
       if (peopleEl) peopleEl.innerHTML = miniBars("Чаще всего в кадре", personCounts.map((person) => [person.name, person.count]), "упомин.");
    }
 
@@ -462,9 +462,9 @@
       return '<h3>' + escapeHtml(title) + '</h3><div class="mini-bars">' +
          entries.map(([label, value]) =>
             '<div class="mini-bars__item">' +
-               '<span>' + escapeHtml(label) + '</span>' +
-               '<div class="mini-bars__track"><i style="width:' + Math.max(3, value / max * 100).toFixed(1) + '%"></i></div>' +
-               '<strong>' + value + ' ' + escapeHtml(unit) + '</strong>' +
+            '<span>' + escapeHtml(label) + '</span>' +
+            '<div class="mini-bars__track"><i style="width:' + Math.max(3, value / max * 100).toFixed(1) + '%"></i></div>' +
+            '<strong>' + value + ' ' + escapeHtml(unit) + '</strong>' +
             '</div>'
          ).join("") +
          '</div>';
@@ -474,7 +474,7 @@
    function section(title, open, body, count, className) {
       const head = open
          ? '<button class="row-head" type="button" data-open=\'' + escapeHtml(JSON.stringify(open)) + "'>" +
-           escapeHtml(title) + (count ? " <span>" + count + "</span>" : "") + ' <i aria-hidden="true">›</i></button>'
+         escapeHtml(title) + (count ? " <span>" + count + "</span>" : "") + ' <i aria-hidden="true">›</i></button>'
          : '<div class="row-head">' + escapeHtml(title) + "</div>";
       return '<section class="catalog-section' + (className ? " " + className : "") + '">' + head + body + "</section>";
    }
@@ -646,25 +646,25 @@
       if (visibleTitles.length) {
          html.push(
             '<section class="catalog-section"><div class="row-head">Что смотрели <span>' + visibleTitles.length + "</span></div>" +
-               '<div class="catalog__grid">' +
-               visibleTitles.slice(0, filter.shownTitles).map(Reactions.cardHtml).join("") +
-               "</div>" +
-               (visibleTitles.length > filter.shownTitles
-                  ? '<div class="streams__more"><button class="auction-btn" type="button" data-more="titles">Показать ещё</button></div>'
-                  : "") +
-               "</section>"
+            '<div class="catalog__grid">' +
+            visibleTitles.slice(0, filter.shownTitles).map(Reactions.cardHtml).join("") +
+            "</div>" +
+            (visibleTitles.length > filter.shownTitles
+               ? '<div class="streams__more"><button class="auction-btn" type="button" data-more="titles">Показать ещё</button></div>'
+               : "") +
+            "</section>"
          );
       }
       if (visibleStreams.length) {
          html.push(
             '<section class="catalog-section"><div class="row-head">Записи стримов <span>' + visibleStreams.length + "</span></div>" +
-               '<div class="streams__grid">' +
-               visibleStreams.slice(0, filter.shownStreams).map((stream) => streamCardHtml(stream, null, "filtered")).join("") +
-               "</div>" +
-               (visibleStreams.length > filter.shownStreams
-                  ? '<div class="streams__more"><button class="auction-btn" type="button" data-more="streams">Показать ещё</button></div>'
-                  : "") +
-               "</section>"
+            '<div class="streams__grid">' +
+            visibleStreams.slice(0, filter.shownStreams).map((stream) => streamCardHtml(stream, null, "filtered")).join("") +
+            "</div>" +
+            (visibleStreams.length > filter.shownStreams
+               ? '<div class="streams__more"><button class="auction-btn" type="button" data-more="streams">Показать ещё</button></div>'
+               : "") +
+            "</section>"
          );
       }
       if (!html.length) html.push('<p class="catalog__empty">Ничего не нашлось</p>');
@@ -735,22 +735,22 @@
       titleMatches.forEach((title) =>
          html.push('<button class="search-result search-result--title" type="button" data-search-title="' + escapeHtml(title.id) + '">' +
             '<span class="search-result__poster">' +
-               (title.poster
-                  ? '<img src="' + escapeHtml(title.poster) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
-                  : '<span>' + escapeHtml(title.title) + "</span>") +
+            (title.poster
+               ? '<img src="' + escapeHtml(title.poster) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+               : '<span>' + escapeHtml(title.title) + "</span>") +
             "</span><span class=\"search-result__info\"><span>" + escapeHtml(Reactions.TYPES[title.type] || "Фильм") +
-               (title.year ? " · " + escapeHtml(title.year) : "") + "</span><strong>" + escapeHtml(title.title) +
+            (title.year ? " · " + escapeHtml(title.year) : "") + "</span><strong>" + escapeHtml(title.title) +
             "</strong></span></button>")
       );
       streamMatches.forEach((stream) =>
          html.push('<button class="search-result search-result--stream" type="button" data-search-stream="' + escapeHtml(stream.id) + '">' +
             '<span class="search-result__poster">' +
-               (stream.image
-                  ? '<img src="' + escapeHtml(stream.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
-                  : '<span>' + escapeHtml(Player.formatStreamTitle(stream.title)) + "</span>") +
+            (stream.image
+               ? '<img src="' + escapeHtml(stream.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+               : '<span>' + escapeHtml(Player.formatStreamTitle(stream.title)) + "</span>") +
             "</span><span class=\"search-result__info\"><span>Запись стрима" +
-               (stream.date ? " · " + escapeHtml(String(stream.date).slice(0, 4)) : "") + "</span><strong>" +
-               escapeHtml(Player.formatStreamTitle(stream.title)) +
+            (stream.date ? " · " + escapeHtml(String(stream.date).slice(0, 4)) : "") + "</span><strong>" +
+            escapeHtml(Player.formatStreamTitle(stream.title)) +
             "</strong></span></button>")
       );
       els.searchMenu.innerHTML = html.length ? html.join("") : '<p>Ничего не найдено</p>';
