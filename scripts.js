@@ -650,3 +650,7 @@ const dropdowns = document.querySelectorAll(".nav-dropdown");
    document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") dropdowns.forEach((dd) => dd.classList.remove("open"));
    });
+
+
+
+   

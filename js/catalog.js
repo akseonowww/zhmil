@@ -252,8 +252,8 @@ window.Reactions = (function () {
 
    function statusSelectHtml(key) {
       const active = getMediaStatus(key);
-      return '<label class="media-status"><span>Мой статус</span><select data-media-status="' + escapeHtml(key) + '">' +
-         '<option value="">Не выбрано</option>' +
+      return '<label class="media-status"><select data-media-status="' + escapeHtml(key) + '">' +
+         '<option value="">библиотека</option>' +
          MEDIA_STATUSES.map((status) =>
             '<option value="' + status.id + '"' + (active === status.id ? " selected" : "") + '>' +
             escapeHtml(status.label) + "</option>"
@@ -364,34 +364,36 @@ window.Reactions = (function () {
       }
       panel.innerHTML =
          '<button class="title-inline__close" type="button" data-inline-close aria-label="Закрыть">×</button>' +
-            '<div class="title-inline__top">' +
-               '<div class="title-inline__media">' +
-               '<div class="title-inline__player">' +
-               '<div class="title-inline__loading" data-inline-loading>Загрузка плеера…</div>' +
-                  '<div data-inline-player></div>' +
-               '</div>' +
-            '</div>' +
+         '<div class="title-inline__top">' +
+         '<div class="title-inline__media">' +
+         '<div class="title-inline__player">' +
+         '<div class="title-inline__loading" data-inline-loading>Загрузка плеера…</div>' +
+         '<div data-inline-player></div>' +
+         '</div>' +
+         '</div>' +
          '<div class="title-inline__body">' +
          '<div class="title-inline__caption">' +
          '<h2 class="title-inline__name">' + escapeHtml(title.title) + "</h2>" +
+         '<div class="title-inline__subcaption">' +
          '<div class="title-inline__badges">' +
-         (title.rating ? '<span class="title-inline__rating" title="' + (title.ratingDemo ? "Демо-оценка КП" : "Рейтинг Кинопоиска") + '">КП-' + escapeHtml(String(title.rating).replace(".", ",")) + "</span>" : "") +
-         (title.zhmilRating !== null && title.zhmilRating !== undefined ? '<span class="title-inline__zhmil" title="' + (title.zhmilRatingDemo ? "Демо-оценка Жмиля" : "Оценка Жмиля") + '">Ж-' + escapeHtml(String(title.zhmilRating)) + "</span>" : "") +
+         (title.rating ? '<span class="title-inline__rating" title="' + (title.ratingDemo ? "Демо-оценка КП" : "Рейтинг Кинопоиска") + '"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 0L5.26429 7.88572L12.9429 0H8.68571L3.45714 7.25714V0H0V20H3.45714V12.7571L8.68571 20H12.9429L5.46429 12.3571L20 20V16.2857L6.74286 10.9643L20 11.8571V8.14286L6.82143 9L20 3.71429V0Z" fill="#D26111"/></svg>' + escapeHtml(String(title.rating).replace(".", ",")) + "</span>" : "") +
+         (title.zhmilRating !== null && title.zhmilRating !== undefined ? '<span class="title-inline__zhmil" title="' + (title.zhmilRatingDemo ? "Демо-оценка Жмиля" : "Оценка Жмиля") + '"><svg width="26" height="17" viewBox="0 0 26 17" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.2163 0V17H10.7837V0H15.2163ZM0 17L5.19338 7.96875L0.0661578 0H5.75572L9.16285 6.64062H16.9695L20.2112 0H25.8677L20.972 7.90234L26 17H20.4427L17.5318 10.8906H8.56743L5.52417 17H0Z" fill="#A989FF"/></svg>' + escapeHtml(String(title.zhmilRating)) + "</span>" : "") +
+         (title.original ? '<div class="title-inline__original">' + escapeHtml(title.original) : "") +
          "</div>" +
+         (title.year ? '<span class="title-inline__year"><b>Год</b>' + escapeHtml(title.year) + "</span>" : "") +
+         '<span class="title-inline__type"><b></b>' + escapeHtml(TYPES[title.type]) + "</span>" +
+         (title.genres && title.genres.length ? '<span class="title-inline__genres"><b>Жанр</b>' + escapeHtml(title.genres.slice(0, 3).join(", ")) + "</span>" : "") +
+         '<div class="title-inline__watch" data-inline-watch>' + watchListHtml(title) + "</div>" +
          "</div>" +
-         (title.original ? '<div class="title-inline__original">' + escapeHtml(title.original) + "</div>" : "") +
-         '<div class="title-inline__facts">' +
-         (title.year ? '<span><b>Год</b>' + escapeHtml(title.year) + "</span>" : "") +
-         '<span><b>Тип</b>' + escapeHtml(TYPES[title.type]) + "</span>" +
-         (title.genres && title.genres.length ? '<span><b>Жанр</b>' + escapeHtml(title.genres.slice(0, 3).join(", ")) + "</span>" : "") +
+         '<div class="title-inline__facts">Чуваки решил поебаться с Жмильстронг... и победили хнык-хнык' +
          "</div>" +
          statusSelectHtml("title:" + title.key) +
+         "</div>" +
          "</div>" +
          "</div>" +
          '<div class="title-inline__bottom">' +
          '<div class="title-inline__seasons" data-inline-seasons></div>' +
          '<div class="title-inline__episodes" data-inline-episodes></div>' +
-         '<div class="title-inline__watch" data-inline-watch>' + watchListHtml(title) + "</div>" +
          "</div>";
 
       if (section) section.insertAdjacentElement("afterend", panel);
@@ -445,7 +447,7 @@ window.Reactions = (function () {
             '<button class="episode" type="button" data-inline-stream="' + escapeHtml(stream.id) + '" title="' + escapeHtml(stream.title) + '">' +
             '<span class="episode__num">' + ep + "</span>" +
             '<span class="episode__time">' + escapeHtml(shortDate(stream.date) || "стрим") + "</span>" +
-            "</button>"
+            '</button>'
          ).join("") +
          "</div>"
          : '<p class="title-modal__empty">Серии скоро появятся</p>';
@@ -483,7 +485,7 @@ window.Reactions = (function () {
             ' title="' + escapeHtml(stream.title) + '">' +
             '<span class="episode__num">Смотреть</span>' +
             '<span class="episode__time">' + escapeHtml(shortDate(stream.date) || "Запись") + "</span>" +
-            "</button>"
+            '</button>'
          ).join("") +
          "</div>"
          : '<p class="title-modal__empty">Ссылка на просмотр скоро появится</p>';
@@ -692,7 +694,8 @@ window.Reactions = (function () {
 
    function shortDate(date) {
       const m = String(date || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
-      return m ? m[3] + "." + m[2] + "." + m[1].slice(2) : "";
+      // return m ? m[3] + "." + m[2] + "." + m[1].slice(2) : "";
+      return m ? m[1] : "";
    }
 
    function manualEpisodeHtml(episode, index) {

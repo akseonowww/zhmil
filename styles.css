@@ -1485,7 +1485,7 @@ nav.nav {
    display: flex;
    align-items: center;
    gap: 8px;
-   width: 100%;
+   /* width: 100%; */
    max-width: 520px;
 }
 
@@ -2346,13 +2346,21 @@ button.row-head:hover i {
 }
 
 .media-status select {
-   max-width: 220px;
-   padding: 8px 10px;
-   border: 1px solid #ffffff20;
-   border-radius: 6px;
-   background: #1b1c21;
+   width: 200px;
+   /* padding: 8px 10px; */
+   border: none;
+   /* border-radius: 6px; */
+   background: #141415;
    color: #eee;
    font: inherit;
+   cursor: pointer;
+
+       color: #a9afb9;
+    font-size: 18px;
+    letter-spacing: -1px;
+    text-transform: lowercase;
+    outline: none;
+        translate: -4px 0;
 }
 
 .media-status--stream {
@@ -2563,7 +2571,7 @@ button.row-head:hover i {
    position: relative;
    z-index: 1;
    display: grid;
-   grid-template-rows: minmax(0, 62%) minmax(180px, 38%);
+   grid-template-rows: minmax(0, 90%) minmax(180px, 10%);
    width: 100%;
    height: 80vh;
    min-height: 620px;
@@ -2609,13 +2617,59 @@ button.row-head:hover i {
 }
 
 .title-inline__media {
-   display: flex;
-   /* min-width: 0; */
-   /* grid-template-rows: minmax(0, 1fr) auto; */
-   /* gap: 12px; */
-   position: relative;
-   z-index: 2;
+  position: absolute;
+  top: 80px;
+  right: 80px;
+  width: 45%;
+  aspect-ratio: 16 / 9;
+  z-index: 2;
+
+  display: flex;
+  overflow: hidden;
+  border-radius: 16px;
+
+  /* убираем любые рамки */
+  border: none;
+  outline: none;
+  background: transparent;
+
+  /* 3D */
+  transform-style: preserve-3d;
+  transform: perspective(1200px) rotateY(-12deg) rotateX(4deg);
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1),
+              box-shadow .5s ease;
+  will-change: transform;
+
+  /* тень + лёгкое свечение */
+  box-shadow:
+    18px 28px 50px rgba(0, 0, 0, .40),
+    0 0 24px rgba(132, 86, 254, .22);
 }
+
+.title-inline__media:hover {
+  transform: perspective(1200px) rotateY(0deg) rotateX(0deg) scale(1.03);
+  box-shadow:
+    0 20px 45px rgba(0, 0, 0, .45),
+    0 0 36px rgba(132, 86, 254, .35),
+    0 0 80px rgba(132, 86, 254, .20);
+}
+
+.title-inline__media:focus,
+.title-inline__media:focus-visible,
+.title-inline__media:focus-within {
+  outline: none;
+}
+
+.title-inline__media video,
+.title-inline__media img,
+.title-inline__media iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  outline: none;
+  display: block;
+}  
 
 .title-inline__cover {
    width: 100%;
@@ -2625,21 +2679,24 @@ button.row-head:hover i {
 }
 
 .title-inline__player {
-   position: absolute;
+   /* position: absolute; */
    height: 100%;
    overflow: hidden;
    border-radius: 8px;
    background: #08090b;
    top: 0;
    right: 0;
-   width: 70%;
-   border: 6px solid green;
+   width: 100%;
+   /* border: 6px solid green; */
    z-index: -1;
+
+   
 }
 
 .title-inline__player > div[data-inline-player] {
-   position: absolute;
+   /* position: absolute; */
    inset: 0;
+   height: 100%;
 }
 
 .title-inline__player iframe {
@@ -2673,16 +2730,27 @@ button.row-head:hover i {
    padding-top: 14px;
    border-top: 1px solid #ffffff12;
    overflow: auto;
+
+   min-height: 0; */
+    margin-top: 16px;
+    /* padding-top: 14px; */
+    border-top: 1px solid #ffffff12;
+    overflow: auto;
+    position: absolute;
+    bottom: 0;
+    /* background: red; */
+    width: 100%;    
+    padding: 16px var(--catalog-gutter) 40px;
 }
 
 .title-inline__bottom .episodes {
-   grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+   /* grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); */
    margin-top: 8px;
 }
 
 .title-inline__bottom .episode.is-active {
-   border-color: #fe0000;
-   background: #fe000018;
+   /* border-color: #fe0000; */
+   background: #8456FE;
 }
 
 .title-inline__close {
@@ -2696,35 +2764,47 @@ button.row-head:hover i {
    height: 36px;
    place-items: center;
    border-radius: 50%;
-   background: #ffffff10;
+   background: transparent;
    color: #fff;
-   font-size: 24px;
+   font-size: 36px;
    cursor: pointer;
+   opacity: 0.5;
 }
 
 .title-inline__close:hover,
 .title-inline__close:focus-visible {
-   background: #fe0000;
+   opacity: 1;
 }
 
 .title-inline__badges {
    display: flex;
-   gap: 6px;
+   gap: 10px;
    align-items: center;
+}
+
+.title-inline__type {
+   
+    color: #a9afb9;
+    font-size: 18px;
+    letter-spacing: -1px;
+    text-transform: lowercase;
 }
 
 .title-inline__rating,
 .title-inline__zhmil {
-   padding: 4px 7px;
-   border-radius: 4px;
-   background: #3bb33b;
-   color: #fff;
-   font-size: 12px;
-   font-weight: 700;
+    padding: 4px 16px;
+    border-radius: 4px;
+    border: 2px solid #D26111;
+    color: #0FD205;
+    font-size: 22px;
+    font-weight: 700;
+    gap: 8px;
+    display: flex;
+    align-items: center;
 }
 
 .title-inline__zhmil {
-   background: #fe0000;
+   border: 2px solid #8456FE;
 }
 
 .title-inline__body {
@@ -2733,17 +2813,26 @@ button.row-head:hover i {
 }
 
 .title-inline__name {
-   margin: 0;
-   font-size: clamp(22px, 2.8vw, 36px);
-   line-height: 1.05;
+    margin: 0;
+    margin-top: 100px;
+    font-size: 80px;
+    line-height: 1.05;
+    letter-spacing: -3px;
+}
+
+.title-inline__subcaption {
+   display: flex;
+   gap: 12px;
+       align-items: center;
 }
 
 .title-inline__caption {
    display: flex;
    min-width: 0;
    align-items: center;
-   justify-content: space-between;
-   gap: 12px;
+   flex-direction: column;
+    align-items: start;
+    gap: 16px;
 }
 
 .title-inline__caption .title-inline__name {
@@ -2780,10 +2869,14 @@ button.row-head:hover i {
 }
 
 .title-inline__facts {
-   display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-   gap: 8px 18px;
-   margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px 18px;
+    margin-top: 8px;
+    font-size: 24px;
+    font-weight: 300;
+    letter-spacing: -1px;
+    width: 440px;
 }
 
 .title-inline__facts span {
@@ -2802,7 +2895,7 @@ button.row-head:hover i {
 .title-inline__seasons,
 .title-inline__episodes,
 .title-inline__watch {
-   margin-top: 14px;
+   /* margin-top: 14px; */
 }
 
 .title-inline__seasons,
@@ -4013,15 +4106,17 @@ a.stream-view__vk {
 }
 
 .source-link {
-   all: unset;
-   display: inline-flex;
-   margin-top: 18px;
-   color: #a9afb9;
-   font-size: 14px;
-   text-decoration: underline;
-   text-decoration-color: #687080;
-   text-underline-offset: 3px;
-   cursor: pointer;
+    all: unset;
+    display: inline-flex;
+    /* margin-top: 18px; */
+    color: #a9afb9;
+    font-size: 18px;
+    text-decoration: underline;
+    text-decoration-color: #687080;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    letter-spacing: -1px;
+    text-transform: lowercase;
 }
 
 .source-link:hover,
@@ -4087,16 +4182,18 @@ a.stream-view__vk {
 }
 
 .episode {
-   display: flex;
-   flex-direction: column;
-   gap: 2px;
-   padding: 10px 12px;
-   background-color: rgb(33, 34, 35);
-   border: 2px solid rgb(33, 34, 35);
-   border-radius: 6px;
-   color: #eee;
-   text-decoration: none;
-   transition: 0.5s;
+       display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 15px 56px 14px 18px;
+    background-color: rgb(33, 34, 35);
+    border: 2px solid rgb(33, 34, 35);
+    border-radius: 6px;
+    color: #eee;
+    text-decoration: none;
+    transition: 0.5s;
+    width: fit-content;
+    position: relative;
 }
 
 a.episode:hover {
@@ -4111,7 +4208,10 @@ a.episode:hover {
 
 .episode__time {
    font-size: 13px;
-   color: #808080;
+   color: #ffffff8f;
+   position: absolute;
+   top: 2px;
+   right: 4px;
 }
 
 .episode.is-empty {

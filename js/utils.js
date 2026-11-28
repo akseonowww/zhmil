@@ -4,11 +4,11 @@
 window.Zhmil = (function () {
    const MEDIA_STATUS_KEY = "zhmil.media-status";
    const MEDIA_STATUSES = [
-      { id: "liked", label: "Понравилось" },
-      { id: "watchlist", label: "Буду смотреть" },
-      { id: "finished", label: "Досмотрел" },
-      { id: "dropped", label: "Бросил" },
-      { id: "disliked", label: "Не понравилось" },
+      { id: "liked", label: "❤️Понравилось" },
+      { id: "watchlist", label: "📍Буду смотреть" },
+      { id: "finished", label: "✅Досмотрел" },
+      { id: "dropped", label: "❌Бросил" },
+      { id: "disliked", label: "💔Не понравилось" },
    ];
 
    // Для сравнения и поиска: "Жмиль Подкаст (х/ф Ёлки)" → "жмиль подкаст х ф елки"
