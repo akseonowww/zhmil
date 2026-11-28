@@ -3,16 +3,41 @@
  * Меняй значения здесь — в js/ ничего трогать не нужно.
  */
 window.SITE_CONFIG = {
-   // Таймер на главной: отсчёт до ближайшего стрима по московскому времени
-   stream: {
-      hour: 18,
-      minute: 0,
-      // Сколько минут после начала вместо таймера показывать «Стрим идёт»
-      liveMinutes: 60,
-      // Куда ведёт надпись «Стрим идёт»
-      liveUrl: "https://www.youtube.com/@Жмиль/live",
+   site: {
+      name: "ЖМИЛЕВСКИЙ.РФ",
+      shortName: "Жмилевский.РФ",
+      donationUrl: "https://www.donationalerts.com/r/jmilevsky",
+      telegramUrl: "https://t.me/zhmilGOOOOOL",
    },
-
+   // Расписание стримов для главной страницы.
+   schedule: {
+      startHour: 12,
+      startMinute: 0,
+      endHour: 13,
+      endMinute: 0,
+      weekdays: [1, 2, 3, 4, 5, 0],
+      timezone: "Europe/Moscow",
+   },
+   links: {
+      donation: [
+         { name: "DonationAlerts", url: "https://www.donationalerts.com/r/jmilevsky", icon: "da" },
+         { name: "DonatePay", url: "https://new.donatepay.ru/@1118858", icon: "dp" },
+         { name: "MemeAlerts", url: "https://memealerts.com/64e68bcb68226715a5af4ff7", icon: "ma" },
+      ],
+      streams: [
+         { name: "YouTube", url: "https://www.youtube.com/@Жмиль/live", icon: "yt" },
+         { name: "VK Play", url: "https://live.vkplay.ru/zhmil", icon: "vkp" },
+         { name: "Kick", url: "https://kick.com/zhmilevsky", icon: "kk" },
+         { name: "Карельский Бальзам", url: "https://vkvideo.ru/@karelian_balsam", icon: "vk" },
+         { name: "Telegram", url: "https://t.me/KB_Announcments", icon: "tg" },
+      ],
+   },
+   catalog: {
+      showPosters: true,
+      showStreamTitles: true,
+      durationFormat: "human",
+      kpApiKey: "",
+   },
    // Выборы на главной: бюллетень, а сам голос — в Telegram-опросе.
    // Telegram пускает голосовать один раз с аккаунта.
    // Как включить:

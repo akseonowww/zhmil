@@ -28,6 +28,7 @@
       winner: root.querySelector("[data-winner]"),
       winnerName: root.querySelector("[data-winner-name]"),
       winnerSum: root.querySelector("[data-winner-sum]"),
+      alreadyWatched: root.querySelector("[data-already-watched]"),
    };
 
    const ICON_PLAY = "M8 5v14l11-7z";
@@ -88,9 +89,7 @@
    els.video.addEventListener("playing", () => els.bg.classList.add("has-video"));
 
    function startBackground() {
-      if (!config.backgroundVideo || els.video.src) return;
-      els.video.src = config.backgroundVideo;
-      els.video.play().catch(() => {});
+      // Фон аукциона отключён; пользователи выбирают разметку и фоновые обложки сами.
    }
 
    document.addEventListener("tabchange", (e) => {
@@ -167,7 +166,7 @@
             (lot, i) =>
                '<li class="lot ' + (places[i] || "") + '" data-id="' + lot.id + '">' +
                '<span class="lot__place">' + (i + 1) + "</span>" +
-               '<input class="lot__name" value="' + escapeHtml(lot.name) + '" aria-label="Название лота" data-rename />' +
+               '<textarea class="lot__name" rows="1" aria-label="Название лота" data-rename>' + escapeHtml(lot.name) + "</textarea>" +
                '<label class="lot__sum"><input value="' + formatSum(lot.sum) + '" inputmode="decimal" aria-label="Сумма лота" data-sum /><span>₽</span></label>' +
                '<form class="lot__add" data-add-sum>' +
                '<input class="field field--small" name="amount" inputmode="decimal" placeholder="+ ₽" aria-label="Добавить сумму" autocomplete="off" />' +
@@ -193,6 +192,31 @@
       els.form.reset();
       els.form.elements.name.focus();
    });
+
+   if (els.alreadyWatched) {
+      const nameInput = els.form.elements.name;
+      nameInput.addEventListener("input", () => {
+         const query = nameInput.value.trim().toLowerCase();
+         const match = (window.CATALOG || []).find((title) =>
+            query && title.title && title.title.toLowerCase().includes(query)
+         );
+         els.alreadyWatched.hidden = !match;
+         els.alreadyWatched.dataset.catalogTitle = match ? match.title : "";
+      });
+      els.alreadyWatched.addEventListener("click", () => {
+         const title = (window.CATALOG || []).find((item) => item.title === els.alreadyWatched.dataset.catalogTitle);
+         if (!title || !window.Reactions) return;
+         const normalized = {
+            ...title,
+            id: "auction-" + title.title,
+            key: window.TitleParser ? window.TitleParser.key(title.title) : title.title,
+            type: title.type || "film",
+            seasons: title.seasons || (title.episodes ? [{ name: "", episodes: title.episodes }] : []),
+            watch: [],
+         };
+         window.Reactions.openInline(normalized, els.alreadyWatched);
+      });
+   }
 
    // «+ ₽» у лота — прибавить к сумме
    els.list.addEventListener("submit", (e) => {

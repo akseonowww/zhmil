@@ -17,19 +17,10 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { ROOT, loadEnv, loadSiteScripts } from "./env.mjs";
+import { pendingTitles, searchTitle } from "./kp-core.mjs";
 
-const API = process.env.KP_API || "https://api.poiskkino.dev/v1.4/movie/search";
 const OUT = path.join(ROOT, "data", "posters.js");
 const PAUSE = 300; // мс между запросами
-
-// Наш тип → тип в Кинопоиске
-const KP_TYPES = {
-   film: ["movie"],
-   series: ["tv-series", "mini-series"],
-   anime: ["anime"],
-   cartoon: ["cartoon"],
-   animated: ["animated-series", "cartoon"],
-};
 
 const args = process.argv.slice(2);
 const recheckAll = args.includes("--all");
@@ -37,6 +28,7 @@ const limitIndex = args.indexOf("--limit");
 const limit = limitIndex !== -1 ? Number(args[limitIndex + 1]) : Infinity;
 
 const env = loadEnv();
+const API = env.KP_API || "https://api.poiskkino.dev/v1.5/movie/search";
 if (!env.KP_TOKEN) {
    console.error("Нет KP_TOKEN в .env — возьми токен у бота @poiskkinodev_bot и впиши его.");
    process.exit(1);
@@ -64,23 +56,28 @@ for (const t of site.CATALOG || []) {
    titles.set(key, { key, name: t.title, type: t.type || "film", year: t.year });
 }
 
-const todo = [...titles.values()].filter((t) => {
-   const saved = posters[t.key];
-   if (saved && saved.skip) return false;
-   return recheckAll || !saved;
-});
+const todo = pendingTitles([...titles.values()], posters, recheckAll);
 
 console.log(`Тайтлов: ${titles.size}, уже есть: ${titles.size - todo.length}, искать: ${todo.length}`);
 
 let requests = 0;
 let found = 0;
+let interrupted = false;
 for (const title of todo) {
    if (requests >= limit) break;
-   const result = await search(title);
+   let result;
+   try {
+      result = await searchTitle(title, { api: API, token: env.KP_TOKEN, Parser });
+   } catch (e) {
+      console.error(`Ошибка при поиске «${title.name}»: ${e.message}`);
+      interrupted = true;
+      process.exitCode = 1;
+      break;
+   }
    requests++;
 
    if (result === "auth") {
-      console.error("Ключ не подошёл. Проверь KP_TOKEN и что ты в чате @omdb_dev и на канале @mdwit0r.");
+      console.error("Ключ не подошёл. Проверь KP_TOKEN и доступ к API poiskkino.dev.");
       break;
    }
    if (result === "limit") {
@@ -88,6 +85,7 @@ for (const title of todo) {
       break;
    }
 
+   // Кэшируем найденное и подтверждённое отсутствие; транспортные и HTTP-ошибки не кэшируются.
    posters[title.key] = result || { missing: true };
    if (result) found++;
    save();
@@ -98,56 +96,10 @@ for (const title of todo) {
    await new Promise((r) => setTimeout(r, PAUSE));
 }
 
-console.log(`Готово: запросов ${requests}, найдено ${found}. Файл: data/posters.js`);
-
-// ---------------------------------------------------------------
-
-async function search(title) {
-   const url = API + "?page=1&limit=10&query=" + encodeURIComponent(title.name);
-   let response;
-   try {
-      response = await fetch(url, { headers: { "X-API-KEY": env.KP_TOKEN, accept: "application/json" } });
-   } catch (e) {
-      console.warn("  нет связи с API:", e.message);
-      return null;
-   }
-   if (response.status === 401 || response.status === 403) return "auth";
-   if (response.status === 402 || response.status === 429) return "limit";
-   if (!response.ok) return null;
-
-   const docs = (await response.json()).docs || [];
-   if (!docs.length) return null;
-
-   const best = docs
-      .map((doc) => ({ doc, score: score(doc, title) }))
-      .sort((a, b) => b.score - a.score || votes(b.doc) - votes(a.doc))[0];
-   const doc = best.doc;
-
-   return {
-      kp: doc.id,
-      name: doc.name || doc.alternativeName || doc.enName || title.name,
-      year: doc.year || null,
-      type: doc.type || "",
-      genres: (doc.genres || []).map((g) => g.name).filter(Boolean),
-      rating: doc.rating && doc.rating.kp ? Math.round(doc.rating.kp * 10) / 10 : null,
-      poster: (doc.poster && (doc.poster.previewUrl || doc.poster.url)) || "",
-      doubt: best.score < 4 || undefined,
-   };
-}
-
-// Насколько найденное похоже на то, что смотрели: тип, название, год
-function score(doc, title) {
-   let s = 0;
-   if ((KP_TYPES[title.type] || []).includes(doc.type)) s += 4;
-   const names = [doc.name, doc.alternativeName, doc.enName].map((n) => Parser.simplify(n));
-   if (names.includes(title.key)) s += 3;
-   else if (names.some((n) => n && (n.startsWith(title.key) || title.key.startsWith(n)))) s += 1;
-   if (title.year && doc.year === title.year) s += 3;
-   return s;
-}
-
-function votes(doc) {
-   return (doc.votes && doc.votes.kp) || 0;
+if (interrupted) {
+   console.log(`Остановлено: запросов ${requests}, найдено ${found}. Успешные результаты сохранены.`);
+} else {
+   console.log(`Готово: запросов ${requests}, найдено ${found}. Файл: data/posters.js`);
 }
 
 function save() {

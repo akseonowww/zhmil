@@ -3,247 +3,32 @@
    <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Обложки с Кинопоиска — Жмилевский.РФ</title>
-      <!--
-         Обложки для карточек «Что смотрели».
-         1. Получи ключ на https://kinopoiskapiunofficial.tech (регистрация → профиль → токен).
-         2. Открой этот файл в браузере прямо из папки сайта.
-         3. Вставь ключ, нажми «Найти обложки» и дождись конца.
-         4. Скачается posters.js — положи его в data/ вместо старого.
-         Ключ хранится только в этом браузере.
-      -->
+      <title>Обложки Кинопоиска — Жмилевский.РФ</title>
       <style>
-         * { box-sizing: border-box; }
          body {
-            margin: 0;
-            padding: 40px 20vw;
+            max-width: 720px;
+            margin: 10vh auto;
+            padding: 0 24px;
             background: #000;
-            color: #fff;
-            font: 16px/1.5 "Golos Text", Arial, sans-serif;
-         }
-         h1 { margin: 0 0 8px; font-size: 32px; }
-         p { color: #808080; margin: 0 0 16px; }
-         a { color: #fe0000; }
-         .row { display: flex; gap: 4px; margin: 16px 0; flex-wrap: wrap; }
-         input, button {
-            height: 48px;
-            padding: 0 14px;
-            border-radius: 6px;
-            border: 2px solid rgb(33, 34, 35);
-            background: rgb(33, 34, 35);
             color: #eee;
-            font: inherit;
-            font-size: 17px;
+            font: 18px/1.6 Arial, sans-serif;
          }
-         input { flex: 1; min-width: 240px; outline: none; }
-         input:focus { border-color: #c1c1c130; }
-         button { cursor: pointer; }
-         button.accent { background: #fe0000; border-color: #fe0000; color: #fff; font-weight: 600; text-transform: uppercase; }
-         button:disabled { opacity: 0.4; cursor: default; }
-         label { color: #ccc; display: flex; align-items: center; gap: 8px; height: 48px; }
-         label input { flex: none; min-width: 0; height: auto; }
-         .status { font-weight: 600; margin: 12px 0; }
-         .list { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
-         .item {
-            display: grid;
-            grid-template-columns: 40px 1fr 1fr;
-            gap: 12px;
-            align-items: center;
-            padding: 6px 10px;
-            background: rgb(33, 34, 35);
-            border-radius: 6px;
-            font-size: 15px;
+         code {
+            padding: 3px 6px;
+            border-radius: 4px;
+            background: #222;
          }
-         .item img { width: 40px; height: 60px; object-fit: cover; border-radius: 4px; background: #2b2b2b; }
-         .item .muted { color: #808080; }
-         .item.miss { opacity: 0.5; }
-         .item.doubt .found { color: #ffb300; }
+         a { color: #fe0000; }
       </style>
    </head>
    <body>
-      <h1>Обложки с Кинопоиска</h1>
-      <p>
-         Находит на Кинопоиске всё, что смотрели на стримах, и сохраняет обложки в
-         <code>data/posters.js</code>. Ключ — на
-         <a href="https://kinopoiskapiunofficial.tech" target="_blank" rel="noopener">kinopoiskapiunofficial.tech</a>,
-         он остаётся только в этом браузере.
-      </p>
-
-      <div class="row">
-         <input id="key" placeholder="Ключ API (X-API-KEY)" autocomplete="off" />
-         <button class="accent" id="start">Найти обложки</button>
-         <button id="stop" disabled>Стоп</button>
-      </div>
-      <div class="row">
-         <label><input type="checkbox" id="all" /> Перепроверить и те, что уже есть</label>
-         <button id="save" disabled>Скачать posters.js</button>
-      </div>
-
-      <div class="status" id="status"></div>
-      <div class="list" id="list"></div>
-
-      <script src="../data/streams.js"></script>
-      <script src="../data/catalog.js"></script>
-      <script src="../data/titles.js"></script>
-      <script src="../data/posters.js"></script>
-      <script src="../js/titles.js"></script>
-      <script>
-         (function () {
-            const API = "https://kinopoiskapiunofficial.tech/api/v2.1/films/search-by-keyword?page=1&keyword=";
-            const KEY_STORE = "zhmil.kpKey";
-            const PAUSE = 250; // мс между запросами
-
-            const Parser = window.TitleParser;
-            const posters = Object.assign({}, window.POSTERS || {});
-            const $ = (id) => document.getElementById(id);
-            let stopped = false;
-
-            $("key").value = localStorage.getItem(KEY_STORE) || "";
-
-            // Все тайтлы: из названий записей и из data/catalog.js
-            const titles = new Map();
-            (window.STREAMS || []).forEach((s) =>
-               Parser.parse(s.title).forEach((item) => {
-                  if (!titles.has(item.key)) titles.set(item.key, { key: item.key, name: item.name, type: item.type, year: item.year });
-               })
-            );
-            (window.CATALOG || []).forEach((t) => {
-               const key = Parser.key(t.title);
-               titles.set(key, { key, name: t.title, type: t.type || "film", year: t.year });
-            });
-            status("Тайтлов: " + titles.size + ", с обложкой уже: " + Object.keys(posters).length);
-
-            $("start").onclick = run;
-            $("stop").onclick = () => (stopped = true);
-            $("save").onclick = save;
-
-            async function run() {
-               const key = $("key").value.trim();
-               if (!key) return status("Сначала вставь ключ");
-               localStorage.setItem(KEY_STORE, key);
-               stopped = false;
-               $("start").disabled = true;
-               $("stop").disabled = false;
-               $("list").innerHTML = "";
-
-               const todo = Array.from(titles.values()).filter((t) => $("all").checked || !posters[t.key]);
-               let done = 0;
-               for (const title of todo) {
-                  if (stopped) break;
-                  status("Ищу: " + (done + 1) + " из " + todo.length + " — " + title.name);
-                  const result = await search(title, key);
-                  if (result === "auth") {
-                     status("Ключ не подошёл — проверь его на kinopoiskapiunofficial.tech");
-                     break;
-                  }
-                  if (result === "limit") {
-                     status("Кончился лимит запросов на сегодня. Скачай, что есть, и продолжи завтра.");
-                     break;
-                  }
-                  if (result) posters[title.key] = result.data;
-                  addRow(title, result);
-                  done++;
-                  $("save").disabled = false;
-                  await new Promise((r) => setTimeout(r, PAUSE));
-               }
-               if (done === todo.length) status("Готово: проверено " + done + ". Нажми «Скачать posters.js».");
-               $("start").disabled = false;
-               $("stop").disabled = true;
-            }
-
-            async function search(title, key) {
-               let response;
-               try {
-                  response = await fetch(API + encodeURIComponent(title.name), {
-                     headers: { "X-API-KEY": key, "Content-Type": "application/json" },
-                  });
-               } catch (e) {
-                  return null;
-               }
-               if (response.status === 401 || response.status === 403) return "auth";
-               if (response.status === 429 || response.status === 402) return "limit";
-               if (!response.ok) return null;
-
-               const films = (await response.json()).films || [];
-               if (!films.length) return null;
-
-               const scored = films
-                  .map((film) => ({ film, score: score(film, title) }))
-                  .sort((a, b) => b.score - a.score || (b.film.ratingVoteCount || 0) - (a.film.ratingVoteCount || 0));
-               const best = scored[0];
-               return {
-                  doubt: best.score < 3,
-                  data: {
-                     kp: best.film.filmId,
-                     name: best.film.nameRu || best.film.nameEn || title.name,
-                     year: Number(best.film.year) || null,
-                     poster: best.film.posterUrlPreview || best.film.posterUrl,
-                  },
-               };
-            }
-
-            // Насколько найденное похоже на то, что смотрели: тип, жанр, название, год
-            function score(film, title) {
-               const genres = (film.genres || []).map((g) => g.genre);
-               const isAnime = genres.includes("аниме");
-               const isCartoon = genres.includes("мультфильм");
-               const isSeries = /SERIES/.test(film.type);
-               let s = 0;
-               if (title.type === "anime") s += isAnime ? 3 : -2;
-               if (title.type === "cartoon") s += isCartoon && !isAnime ? 3 : -1;
-               if (title.type === "animated") s += (isCartoon && !isAnime ? 2 : -1) + (isSeries ? 1 : 0);
-               if (title.type === "series") s += (isSeries ? 2 : -1) + (isCartoon || isAnime ? -2 : 0);
-               if (title.type === "film") s += (film.type === "FILM" ? 2 : -1) + (isCartoon || isAnime ? -1 : 0);
-               const ru = Parser.simplify(film.nameRu);
-               const en = Parser.simplify(film.nameEn);
-               if (ru === title.key || en === title.key) s += 3;
-               else if (ru.startsWith(title.key) || en.startsWith(title.key)) s += 1;
-               if (title.year && Number(film.year) === title.year) s += 3;
-               return s;
-            }
-
-            function addRow(title, result) {
-               const row = document.createElement("div");
-               row.className = "item" + (!result ? " miss" : result.doubt ? " doubt" : "");
-               const data = result && result.data;
-               row.innerHTML =
-                  (data && data.poster ? '<img src="' + data.poster + '" alt="" referrerpolicy="no-referrer" />' : "<img alt='' />") +
-                  "<div>" + escapeHtml(title.name) + ' <span class="muted">' + title.type + "</span></div>" +
-                  '<div class="found">' +
-                  (data
-                     ? escapeHtml(data.name) + " (" + (data.year || "?") + ")" + (result.doubt ? " — проверь" : "") +
-                       ' <a href="https://www.kinopoisk.ru/film/' + data.kp + '/" target="_blank" rel="noopener">КП</a>'
-                     : "не нашлось") +
-                  "</div>";
-               $("list").appendChild(row);
-            }
-
-            function save() {
-               const lines = Object.keys(posters)
-                  .sort()
-                  .map((key) => "   " + JSON.stringify(key) + ": " + JSON.stringify(posters[key]));
-               const text =
-                  "/*\n" +
-                  " * Обложки и данные с Кинопоиска для карточек «Что смотрели».\n" +
-                  " * Файл создаёт tools/posters.html — открой его, вставь ключ API и нажми «Найти обложки».\n" +
-                  " * Если обложка подобралась не та — поменяй kp (номер фильма на Кинопоиске) и poster вручную\n" +
-                  " * или удали строку: тогда будет карточка с названием.\n" +
-                  " */\n" +
-                  "window.POSTERS = {\n" + lines.join(",\n") + "\n};\n";
-               const link = document.createElement("a");
-               link.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
-               link.download = "posters.js";
-               link.click();
-            }
-
-            function status(text) {
-               $("status").textContent = text;
-            }
-
-            function escapeHtml(text) {
-               return String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-            }
-         })();
-      </script>
+      <h1>Постеры Кинопоиска</h1>
+      <p>Загрузчик работает локально и сохраняет найденные постеры, чтобы не запрашивать их снова.</p>
+      <ol>
+         <li>Получи API-токен у <a href="https://t.me/poiskkinodev_bot"> @poiskkinodev_bot</a>.</li>
+         <li>Сохрани его как <code>KP_TOKEN</code> в локальном файле <code>.env</code>.</li>
+         <li>Из корня проекта запусти <code>node tools/kp.mjs</code>.</li>
+      </ol>
+      <p>Найденные постеры и обработанные отсутствующие тайтлы сохраняются в <code>data/posters.js</code>. Повторный запуск ищет только новые тайтлы; для принудительной перепроверки используй <code>node tools/kp.mjs --all</code>.</p>
    </body>
 </html>
