@@ -592,7 +592,8 @@ window.Reactions = (function () {
 
    function seasonButtons(names, active) {
       if (names.length < 2) return "";
-      return '<span class="season-picker__label">Сезон</span>' + names
+      // return '<span class="season-picker__label"></span>' + names
+      return names
          .map(
             ([value, label]) =>
                '<button class="catalog__filter" type="button" data-season="' + value + '"' +

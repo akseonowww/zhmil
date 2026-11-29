@@ -1820,7 +1820,7 @@ button.row-head:hover i {
 
 .catalog-section--featured {
    position: relative;
-   height: calc(100vh - 80px);
+   height: calc(40vh - 80px);
    min-height: 560px;
    margin-top: 0;
 }
@@ -2903,7 +2903,7 @@ button.row-head:hover i {
    display: flex;
    align-items: center;
    flex-wrap: wrap;
-   gap: 6px;
+   gap: 16px;
 }
 
 /* =END============================ */
@@ -3587,7 +3587,10 @@ a.stream-view__vk {
 }
 
 .catalog__filter[aria-pressed="true"] {
-   border-bottom-color: #fe0000;
+   /* border-bottom-color: #fe0000; */
+       background: #272727;
+    padding: 10px 20px 7px;
+    border-radius: 4px;
 }
 
 .catalog__filter:focus-visible {
@@ -4186,8 +4189,8 @@ a.stream-view__vk {
     flex-direction: column;
     gap: 9px;
     padding: 15px 56px 14px 18px;
-    background-color: rgb(33, 34, 35);
-    border: 2px solid rgb(33, 34, 35);
+    background-color: #2c2d2e;
+    border: 0;
     border-radius: 6px;
     color: #eee;
     text-decoration: none;
