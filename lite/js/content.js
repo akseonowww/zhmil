@@ -20,7 +20,7 @@
    const Reactions = window.Reactions;
    const POSTERS = window.POSTERS || {};
 
-   const DATA_URL = "./data/streams.js";
+   const DATA_URL = "../data/streams.js";
    const GRID_PAGE = 48;
    const ROW_SIZE = 20;
 

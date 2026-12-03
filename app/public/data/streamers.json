@@ -1,0 +1,306 @@
+[
+  {
+    "id": "zhmil",
+    "name": "Жмиль",
+    "fullName": "Владислав Жмилевский",
+    "handle": "@Жмиль",
+    "site": "Жмилевский.РФ",
+    "color": "#8653ff",
+    "ratingLetter": "Ж",
+    "about": "российский политический блогер, в прошлом преподаватель политологии в Петрозаводском университете. Регулярно проводит стримы, на которых разбирает новости политики и общества, а также отвечает на вопросы зрителей.",
+    "meme": {
+      "src": "https://media1.tenor.com/m/Xrv9hFNP6G8AAAAd/о-как-же-базово-жмиль.gif",
+      "alt": "О, как же базово"
+    },
+    "books": [
+      {
+        "title": "Тихий Жмэ",
+        "cover": "assets/abook-1.webp",
+        "isNew": true,
+        "url": "https://youtu.be/Is_WYXjdfB0?si=4myH64wLlSLWmkLy",
+        "description": "Первая глава романа-эпопеи Владислава Жмилевского «Тихий Жмэ» — одно из наиболее значительных, масштабных и талантливых произведений русскоязычной литературы. Действие романа происходит на фоне важнейших событий в истории Америки первой половины XXI века — революции и Гражданской войны, поменявших не только древний уклад американского стримерства, к которому принадлежит главный герой Владислав Жмиль, или просто Жмэ, но и судьбу и облик всей страны.",
+        "facts": [
+          [
+            "Возрастное ограничение",
+            "18+"
+          ],
+          [
+            "Рассказчики",
+            "Владислав Жмилевский"
+          ],
+          [
+            "Издательство",
+            "Studio ZHMIL-17"
+          ],
+          [
+            "Год издания",
+            "2025"
+          ],
+          [
+            "Длительность",
+            "34 мин"
+          ]
+        ]
+      },
+      {
+        "title": "Тихий Жмэ: Начало",
+        "cover": "assets/abook-2.webp",
+        "isNew": true,
+        "url": "https://www.youtube.com/watch?v=xv7PvwXkA5w&t",
+        "description": "Предыстория романа-эпопеи Владислава Жмилевского «Тихий Жмэ» — одно из наиболее значительных, масштабных и талантливых произведений русскоязычной литературы. Аудиокнига даст ответы на многие вопросы первой главы, а также расскажет о главном противостоянии в интернете — о «Воперной войне».",
+        "facts": [
+          [
+            "Возрастное ограничение",
+            "18+"
+          ],
+          [
+            "Рассказчики",
+            "Владислав Жмилевский"
+          ],
+          [
+            "Издательство",
+            "Studio ZHMIL-17"
+          ],
+          [
+            "Год издания",
+            "2025"
+          ],
+          [
+            "Длительность",
+            "52 мин"
+          ]
+        ]
+      },
+      {
+        "title": "Муринская авантюра",
+        "cover": "assets/abook-0.webp",
+        "url": "https://youtu.be/FYKQCgMgMzc?si=5I7EJJTIlaz631pf",
+        "description": "Основано на реальных событиях. Встреча двух давних друзей — Арчипуза и Матеуса — перерастает в невероятное приключение после того, как они знакомятся с новым человеком по имени Якобс.",
+        "facts": [
+          [
+            "Возрастное ограничение",
+            "18+"
+          ],
+          [
+            "Рассказчики",
+            "Владислав Жмилевский"
+          ],
+          [
+            "Издательство",
+            "Studio ZHMIL-17"
+          ],
+          [
+            "Год издания",
+            "2024"
+          ],
+          [
+            "Длительность",
+            "38 мин"
+          ]
+        ]
+      }
+    ],
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "footer": {
+      "text": "Жмилевский.РФ, 2024–2026",
+      "link": {
+        "name": "Telegram",
+        "url": "https://t.me/zhmilGOOOOOL"
+      }
+    },
+    "schedule": {
+      "startHour": 12,
+      "startMinute": 0,
+      "endHour": 13,
+      "endMinute": 0,
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        0
+      ],
+      "timezone": "Europe/Moscow"
+    },
+    "links": [
+      {
+        "title": "Донат",
+        "items": [
+          {
+            "name": "DonationAlerts",
+            "url": "https://www.donationalerts.com/r/jmilevsky",
+            "icon": "da"
+          },
+          {
+            "name": "DonatePay",
+            "url": "https://new.donatepay.ru/@1118858",
+            "icon": "dp"
+          },
+          {
+            "name": "MemeAlerts",
+            "url": "https://memealerts.com/64e68bcb68226715a5af4ff7",
+            "icon": "ma"
+          }
+        ]
+      },
+      {
+        "title": "Стрим",
+        "items": [
+          {
+            "name": "YouTube",
+            "url": "https://www.youtube.com/@Жмиль/live",
+            "icon": "yt"
+          },
+          {
+            "name": "VK Play",
+            "url": "https://live.vkplay.ru/zhmil",
+            "icon": "vkp"
+          },
+          {
+            "name": "Kick",
+            "url": "https://kick.com/zhmilevsky",
+            "icon": "kk"
+          },
+          {
+            "name": "Карельский Бальзам",
+            "url": "https://vkvideo.ru/@karelian_balsam",
+            "icon": "vk"
+          },
+          {
+            "name": "Карельский Бальзам",
+            "url": "https://t.me/KB_Announcments",
+            "icon": "tg"
+          },
+          {
+            "name": "Twitch",
+            "url": "https://twitch.tv/zhmil/",
+            "icon": "tw",
+            "note": "заблокирован с лета 2022"
+          }
+        ]
+      },
+      {
+        "title": "Хайлайты",
+        "items": [
+          {
+            "name": "Жмиль+",
+            "url": "https://web.tribute.tg/l/aF",
+            "icon": "bo"
+          },
+          {
+            "name": "Жмиль смотрит",
+            "url": "https://boosty.to/strarkhiv",
+            "icon": "bo"
+          },
+          {
+            "name": "YouTube",
+            "url": "https://www.youtube.com/@Жмиль/",
+            "icon": "yt"
+          },
+          {
+            "name": "Rutube",
+            "url": "https://rutube.ru/channel/24030621/",
+            "icon": "rt"
+          },
+          {
+            "name": "Алкоголик из Петрозаводска",
+            "url": "https://t.me/Zhmilnyonok",
+            "icon": "tg"
+          },
+          {
+            "name": "Жмилевский / Архив 🥂",
+            "url": "https://t.me/zhmilevsky",
+            "icon": "tg"
+          }
+        ]
+      },
+      {
+        "title": "Сообщества",
+        "items": [
+          {
+            "name": "Карельский Бальзам",
+            "url": "https://t.me/KB_Announcments",
+            "icon": "tg"
+          },
+          {
+            "name": "Карельский Бальзам",
+            "url": "https://vk.com/karelian_balsam",
+            "icon": "vk"
+          }
+        ]
+      },
+      {
+        "title": "Книга «Словарь новых терминов международно-правовой специфики территорий»",
+        "items": [
+          {
+            "name": "[2018] Пост Жмилевского",
+            "url": "https://vk.com/wall29205821_281",
+            "icon": "vk"
+          },
+          {
+            "name": "[2018] Web Archive",
+            "url": "https://archive.org/embed/20210602_20210602_1417",
+            "icon": "ar"
+          },
+          {
+            "name": "[2018] Google Doc для комментариев",
+            "url": "https://docs.google.com/document/d/1NSeKbhSqAGLlfsSG58yrTl7opEYRViOdPtErKA24n8I/edit?usp=sharing",
+            "icon": "gd"
+          }
+        ]
+      },
+      {
+        "title": "Книга «Специфические Территории и особенности их существования. Справочник по международно-правовой специфике территорий»",
+        "items": [
+          {
+            "name": "[2018] Пост Жмилевского",
+            "url": "https://vk.com/wall29205821_281",
+            "icon": "vk"
+          },
+          {
+            "name": "[2018] Web Archive",
+            "url": "https://archive.org/details/20210602_20210602_1412",
+            "icon": "ar"
+          },
+          {
+            "name": "[2018] Google Doc для комментариев",
+            "url": "https://docs.google.com/document/d/1JuYLrp4u2sWGttLjm4eAGHPa74t3CnBl66Q-USlnzJc/edit?usp=sharing",
+            "icon": "gd"
+          }
+        ]
+      },
+      {
+        "title": "Книга «Специфические Территории. Международная Классификация»",
+        "items": [
+          {
+            "name": "[2017] Пост Жмилевского",
+            "url": "https://vk.com/wall29205821_281",
+            "icon": "vk"
+          },
+          {
+            "name": "[2017] Web Archive",
+            "url": "https://archive.org/embed/20210602_20210602_1422",
+            "icon": "ar"
+          }
+        ]
+      }
+    ],
+    "channels": {
+      "vk": "https://vkvideo.ru/@karelian_balsam",
+      "youtube": "https://www.youtube.com/@Жмиль",
+      "telegram": "https://t.me/KB_Announcments"
+    },
+    "has": {
+      "vote": true
+    },
+    "counts": {
+      "streams": 1060,
+      "titles": 324
+    },
+    "updatedAt": "2026-12-03T06:18:57.461Z"
+  }
+]

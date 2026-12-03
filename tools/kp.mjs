@@ -39,7 +39,7 @@ const site = loadSiteScripts([
    "data/catalog.js",
    "data/titles.js",
    "data/posters.js",
-   "js/titles.js",
+   "lite/js/titles.js",
 ]);
 const Parser = site.TitleParser;
 const posters = { ...(site.POSTERS || {}) };

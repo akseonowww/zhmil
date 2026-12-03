@@ -1,5 +1,5 @@
 /*
- * Общее для скриптов в tools/: чтение .env и загрузка файлов сайта (data/*.js, js/titles.js).
+ * Общее для скриптов в tools/: чтение .env и загрузка файлов сайта (data/*.js, lite/js/titles.js).
  */
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";

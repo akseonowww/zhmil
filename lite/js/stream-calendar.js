@@ -52,7 +52,7 @@
          }, { once: true });
          script.addEventListener("error", () => reject(new Error("Stream archive request failed")), { once: true });
          if (!existing) {
-            script.src = "./data/streams.js";
+            script.src = "../data/streams.js";
             script.dataset.streamsData = "true";
             document.head.appendChild(script);
          }

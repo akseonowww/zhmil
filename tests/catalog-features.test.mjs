@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const window = {};
-runInNewContext(readFileSync(new URL("../js/utils.js", import.meta.url), "utf8"), {
+runInNewContext(readFileSync(new URL("../lite/js/utils.js", import.meta.url), "utf8"), {
    window,
    localStorage: { getItem: () => null, setItem: () => {} },
 });

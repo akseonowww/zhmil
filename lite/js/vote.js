@@ -132,7 +132,7 @@
 
    const tug = root.querySelector("[data-tug]");
    const RESULTS_EVERY = 30 * 1000;
-   const sources = [config.resultsUrl, location.protocol.startsWith("http") ? "/api/vote" : "", "./data/vote.json"].filter(
+   const sources = [config.resultsUrl, location.protocol.startsWith("http") ? "/api/vote" : "", "../data/vote.json"].filter(
       Boolean
    );
    const COLORS = ["#fe0000", "#064fda", "#ffd700", "#00a651"];
@@ -146,7 +146,7 @@
             const response = await fetch(url, { cache: "no-store" });
             if (!response.ok) {
                // этот источник тут не работает — больше не спрашиваем
-               if (url !== "./data/vote.json") sources.splice(sources.indexOf(url), 1);
+               if (url !== "../data/vote.json") sources.splice(sources.indexOf(url), 1);
                continue;
             }
             const data = await response.json();

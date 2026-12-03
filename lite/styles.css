@@ -18,11 +18,11 @@
 /* ==================== 1. ШРИФТЫ ==================== */
 @font-face {
    font-family: "Better VCR";
-   src: url("./fonts/Better-VCR.ttf");
+   src: url("../fonts/Better-VCR.ttf");
 }
 @font-face {
    font-family: "Sexsmith";
-   src: url("./fonts/Sexsmith.otf");
+   src: url("../fonts/Sexsmith.otf");
 }
 
 /* ==================== 2. ОСНОВА ==================== */
@@ -1005,43 +1005,43 @@ a.btn-play {
 }
 
 i.logo-vk {
-   background-image: url(./assets/logos/vk.svg);
+   background-image: url(../assets/logos/vk.svg);
 }
 i.logo-da {
-   background-image: url(./assets/logos/da.svg);
+   background-image: url(../assets/logos/da.svg);
 }
 i.logo-dp {
-   background-image: url(./assets/logos/dpay.png);
+   background-image: url(../assets/logos/dpay.png);
 }
 i.logo-ma {
-   background-image: url(./assets/logos/mem-alert.png);
+   background-image: url(../assets/logos/mem-alert.png);
 }
 i.logo-yt {
-   background-image: url(./assets/logos/yt.png);
+   background-image: url(../assets/logos/yt.png);
 }
 i.logo-vkp {
-   background-image: url(./assets/logos/vkplay.png);
+   background-image: url(../assets/logos/vkplay.png);
 }
 i.logo-kk {
-   background-image: url(./assets/logos/kick.jpg);
+   background-image: url(../assets/logos/kick.jpg);
 }
 i.logo-tg {
-   background-image: url(./assets/logos/telegram.svg);
+   background-image: url(../assets/logos/telegram.svg);
 }
 i.logo-tw {
-   background-image: url(./assets/logos/twitch.svg);
+   background-image: url(../assets/logos/twitch.svg);
 }
 i.logo-bo {
-   background-image: url(./assets/logos/boosty.svg);
+   background-image: url(../assets/logos/boosty.svg);
 }
 i.logo-rt {
-   background-image: url(./assets/logos/rutube.svg);
+   background-image: url(../assets/logos/rutube.svg);
 }
 i.logo-ar {
-   background-image: url(./assets/logos/weba.jpg);
+   background-image: url(../assets/logos/weba.jpg);
 }
 i.logo-gd {
-   background-image: url(./assets/logos/gdrive.svg);
+   background-image: url(../assets/logos/gdrive.svg);
 }
 
 /* --- Аудиокниги --- */
