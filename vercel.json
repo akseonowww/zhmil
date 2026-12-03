@@ -1,0 +1,11 @@
+{
+   "$schema": "https://openapi.vercel.sh/vercel.json",
+   "framework": null,
+   "installCommand": "npm ci --prefix app",
+   "buildCommand": "node tools/build-site.mjs",
+   "outputDirectory": "_site",
+   "redirects": [
+      { "source": "/app/dist", "destination": "/app/", "permanent": false },
+      { "source": "/app/dist/:path*", "destination": "/app/:path*", "permanent": false }
+   ]
+}

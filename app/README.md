@@ -16,14 +16,11 @@ npm run sync:offline # собрать данные из общих data/*.js (б
 npm run dev          # http://localhost:5173 — и адрес Network для телефона в той же Wi-Fi
 ```
 
-Сборка для сайта:
+Публикация: просто пушь в GitHub — Vercel сам соберёт app (см. `vercel.json` и `tools/build-site.mjs` в корне)
+и откроет его по адресу `/app/`. Папку `dist` коммитить не нужно.
 
-```bash
-npm run build        # → app/dist/
-```
-
-Закоммить `app/dist/` вместе с остальным. На хостинге `/app/` сам перекинет на `/app/dist/`.
-Пока сборки нет, `/app/` будет пустым — lite в корне работает как раньше.
+Собрать у себя: `npm run build` → `app/dist/`. Через Live Server в корне репозитория её видно по адресу `/app/`
+(страница-исходник сама перекинет в `./dist/`).
 
 ## Данные: `npm run sync`
 
