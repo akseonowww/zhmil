@@ -1,6 +1,8 @@
 /*
- * Корень приложения: тема в цветах стримера, хедер, страницы (грузятся по мере надобности),
- * карточка тайтла и поиск поверх всего.
+ * Корень приложения: тема в цветах стримера, хедер, страницы (грузятся по мере надобности), поиск.
+ * Адреса — обычные пути (/app/cat/@Жмиль/707636, схема в lib/router.js и lite/js/links.js).
+ * Ссылки внутри app открываются без перезагрузки страницы; старые #/zhmil/… перекидываются на новые.
+ * Карточки тайтлов и записей открываются блоком под рядом в каталоге (pages/Catalog.jsx), не поверх страницы.
  */
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { ThemeProvider } from "@mui/material/styles";
@@ -10,11 +12,12 @@ import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { createAppTheme } from "./theme.js";
-import { useRoute, href, navigate, closeTitle } from "./lib/router.js";
-import { useStreamers, useStreamerData } from "./lib/data.js";
+import { useRoute, href, navigate, setStreamers, APP } from "./lib/router.js";
+import { useStreamers, useScopeData, usePlaylists, useJson } from "./lib/data.js";
+import CatLinks from "./lib/links.js";
 import Header, { LEGACY_URL } from "./components/Header.jsx";
 import { Loader as PageLoader, EmptyState, StreamerAvatar, color } from "./kit";
-import { ScrollTrigger } from "./lib/gsap.js";
+import { gsap, ScrollTrigger, reducedMotion, setMotion } from "./lib/gsap.js";
 
 // Каждая страница — отдельный файл сборки: на главной не грузится код каталога и плеера
 const Home = lazy(() => import("./pages/Home.jsx"));
@@ -23,26 +26,136 @@ const Records = lazy(() => import("./pages/Records.jsx"));
 const Watch = lazy(() => import("./pages/Watch.jsx"));
 const Auction = lazy(() => import("./pages/Auction.jsx"));
 const Kit = lazy(() => import("./pages/Kit.jsx"));
-const TitleDialog = lazy(() => import("./components/TitleDialog.jsx"));
+const History = lazy(() => import("./pages/History.jsx"));
 const SearchDialog = lazy(() => import("./components/SearchDialog.jsx"));
 
-const PAGES = { home: Home, catalog: Catalog, records: Records, watch: Watch, auction: Auction, kit: Kit };
+const PAGES = { home: Home, catalog: Catalog, records: Records, watch: Watch, auction: Auction, kit: Kit, history: History };
+// Страницы, которым для первого показа нужны записи и каталог — заставка ждёт и их
+const NEEDS_DATA = new Set(["catalog", "records", "watch", "history"]);
+
+/*
+ * Заставка из index.html держится, пока первая страница не готова: код страницы, данные, шрифты
+ * и картинки первого экрана. Все анимации GSAP на это время на паузе — блоки страницы появляются
+ * своей анимацией уже после заставки. На главной логотип заставки перелетает точно на место заголовка.
+ */
+const splashOn = typeof document !== "undefined" && document.getElementById("splash");
+if (splashOn) gsap.globalTimeline.pause();
+let splashDone = false;
+
+function hideSplash() {
+   if (splashDone) return;
+   splashDone = true;
+   const splash = document.getElementById("splash");
+   const finish = () => {
+      gsap.globalTimeline.resume();
+      if (splash) splash.remove();
+   };
+   if (!splash) return finish();
+   const logo = splash.querySelector(".splash__logo");
+   const target = document.querySelector("[data-home-title]");
+   gsap.globalTimeline.resume();
+   if (logo && target && !reducedMotion()) {
+      // Перелёт логотипа на место заголовка главной
+      const from = logo.getBoundingClientRect();
+      const to = target.getBoundingClientRect();
+      const scale = to.width / Math.max(1, from.width);
+      target.style.opacity = "0";
+      logo.classList.add("is-flying");
+      logo.style.transform = `translate(${to.left + to.width / 2 - (from.left + from.width / 2)}px, ${to.top + to.height / 2 - (from.top + from.height / 2)}px) scale(${scale})`;
+      splash.classList.add("is-leaving");
+      setTimeout(() => {
+         target.style.opacity = "";
+         finish();
+      }, 780);
+   } else {
+      splash.classList.add("is-done");
+      setTimeout(finish, 520);
+   }
+}
+setTimeout(hideSplash, 9000); // что-то зависло — всё равно показываем сайт
+
+// Ждём шрифты и картинки первого экрана (не дольше 5 секунд)
+function waitForAssets() {
+   const images = [...document.querySelectorAll("main img")].filter((img) => !img.complete && img.getBoundingClientRect().top < window.innerHeight);
+   const loaded = images.map(
+      (img) =>
+         new Promise((done) => {
+            img.addEventListener("load", done, { once: true });
+            img.addEventListener("error", done, { once: true });
+         })
+   );
+   return Promise.race([Promise.all([document.fonts ? document.fonts.ready : null, ...loaded]), new Promise((done) => setTimeout(done, 5000))]);
+}
+
+// Рисуется после страницы (когда её код загрузился) — значит, можно ждать картинки и убирать заставку
+function Ready({ when }) {
+   useEffect(() => {
+      if (!when || splashDone) return;
+      let alive = true;
+      // Кадр — чтобы React успел вставить картинки страницы
+      const timer = setTimeout(() => waitForAssets().then(() => alive && hideSplash()), 60);
+      return () => {
+         alive = false;
+         clearTimeout(timer);
+      };
+   }, [when]);
+   return null;
+}
 
 export default function App() {
-   const route = useRoute();
    const { data: streamers, error } = useStreamers();
-   const streamer = (streamers && streamers.find((s) => s.id === route.streamer)) || null;
-   const { data } = useStreamerData(streamer && streamer.id);
+   // Роутер узнаёт ники стримеров (@Жмиль → zhmil) до первого разбора адреса
+   if (streamers) setStreamers(streamers);
+   const route = useRoute();
+   const { playlists } = usePlaylists();
+   const { data: playlistsFile } = useJson("playlists.json");
+
+   // /app/cat — все стримеры: тема и шапка — первого; каталог — всех вместе
+   const fallback = streamers && streamers[0];
+   const streamer = streamers ? streamers.find((s) => s.id === route.streamer) || (route.unknown ? null : fallback) || null : null;
+   const scopeIds = !streamers ? [] : route.cat && route.all ? streamers.map((s) => s.id) : streamer ? [streamer.id] : [];
+   const { data } = useScopeData(scopeIds);
    const theme = useMemo(() => createAppTheme(streamer && streamer.color), [streamer && streamer.color]);
    const [searchOpen, setSearchOpen] = useState(false);
 
-   // Пустой адрес → первый стример из списка
+   // Старые адреса #/zhmil/catalog?tag=Дудь, #/zhmil/watch/<id>?at=90 → новые (когда известны стримеры и плейлисты)
    useEffect(() => {
-      if (streamers && streamers.length && !route.streamer) navigate(href(streamers[0].id), { replace: true });
-   }, [streamers, route.streamer]);
+      if (!streamers || !playlistsFile || !window.location.hash.startsWith("#/")) return;
+      const next = CatLinks.fromAppHash(window.location.hash, { streamers, playlists, base: APP });
+      navigate(next || APP + "/", { replace: true });
+   }, [streamers, playlistsFile, playlists]);
 
-   // Новая страница — наверх (кроме открытия карточки тайтла поверх)
-   const pageKey = `${route.streamer}/${route.page}/${route.param}`;
+   // /app/cat/@zhmil → /app/cat/@Жмиль
+   useEffect(() => {
+      if (!streamer || !route.nick || route.all) return;
+      const canonical = CatLinks.nickOf(streamer);
+      if (canonical && canonical !== route.nick) {
+         const path = decodeURI(window.location.pathname).replace("/@" + route.nick, "/@" + canonical);
+         navigate(path + window.location.search, { replace: true, state: window.history.state });
+      }
+   }, [streamer, route.nick, route.all]);
+
+   // Ссылки внутри app — без перезагрузки страницы
+   useEffect(() => {
+      const onClick = (event) => {
+         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+         const link = event.target.closest && event.target.closest("a[href]");
+         if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+         const url = new URL(link.href, window.location.href);
+         if (url.origin !== window.location.origin) return;
+         if (!(url.pathname === APP || url.pathname.startsWith(APP + "/"))) return;
+         if (/\.[a-z0-9]{2,5}$/i.test(url.pathname)) return; // файлы: картинки, json
+         event.preventDefault();
+         // Записи открываются блоком в каталоге — так же, как фильмы (страница записи — только по кнопке «Страница записи»)
+         const route = CatLinks.parse(url.pathname, url.search, APP + "/cat");
+         navigate(url.pathname + url.search + url.hash, route && route.kind === "stream" && !link.hasAttribute("data-page") ? { state: { view: "catalog" } } : undefined);
+      };
+      document.addEventListener("click", onClick);
+      return () => document.removeEventListener("click", onClick);
+   }, []);
+
+   // Новая страница — наверх (блоки и фильтры в каталоге — нет)
+   const pageKey = `${route.streamer}/${route.all}/${route.page}/${route.param}`;
    useEffect(() => {
       window.scrollTo({ top: 0, behavior: "instant" });
       requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -62,20 +175,29 @@ export default function App() {
    }, []);
 
    const Page = PAGES[route.page];
-   const titleKey = route.query.get("t");
 
    return (
       <ThemeProvider theme={theme}>
          <CssBaseline />
          <Header streamer={streamer} streamers={streamers} route={route} onSearch={() => setSearchOpen(true)} />
 
-         <Box component="main" sx={{ pt: "var(--header-h)", pb: "var(--bottom-nav-h)", minHeight: "100dvh" }}>
+         {/* Подвал всегда внизу: main — колонка на всю высоту, страница растягивается, подвал прижат к низу */}
+         <Box component="main" sx={{ pt: "var(--header-h)", pb: "var(--bottom-nav-h)", minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
             {error && <DataError error={error} />}
+            {error && <Ready when />}
             {!error && !streamers && <PageLoader />}
-            {streamers && route.streamer && !streamer && <UnknownStreamer streamers={streamers} />}
+            {streamers && route.unknown && <UnknownStreamer streamers={streamers} />}
+            {streamers && route.unknown && <Ready when />}
             {streamer && (
                <Suspense fallback={<PageLoader />}>
-                  {Page ? <Page key={pageKey} streamer={streamer} streamers={streamers} data={data} route={route} /> : <EmptyState title="Такой страницы нет" />}
+                  <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", "& > *": { flexShrink: 0 } }}>
+                     {Page ? (
+                        <Page key={pageKey} streamer={streamer} streamers={streamers} data={data} route={route} scope={route.cat && route.all ? "" : streamer.id} playlists={playlists} />
+                     ) : (
+                        <EmptyState title="Такой страницы нет" />
+                     )}
+                  </Box>
+                  <Ready when={!NEEDS_DATA.has(route.page) || Boolean(data)} />
                </Suspense>
             )}
             {streamer && route.page !== "auction" && <Footer streamer={streamer} />}
@@ -83,8 +205,7 @@ export default function App() {
 
          {streamer && (
             <Suspense fallback={null}>
-               {titleKey && <TitleDialog titleKey={titleKey} data={data} streamer={streamer} streamers={streamers} onClose={closeTitle} />}
-               {searchOpen && <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} data={data} streamer={streamer} />}
+               {searchOpen && <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} data={data} streamer={streamer} scope={route.cat && route.all ? "" : streamer.id} />}
             </Suspense>
          )}
       </ThemeProvider>
@@ -95,7 +216,7 @@ export default function App() {
 function Footer({ streamer }) {
    const footer = streamer.footer || {};
    return (
-      <Box component="footer" sx={{ px: { xs: "var(--page-pad)", md: "20vw" }, pt: 6, pb: 3, mt: 2, color: color.muted, fontSize: 14 }}>
+      <Box component="footer" sx={{ px: { xs: "var(--page-pad)", md: "20vw" }, pt: 6, pb: 3, mt: "auto", color: color.muted, fontSize: 14 }}>
          <Stack direction="row" sx={{ gap: 2, justifyContent: "space-between", alignItems: "center", color: color.text, fontSize: 16 }}>
             <span>{footer.text || streamer.site || streamer.name}</span>
             {footer.link && (
@@ -104,6 +225,18 @@ function Footer({ streamer }) {
                </Box>
             )}
          </Stack>
+         {footer.credits && footer.credits.length > 0 && (
+            <Stack direction="row" sx={{ gap: { xs: 1, sm: 3 }, mt: 1.5, flexWrap: "wrap", color: color.textSoft }}>
+               {footer.credits.map((c) => (
+                  <span key={c.role + c.name}>
+                     <Box component="span" sx={{ color: color.muted }}>
+                        {c.role}:
+                     </Box>{" "}
+                     {c.name}
+                  </span>
+               ))}
+            </Stack>
+         )}
          <Stack direction="row" sx={{ gap: 2, mt: 2, flexWrap: "wrap" }}>
             <Box component="a" href={LEGACY_URL} sx={{ color: "inherit" }}>
                Лёгкая версия
@@ -112,7 +245,26 @@ function Footer({ streamer }) {
                UI-кит
             </Box>
             {streamer.updatedAt && <span>данные от {new Date(streamer.updatedAt).toLocaleDateString("ru-RU")}</span>}
+            <MotionToggle />
          </Stack>
+      </Box>
+   );
+}
+
+// «Анимации: вкл/выкл» — для тех, кому движение мешает (по умолчанию включены)
+function MotionToggle() {
+   const [on, setOn] = useState(() => !reducedMotion());
+   return (
+      <Box
+         component="button"
+         type="button"
+         onClick={() => {
+            setMotion(!on);
+            setOn(!on);
+         }}
+         sx={{ p: 0, border: 0, bgcolor: "transparent", color: "inherit", font: "inherit", textDecoration: "underline", cursor: "pointer" }}
+      >
+         Анимации: {on ? "вкл" : "выкл"}
       </Box>
    );
 }
@@ -122,7 +274,7 @@ function UnknownStreamer({ streamers }) {
       <EmptyState title="Такого стримера нет">
          <Stack direction="row" sx={{ gap: 1, justifyContent: "center", flexWrap: "wrap", mt: 2 }}>
             {streamers.map((s) => (
-               <Button key={s.id} href={href(s.id)} startIcon={<StreamerAvatar streamer={s} size={24} />}>
+               <Button key={s.id} href={href(s.id, "catalog")} startIcon={<StreamerAvatar streamer={s} size={24} />}>
                   {s.name}
                </Button>
             ))}
@@ -136,7 +288,7 @@ function DataError({ error }) {
       <EmptyState title="Данные не загрузились">
          <Typography sx={{ mb: 1 }}>{String(error.message || error)}</Typography>
          <Typography sx={{ fontSize: 14 }}>
-            Запусти в папке app: <code>npm run sync:offline</code> — соберутся файлы в public/data.
+            Запусти в корне репозитория: <code>npm start</code> — он сам соберёт файлы в app/public/data.
          </Typography>
       </EmptyState>
    );

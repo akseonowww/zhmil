@@ -8,7 +8,8 @@
  *   id        — латиницей, попадёт в адрес: /app/#/zhmil
  *   name      — как подписывать на сайте
  *   color     — фирменный цвет (кнопки, акценты, бейджи)
- *   legacy    — true: брать записи, теги, ручной каталог и расписание из общих данных (../data/*.js), как у lite
+ *   legacy    — true: брать записи, теги, ручной каталог и расписание из общих данных lite (../lite/data/*.js)
+ *   streamsFile — файл записей от сборщика lite/tools/script.js (путь от папки lite), как в lite/data/streamers.js
  *   schedule  — когда обычно стрим (время по timezone, дни: 0 — вс, 1 — пн … 6 — сб)
  *   sources   — откуда тянуть данные скриптом sync:
  *      vk:       { owner: -170567511 }            записи VK Видео (нужен VK_TOKEN в .env)
@@ -23,14 +24,15 @@ export default [
       enabled: true,
       name: "Жмиль",
       fullName: "Владислав Жмилевский",
-      handle: "@Жмиль",
+      handle: "@Жмиль", // ник в адресах каталога: /app/cat/@Жмиль
+      aliases: ["zhmil"], // тоже открывают этого стримера: /app/cat/@zhmil → @Жмиль
       site: "Жмилевский.РФ",
       color: "#8653ff", // как кнопка «Смотреть» в lite
       ratingLetter: "Ж",
       about:
          "российский политический блогер, в прошлом преподаватель политологии в Петрозаводском университете. " +
          "Регулярно проводит стримы, на которых разбирает новости политики и общества, а также отвечает на вопросы зрителей.",
-      // Главная: картинка сверху, аудиокниги внизу (картинки из общей папки assets/)
+      // Главная: картинка сверху, аудиокниги внизу (картинки из lite/assets/)
       meme: { src: "https://media1.tenor.com/m/Xrv9hFNP6G8AAAAd/о-как-же-базово-жмиль.gif", alt: "О, как же базово" },
       books: [
          {
@@ -63,7 +65,7 @@ export default [
       // Дополнительные блоки главной (их нет в lite): лента Telegram и «выборы»
       blocks: { telegram: false, vote: false },
       legacy: true,
-      schedule: null, // null — взять из ../data/config.js
+      schedule: null, // null — взять из ../lite/data/config.js
       sources: {
          vk: { owner: -170567511, url: "https://vkvideo.ru/@karelian_balsam" },
          youtube: { handle: "@Жмиль" },
@@ -131,11 +133,246 @@ export default [
             ],
          },
       ],
-      footer: { text: "Жмилевский.РФ, 2024–2026", link: { name: "Telegram", url: "https://t.me/zhmilGOOOOOL" } },
-      vote: true, // true — взять вопрос и кандидатов из ../data/config.js, числа из ../data/vote.json
+      footer: {
+         text: "Жмилевский.РФ, 2024–2026",
+         link: { name: "Telegram", url: "https://t.me/zhmilGOOOOOL" },
+         // Кто делает сайт и контент — строка в подвале
+         credits: [
+            { role: "Рисовка", name: "Лера" },
+            { role: "Нарезки и хайлайты", name: "Маркин" },
+         ],
+      },
+      vote: true, // true — взять вопрос и кандидатов из ../lite/data/config.js, числа из ../lite/data/vote.json
    },
 
    // ---- Пример второго стримера: впиши свои данные и поставь enabled: true ----
+   {
+      // Тоха — каталог тот же, что в lite по адресу /cat/@2txt. Записи — lite/data/streamers/2txt/streams.js
+      // (собираются lite/tools/script.js с его канала VK Видео), постеры — общие из lite/data/posters.js
+      id: "2txt",
+      enabled: true,
+      name: "Тоха",
+      handle: "@2txt",
+      aliases: ["тоха", "toha"],
+      color: "#ff7a00",
+      ratingLetter: "Т",
+      about: "реакции на кино, сериалы и аниме.",
+      legacy: false,
+      streamsFile: "data/streamers/2txt/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [],
+   },
+   // ---------- «Другие» в каталоге: стримеры по порядку, как в списке ----------
+   {
+      id: "dk",
+      enabled: true,
+      name: "ДК",
+      aliases: ["дк", "dk", "даня кашин"],
+      color: "#00b4d8",
+      ratingLetter: "Д",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/dk/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/dk/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [],
+   },
+   {
+      id: "bratishkin",
+      enabled: true,
+      name: "Братишкин",
+      aliases: ["братишкин", "bratishkin", "bratishkinoff"],
+      color: "#e63946",
+      ratingLetter: "Б",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/bratishkin/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/bratishkin/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [
+         { title: "Каналы", items: [{ name: "Twitch", url: "https://www.twitch.tv/bratishkinoff", icon: "tw" }] },
+      ],
+   },
+   {
+      id: "conway",
+      enabled: true,
+      name: "Конвей",
+      aliases: ["конвей", "conway"],
+      color: "#9b5de5",
+      ratingLetter: "К",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/conway/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/conway/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [],
+   },
+   {
+      id: "deadp47",
+      enabled: true,
+      name: "Дедпи",
+      handle: "@deadp47",
+      aliases: ["дедпи", "deadp47", "дед"],
+      color: "#f77f00",
+      ratingLetter: "Д",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/deadp47/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/deadp47/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [
+         { title: "Каналы", items: [{ name: "YouTube", url: "https://www.youtube.com/@deadp47", icon: "yt" }] },
+      ],
+   },
+   {
+      id: "maizenberg",
+      enabled: true,
+      name: "Майзенберг",
+      handle: "@maizenberg",
+      aliases: ["майзенберг", "maizenberg"],
+      color: "#2a9d8f",
+      ratingLetter: "М",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/maizenberg/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/maizenberg/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [
+         { title: "Каналы", items: [{ name: "YouTube", url: "https://www.youtube.com/@maizenberg", icon: "yt" }] },
+      ],
+   },
+   {
+      id: "stas",
+      enabled: true,
+      name: "Стас",
+      aliases: ["стас", "ай как просто", "stas"],
+      color: "#3a86ff",
+      ratingLetter: "С",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/stas/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/stas/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [],
+   },
+   {
+      id: "shtefanov",
+      enabled: true,
+      name: "Штефанов",
+      aliases: ["штефанов", "shtefanov"],
+      color: "#ffb703",
+      ratingLetter: "Ш",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/shtefanov/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/shtefanov/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [],
+   },
+   {
+      id: "itpedia",
+      enabled: true,
+      name: "Айтипедия",
+      aliases: ["айтипедия", "itpedia"],
+      color: "#06d6a0",
+      ratingLetter: "А",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/itpedia/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/itpedia/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [],
+   },
+   {
+      id: "jesus",
+      enabled: true,
+      name: "Хесус",
+      handle: "@jesusavgn",
+      aliases: ["хесус", "jesus", "jesusavgn"],
+      color: "#ef476f",
+      ratingLetter: "Х",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/jesus/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/jesus/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [
+         { title: "Каналы", items: [{ name: "YouTube", url: "https://www.youtube.com/@jesusavgn", icon: "yt" }, { name: "Twitch", url: "https://www.twitch.tv/jesusavgn", icon: "tw" }] },
+      ],
+   },
+   {
+      id: "kuzma",
+      enabled: true,
+      name: "Кузьма",
+      aliases: ["кузьма", "kuzma"],
+      color: "#8ac926",
+      ratingLetter: "К",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/kuzma/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/kuzma/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [],
+   },
+   {
+      id: "khovansky",
+      enabled: true,
+      name: "Хованский",
+      handle: "@russianstandup",
+      aliases: ["хованский", "хова", "khovansky"],
+      color: "#ff595e",
+      ratingLetter: "Х",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/khovansky/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/khovansky/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [
+         { title: "Каналы", items: [{ name: "YouTube", url: "https://www.youtube.com/@russianstandup", icon: "yt" }] },
+      ],
+   },
+   {
+      id: "maddyson",
+      enabled: true,
+      name: "Мэд",
+      aliases: ["мэд", "мэддисон", "maddyson"],
+      color: "#c77dff",
+      ratingLetter: "М",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/maddyson/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/maddyson/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [],
+   },
+   {
+      id: "bettervoice",
+      enabled: true,
+      name: "BetterVoice",
+      aliases: ["bettervoice", "беттервойс"],
+      color: "#4cc9f0",
+      ratingLetter: "B",
+      about: "реакции и стримы.",
+      legacy: false,
+      // Записи — lite/data/streamers/bettervoice/streams.js (собираются lite/tools/script.js с канала, как у Тохи)
+      streamsFile: "data/streamers/bettervoice/streams.js",
+      blocks: { telegram: false, vote: false },
+      sources: {},
+      links: [],
+   },
    {
       id: "example",
       enabled: false,

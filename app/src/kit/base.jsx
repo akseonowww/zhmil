@@ -1,8 +1,8 @@
 /*
  * UI-кит: базовые элементы — кнопки, поля, заголовки, плашки, меню.
- * Все страницы собираются из них, поэтому вид везде одинаковый. Витрина — #/zhmil/kit.
+ * Все страницы собираются из них, поэтому вид везде одинаковый. Витрина — /app/kit.
  */
-import { forwardRef, useState } from "react";
+import { Children, forwardRef, useLayoutEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Button from "@mui/material/Button";
@@ -13,11 +13,11 @@ import Typography from "@mui/material/Typography";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import ListItemText from "@mui/material/ListItemText";
-import CircularProgress from "@mui/material/CircularProgress";
 import { alpha } from "@mui/material/styles";
 import { color, font, radius } from "./tokens.js";
 import { RiSearchLine, RiArrowDownSLine } from "../lib/icons.js";
 import { LinkIcon } from "./media.jsx";
+import { gsap, reducedMotion } from "../lib/gsap.js";
 
 /*
  * Кнопка. tone:
@@ -35,7 +35,7 @@ export const Btn = forwardRef(function Btn({ tone = "soft", size = "md", active 
       accent: {
          bgcolor: "primary.main",
          color: "#fff",
-         fontWeight: 800,
+         fontWeight: 600,
          textTransform: "uppercase",
          letterSpacing: "0.02em",
          "&:hover": { bgcolor: "primary.dark" },
@@ -278,11 +278,34 @@ export function LinksDropdown({ label, items, tone = "ghost", size = "md" }) {
    );
 }
 
+// Загрузка: бегущая полоска, как на заставке сайта. Появляется с задержкой — быстрые загрузки не мигают
 export function Loader({ label = "Загружаю…", sx }) {
    return (
-      <Stack sx={{ alignItems: "center", justifyContent: "center", gap: 2, minHeight: "40vh", color: color.muted, ...sx }}>
-         <CircularProgress size={28} />
-         <Typography sx={{ fontSize: 14 }}>{label}</Typography>
+      <Stack
+         role="status"
+         sx={{
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 1.5,
+            minHeight: "40vh",
+            color: color.muted,
+            animation: "loader-in .4s ease .25s both",
+            "@keyframes loader-in": { from: { opacity: 0 } },
+            ...sx,
+         }}
+      >
+         <Box sx={{ width: 120, height: 2, borderRadius: 2, overflow: "hidden", bgcolor: alpha("#fff", 0.12) }}>
+            <Box
+               sx={{
+                  width: "40%",
+                  height: 1,
+                  bgcolor: "primary.main",
+                  animation: "loader-bar 1.1s ease-in-out infinite",
+                  "@keyframes loader-bar": { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(250%)" } },
+               }}
+            />
+         </Box>
+         <Typography sx={{ fontSize: 13 }}>{label}</Typography>
       </Stack>
    );
 }
@@ -300,6 +323,92 @@ export function EmptyState({ title, children, sx }) {
 export function Column({ children, width = 680, sx, ...props }) {
    return (
       <Box {...props} sx={{ width: 1, maxWidth: width, mx: "auto", px: "var(--page-pad)", ...sx }}>
+         {children}
+      </Box>
+   );
+}
+
+// ---------------- блок «под рядом» ----------------
+
+/*
+ * Сетка карточек, в которую под строкой с выбранной карточкой вставляется блок (фильм, запись).
+ * Не под всей сеткой — именно под той строкой, где нажали. Число колонок берётся из живой сетки,
+ * поэтому блок встаёт правильно и после поворота телефона.
+ *   <InlineGrid active={индекс выбранной} panel={<TitlePanel …/>} sx={{ gridTemplateColumns: … }}>{карточки}</InlineGrid>
+ */
+export function InlineGrid({ children, active = -1, panel, sx, ...props }) {
+   const ref = useRef(null);
+   const [columns, setColumns] = useState(1);
+
+   useLayoutEffect(() => {
+      const el = ref.current;
+      if (!el) return;
+      const measure = () => setColumns(getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length || 1);
+      measure();
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(measure);
+      observer.observe(el);
+      return () => observer.disconnect();
+   }, []);
+
+   const items = Children.toArray(children);
+   const after = panel && active >= 0 && active < items.length ? Math.min(items.length - 1, Math.floor(active / columns) * columns + columns - 1) : -1;
+
+   return (
+      <Box ref={ref} sx={{ display: "grid", ...sx }} {...props}>
+         {items.flatMap((child, i) =>
+            i === after
+               ? [
+                    child,
+                    <Box key="inline-panel" sx={{ gridColumn: "1 / -1", minWidth: 0 }}>
+                       {panel}
+                    </Box>,
+                 ]
+               : [child]
+         )}
+      </Box>
+   );
+}
+
+/*
+ * Обёртка блока «под рядом»: плавно раскрывается по высоте и одновременно плавно подкручивает
+ * страницу так, чтобы блок встал по центру экрана (под шапкой). Без рывков: и высота, и прокрутка — одна анимация.
+ * openKey — что открыто (смена ключа = новое раскрытие и прокрутка).
+ */
+export function InlinePanel({ children, label, openKey, sx, ...props }) {
+   const ref = useRef(null);
+
+   useLayoutEffect(() => {
+      const el = ref.current;
+      if (!el) return;
+      const reduce = reducedMotion();
+      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 0;
+      const rect = el.getBoundingClientRect();
+      const height = rect.height;
+      const viewport = window.innerHeight - header;
+      // Куда прокрутить: центр блока — в центр видимой части (а если блок выше экрана — его верх под шапку)
+      const top = window.scrollY + rect.top;
+      const target = Math.max(0, height >= viewport - 24 ? top - header - 12 : top + height / 2 - header - viewport / 2);
+      if (reduce) {
+         window.scrollTo({ top: target, behavior: "instant" });
+         return;
+      }
+      const tl = gsap.timeline();
+      tl.fromTo(el, { height: 0, minHeight: 0, autoAlpha: 0, overflow: "hidden" }, { height, autoAlpha: 1, duration: 0.65, ease: "power3.inOut", clearProps: "height,minHeight,opacity,visibility,overflow" }, 0);
+      const scroll = { y: window.scrollY };
+      tl.to(scroll, { y: target, duration: 0.75, ease: "power3.inOut", onUpdate: () => window.scrollTo({ top: scroll.y, behavior: "instant" }) }, 0);
+      // Покрутил колесо сам — не мешаем
+      const stop = () => tl.getChildren().forEach((t) => t.targets()[0] === scroll && t.kill());
+      window.addEventListener("wheel", stop, { once: true, passive: true });
+      window.addEventListener("touchstart", stop, { once: true, passive: true });
+      return () => {
+         window.removeEventListener("wheel", stop);
+         window.removeEventListener("touchstart", stop);
+      };
+   }, [openKey]);
+
+   return (
+      <Box ref={ref} role="region" aria-label={label} data-inline-panel sx={{ position: "relative", ...sx }} {...props}>
          {children}
       </Box>
    );

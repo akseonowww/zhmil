@@ -18,11 +18,11 @@
 /* ==================== 1. ШРИФТЫ ==================== */
 @font-face {
    font-family: "Better VCR";
-   src: url("../fonts/Better-VCR.ttf");
+   src: url("fonts/Better-VCR.ttf");
 }
 @font-face {
    font-family: "Sexsmith";
-   src: url("../fonts/Sexsmith.otf");
+   src: url("fonts/Sexsmith.otf");
 }
 
 /* ==================== 2. ОСНОВА ==================== */
@@ -1005,43 +1005,43 @@ a.btn-play {
 }
 
 i.logo-vk {
-   background-image: url(../assets/logos/vk.svg);
+   background-image: url(assets/logos/vk.svg);
 }
 i.logo-da {
-   background-image: url(../assets/logos/da.svg);
+   background-image: url(assets/logos/da.svg);
 }
 i.logo-dp {
-   background-image: url(../assets/logos/dpay.png);
+   background-image: url(assets/logos/dpay.png);
 }
 i.logo-ma {
-   background-image: url(../assets/logos/mem-alert.png);
+   background-image: url(assets/logos/mem-alert.png);
 }
 i.logo-yt {
-   background-image: url(../assets/logos/yt.png);
+   background-image: url(assets/logos/yt.png);
 }
 i.logo-vkp {
-   background-image: url(../assets/logos/vkplay.png);
+   background-image: url(assets/logos/vkplay.png);
 }
 i.logo-kk {
-   background-image: url(../assets/logos/kick.jpg);
+   background-image: url(assets/logos/kick.jpg);
 }
 i.logo-tg {
-   background-image: url(../assets/logos/telegram.svg);
+   background-image: url(assets/logos/telegram.svg);
 }
 i.logo-tw {
-   background-image: url(../assets/logos/twitch.svg);
+   background-image: url(assets/logos/twitch.svg);
 }
 i.logo-bo {
-   background-image: url(../assets/logos/boosty.svg);
+   background-image: url(assets/logos/boosty.svg);
 }
 i.logo-rt {
-   background-image: url(../assets/logos/rutube.svg);
+   background-image: url(assets/logos/rutube.svg);
 }
 i.logo-ar {
-   background-image: url(../assets/logos/weba.jpg);
+   background-image: url(assets/logos/weba.jpg);
 }
 i.logo-gd {
-   background-image: url(../assets/logos/gdrive.svg);
+   background-image: url(assets/logos/gdrive.svg);
 }
 
 /* --- Аудиокниги --- */
@@ -5275,4 +5275,196 @@ a.episode:hover {
    .lot__add {
       grid-column: 2 / 4;
    }
+}
+
+/* ==================== Переключатель стримеров в каталоге (/cat, /cat/@2txt) ==================== */
+.streamer-switch {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 4px;
+   margin: 10px 0 4px;
+}
+
+.streamer-switch a {
+   padding: 6px 12px;
+   border-radius: 6px;
+   background: rgb(33, 34, 35);
+   color: #ffffffb0;
+   font-size: 14px;
+   font-weight: 500;
+   text-decoration: none;
+   transition: background-color 0.3s, color 0.3s;
+}
+
+.streamer-switch a:hover {
+   background: #2b2b2b;
+   color: #fff;
+}
+
+.streamer-switch a[aria-current="page"] {
+   background: #8653ff;
+   color: #fff;
+}
+
+/* Блок фильма или записи внутри сетки — на всю ширину, сразу под строкой с выбранной обложкой */
+.catalog__grid > .title-inline,
+.streams__grid > .title-inline,
+.catalog__grid > .stream-inline,
+.streams__grid > .stream-inline {
+   grid-column: 1 / -1;
+   margin-left: 0;
+   margin-right: 0;
+}
+
+/* ==================== Адреса /cat/…: что открыто по ссылке — вверху каталога ==================== */
+.route-slot:empty {
+   display: none;
+}
+
+.route-slot {
+   margin-bottom: 24px;
+}
+
+.route-slot > .stream-inline,
+.route-slot > .title-inline {
+   margin-left: 0;
+   margin-right: 0;
+}
+
+/* ==================== Плейлисты: квадратные обложки 1:1 ==================== */
+.row--playlists {
+   gap: 16px;
+}
+
+.playlist-tile {
+   display: flex;
+   flex: 0 0 auto;
+   flex-direction: column;
+   gap: 6px;
+   width: 150px;
+   color: #fff;
+   text-decoration: none;
+}
+
+.playlist-tile__cover {
+   position: relative;
+   display: grid;
+   aspect-ratio: 1 / 1;
+   place-items: center;
+   overflow: hidden;
+   border-radius: 8px;
+   background: rgb(33, 34, 35);
+   color: #ffffff90;
+   font-family: "Sexsmith", sans-serif;
+   font-size: 56px;
+   transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.playlist-tile__cover img {
+   position: absolute;
+   inset: 0;
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+}
+
+.playlist-tile:hover .playlist-tile__cover,
+.playlist-tile:focus-visible .playlist-tile__cover {
+   transform: scale(1.03);
+   box-shadow: 0 0 0 2px #fff;
+}
+
+.playlist-tile__name {
+   font-size: 15px;
+   font-weight: 600;
+   line-height: 1.2;
+}
+
+.playlist-tile__count {
+   margin-top: -3px;
+   color: #808080;
+   font-size: 13px;
+}
+
+.catalog-head__context-art.is-playlist {
+   position: relative;
+   width: 38px;
+   height: 38px;
+   border-radius: 6px;
+}
+
+a.person-chip {
+   color: inherit;
+   text-decoration: none;
+}
+
+a.person-chip span {
+   color: #808080;
+}
+
+/* ==================== Части стрима: подкаст, мультфильм, игра — со временем и ссылками ==================== */
+.stream-parts {
+   margin: 4px 0 14px;
+}
+
+.stream-parts__head {
+   margin-bottom: 6px;
+   color: #808080;
+   font-size: 12px;
+   font-weight: 700;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+}
+
+.stream-parts__list {
+   display: grid;
+   gap: 2px;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.stream-parts__item {
+   display: grid;
+   grid-template-columns: 64px minmax(0, 1fr) auto;
+   align-items: baseline;
+   gap: 10px;
+   padding: 6px 8px;
+   border-radius: 6px;
+}
+
+.stream-parts__item:hover {
+   background: #ffffff0d;
+}
+
+.stream-parts__time {
+   all: unset;
+   color: #fe0000;
+   font-family: "Better VCR", ui-monospace, monospace;
+   font-size: 14px;
+   cursor: pointer;
+}
+
+.stream-parts__time.is-empty {
+   color: #ffffff30;
+   cursor: default;
+}
+
+.stream-parts__name {
+   overflow: hidden;
+   color: #fff;
+   font-size: 15px;
+   font-weight: 500;
+   text-decoration: none;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+a.stream-parts__name:hover {
+   text-decoration: underline;
+}
+
+.stream-parts__kind {
+   color: #808080;
+   font-size: 12px;
 }

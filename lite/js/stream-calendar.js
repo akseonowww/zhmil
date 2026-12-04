@@ -52,7 +52,7 @@
          }, { once: true });
          script.addEventListener("error", () => reject(new Error("Stream archive request failed")), { once: true });
          if (!existing) {
-            script.src = "../data/streams.js";
+            script.src = "/lite/data/streams.js";
             script.dataset.streamsData = "true";
             document.head.appendChild(script);
          }
@@ -141,7 +141,7 @@
 
    function entryLinks(items) {
       return items.map((stream) =>
-         '<a class="stream-calendar__entry" href="#streams/' + encodeURIComponent(stream.id) + '">' +
+         '<a class="stream-calendar__entry" href="' + (window.LiteLinks ? window.LiteLinks.stream(stream.id) : "#streams/" + encodeURIComponent(stream.id)) + '">' +
          '<span>' + escapeHtml(stream.title || "Без названия") + "</span>" +
          (stream.duration ? '<small>' + escapeHtml(formatDuration(stream.duration)) + "</small>" : "") +
          "</a>"

@@ -4,10 +4,15 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Корень репозитория: рядом лежат общие assets/ и fonts/ (их же использует lite)
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// Папка app и рядом — lite: в ней общие assets/, fonts/, data/ и схема адресов js/links.js
+const APP = path.dirname(fileURLToPath(import.meta.url));
+const LITE = path.resolve(APP, "..", "lite");
 
 const TYPES = {
+   ".html": "text/html; charset=utf-8",
+   ".css": "text/css; charset=utf-8",
+   ".js": "text/javascript; charset=utf-8",
+   ".json": "application/json; charset=utf-8",
    ".svg": "image/svg+xml",
    ".png": "image/png",
    ".jpg": "image/jpeg",
@@ -21,49 +26,39 @@ const TYPES = {
 };
 
 /*
- * В режиме npm run dev отдаём общие файлы по адресу /__repo/assets/…, /__repo/fonts/…
- * В сборке они не копируются: app/dist ссылается на ../../assets (см. src/lib/shared.js).
+ * npm run dev в папке app: отдаём лёгкую версию и общие файлы по адресу /lite/… (как на сайте),
+ * чтобы картинки и шрифты (src/lib/shared.js) работали и без общего сервера.
+ * Через npm start в корне /lite/ отдаёт общий сервер (lite/tools/server.mjs), а Vite — только /app/.
  */
-function repoFiles() {
+function liteFiles() {
    return {
-      name: "repo-files",
+      name: "lite-files",
       configureServer(server) {
-         server.middlewares.use("/__repo/", (req, res, next) => {
-            const relative = decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/, "");
-            if (!/^(assets|fonts)\//.test(relative)) return next();
-            const file = path.join(REPO, relative);
-            if (!file.startsWith(REPO) || !existsSync(file) || statSync(file).isDirectory()) return next();
+         server.middlewares.use("/lite/", (req, res, next) => {
+            let relative = decodeURIComponent(req.url.split("?")[0]).replace(/^\/+/, "");
+            if (!relative || relative.endsWith("/")) relative += "index.html";
+            if (relative.split("/").some((part) => part.startsWith(".")) || /^(tools|tests)\//.test(relative)) return next();
+            const file = path.join(LITE, relative);
+            if (!file.startsWith(LITE) || !existsSync(file) || statSync(file).isDirectory()) return next();
             res.setHeader("Content-Type", TYPES[path.extname(file).toLowerCase()] || "application/octet-stream");
-            res.setHeader("Cache-Control", "max-age=3600");
+            res.setHeader("Cache-Control", "no-cache");
             createReadStream(file).pipe(res);
          });
       },
    };
 }
 
-/*
- * index.html в этой папке — исходник. Если открыть /app/ как обычные файлы (Live Server),
- * Vite там нет, поэтому в файле есть маленький скрипт, который отправляет на собранную версию в ./dist/.
- * На Vercel по адресу /app/ сразу лежит сборка (tools/build-site.mjs), и этот скрипт не нужен.
- * Когда страницу обрабатывает сам Vite (npm run dev / npm run build), этот скрипт вырезается.
- */
-function stripStaticRedirect() {
-   return {
-      name: "strip-static-redirect",
-      transformIndexHtml(html) {
-         return html.replace(/<!-- static-redirect -->[\s\S]*?<!-- \/static-redirect -->/, "");
-      },
-   };
-}
-
 export default defineConfig({
-   // Относительные пути: сборка работает и в /app/dist/, и в любой другой папке
-   base: "./",
-   plugins: [react(), repoFiles(), stripStaticRedirect()],
+   // Адреса без # (/app/cat/@Жмиль/707636), поэтому пути к файлам — от корня сайта.
+   // npm run dev в папке app → http://localhost:5173/app/
+   base: "/app/",
+   plugins: [react(), liteFiles()],
    server: {
       // Чтобы открыть сайт с телефона в той же Wi-Fi сети: адрес Network из консоли
       host: true,
       port: 5173,
+      // src/lib/links.js подключает ../lite/js/links.js — разрешаем Vite читать папку lite
+      fs: { allow: [APP, LITE] },
    },
    build: {
       outDir: "dist",

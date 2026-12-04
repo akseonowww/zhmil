@@ -3,13 +3,16 @@
  * Собирает данные для app (React-версии сайта) в app/public/data/.
  *
  *   npm run sync                 — всё, что можно: VK, YouTube, Telegram, Кинопоиск
- *   npm run sync:offline         — без интернета: только пересобрать из старых data/*.js
+ *   npm run sync:offline         — без интернета: только пересобрать из lite/data/*.js
+ *                                  (npm start в корне делает это сам, когда lite/data новее)
  *   node scripts/sync.mjs --only zhmil --limit 50 --no-yt
  *
- * Флаги: --offline, --only <id>, --limit <запросов к Кинопоиску>, --no-vk, --no-yt, --no-tg, --no-kp
+ * Флаги: --offline, --only <id>, --limit <запросов к Кинопоиску>, --no-vk, --no-yt, --no-tg, --no-kp,
+ *        --no-images (не качать постеры)
  *
  * Ключи — в .env в корне репозитория:
- *   KP_TOKEN    Кинопоиск (бот @poiskkinodev_bot) — постеры, слоганы, описания, сезоны и серии
+ *   KP_TOKEN    Кинопоиск (бот @poiskkinodev_bot) — постеры, слоганы, описания, сезоны и серии.
+ *               Постеры скачиваются в lite/assets/posters/<kp>.jpg (общая папка с lite) — сайт не ходит за ними на Кинопоиск
  *   VK_TOKEN    пользовательский токен VK с доступом video — записи и описания с таймкодами
  *   YT_API_KEY  ключ YouTube Data API v3 — видео и аватарка канала
  * Telegram ключа не требует: берём публичную страницу t.me/s/<канал>.
@@ -17,7 +20,7 @@
  * Всё кэшируется: повторный запуск докачивает только новое.
  */
 import path from "node:path";
-import { existsSync } from "node:fs";
+import fs, { existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readJson, writeJson, copyIfExists, dateFromTitle, unique, compact } from "./lib/util.mjs";
 import { fetchVkVideos } from "./lib/vk.mjs";
@@ -27,12 +30,13 @@ import { fetchMovie, fetchSeasons, KpLimitError } from "./lib/kinopoisk.mjs";
 import { buildCatalog, prepareTagRules, detectTags, GENRE_LABELS } from "./lib/catalog.mjs";
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ROOT = path.resolve(APP, "..");
+// Папка lite: в ней общие данные (data/), картинки (assets/), шрифты (fonts/) и скрипты (tools/)
+const ROOT = path.resolve(APP, "..", "lite");
 const OUT = path.join(APP, "public", "data");
 
-// Общие помощники из tools/: чтение .env и «браузерных» data/*.js, поиск на Кинопоиске
+// Общие помощники из lite/tools/: чтение .env и «браузерных» data/*.js, поиск на Кинопоиске
 const { loadEnv, loadSiteScripts } = await import(pathToFileURL(path.join(ROOT, "tools", "env.mjs")).href);
-const { searchTitle } = await import(pathToFileURL(path.join(ROOT, "tools", "kp-core.mjs")).href);
+const { searchTitle, savePoster } = await import(pathToFileURL(path.join(ROOT, "tools", "kp-core.mjs")).href);
 const streamers = (await import(pathToFileURL(path.join(APP, "streamers.config.mjs")).href)).default;
 
 // ---------- флаги ----------
@@ -52,6 +56,7 @@ const use = {
    yt: !offline && !flag("no-yt") && Boolean(env.YT_API_KEY),
    tg: !offline && !flag("no-tg"),
    kp: !offline && !flag("no-kp") && Boolean(env.KP_TOKEN),
+   images: !offline && !flag("no-images"),
 };
 
 console.log(
@@ -64,7 +69,7 @@ console.log(
       ].join(" · ")
 );
 
-// ---------- общие данные (их же читает lite) ----------
+// ---------- общие данные lite/data (пути — от папки lite) ----------
 const legacy = loadSiteScripts([
    "data/config.js",
    "data/streams.js",
@@ -72,7 +77,8 @@ const legacy = loadSiteScripts([
    "data/tags.js",
    "data/titles.js",
    "data/posters.js",
-   "lite/js/titles.js",
+   "data/playlists.js",
+   "js/titles.js",
 ]);
 const Parser = legacy.TitleParser;
 const legacyConfig = legacy.SITE_CONFIG || {};
@@ -80,6 +86,11 @@ const legacyConfig = legacy.SITE_CONFIG || {};
 // Кинопоиск: что уже нашли (data/posters.js от tools/kp.mjs + свой кэш)
 const kpIndexFile = path.join(OUT, "kp-index.json");
 const kpIndex = { ...(legacy.POSTERS || {}), ...readJson(kpIndexFile, {}) };
+// Постер, уже скачанный tools/kp.mjs (assets/posters/…), важнее ссылки на Кинопоиск
+for (const [key, entry] of Object.entries(legacy.POSTERS || {})) {
+   const own = kpIndex[key];
+   if (own && entry && own.kp === entry.kp && /^\.\/assets\//.test(entry.poster || "")) Object.assign(own, { poster: entry.poster, posterUrl: entry.posterUrl });
+}
 let kpRequests = 0;
 let kpStopped = !use.kp;
 
@@ -112,6 +123,8 @@ for (const streamer of streamers) {
    };
 
    if (streamer.legacy && Array.isArray(legacy.STREAMS)) merge(legacy.STREAMS, "data/streams.js");
+   // Записи из файла сборщика tools/script.js (как у lite: data/streamers/<id>/streams.js)
+   if (streamer.streamsFile) merge(loadSiteScripts([streamer.streamsFile]).STREAMS || [], streamer.streamsFile);
 
    if (use.vk && sources.vk) {
       try {
@@ -147,6 +160,7 @@ for (const streamer of streamers) {
    const draftTitles = buildCatalog({ streams, Parser, manual: streamer.legacy ? legacy.CATALOG : [], kpIndex, tagRules });
    for (const title of draftTitles) {
       if (kpStopped || kpRequests >= kpLimit) break;
+      if (title.type === "game") continue; // игр на Кинопоиске нет
       try {
          if (!kpIndex[title.key]) {
             kpRequests++;
@@ -189,6 +203,24 @@ for (const streamer of streamers) {
             console.warn(`  ! Кинопоиск «${title.title}»: ${error.message}`);
             break; // сеть/сервер — не тратим лимит впустую
          }
+      }
+   }
+
+   // ---------- постеры: качаем к себе, чтобы не ходить на Кинопоиск ----------
+   if (use.images) {
+      let saved = 0;
+      for (const title of draftTitles) {
+         const entry = kpIndex[title.key];
+         if (!entry || !/^https?:/i.test(entry.poster || "")) continue;
+         try {
+            if ((await savePoster(entry, { root: ROOT, fs, path })) === "downloaded") saved++;
+         } catch (error) {
+            console.warn("  ! " + error.message);
+         }
+      }
+      if (saved) {
+         writeJson(kpIndexFile, kpIndex, true);
+         console.log(`  Постеры: скачано ${saved} → assets/posters/`);
       }
    }
 
@@ -263,6 +295,7 @@ for (const streamer of streamers) {
          name: streamer.name,
          fullName: streamer.fullName,
          handle: streamer.handle,
+         aliases: streamer.aliases || [],
          site: streamer.site,
          color: streamer.color,
          ratingLetter: streamer.ratingLetter || streamer.name[0],
@@ -291,6 +324,16 @@ for (const streamer of streamers) {
 }
 
 writeJson(path.join(OUT, "streamers.json"), publicStreamers, true);
+
+// Плейлисты (lite/data/playlists.js) и правила тегов — app собирает из них то же, что lite (lite/js/links.js)
+writeJson(
+   path.join(OUT, "playlists.json"),
+   {
+      playlists: legacy.PLAYLISTS || [],
+      tags: (legacy.STREAM_TAGS || []).map((tag) => ({ name: tag.name, group: tag.group || "content", avatar: tag.avatar || "", words: tag.words || [] })),
+   },
+   true
+);
 writeJson(kpIndexFile, kpIndex, true);
 console.log(`\nГотово. Запросов к Кинопоиску: ${kpRequests}. Файлы: app/public/data/`);
 
@@ -316,7 +359,7 @@ function sortStreams(list) {
    return sorted;
 }
 
-// Аватарки персон лежат в общем assets/people/ — копируем в app/public/people/
+// Аватарки персон лежат в lite/assets/people/ — копируем в app/public/people/
 function copyAvatar(avatar) {
    if (!avatar) return "";
    const name = path.basename(avatar);

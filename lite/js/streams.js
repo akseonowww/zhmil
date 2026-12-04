@@ -94,7 +94,7 @@ window.StreamPlayer = (function () {
 
       const tags = options.hideTags ? "" : tagsHtml(stream.tags);
       return (
-         '<a class="stream-card" href="#streams/' + stream.id + '"' +
+         '<a class="stream-card" href="' + escapeHtml(streamHref(stream.id)) + '"' +
          ' aria-expanded="false"' +
          ' data-stream-id="' + escapeHtml(stream.id) + '"' +
          ' data-row-key="' + escapeHtml(rowKey) + '">' +
@@ -111,6 +111,11 @@ window.StreamPlayer = (function () {
          tags +
          "</a>"
       );
+   }
+
+   // Адрес записи: /cat/@Жмиль/s/<id> (js/streamer.js), без него — старый #streams/<id>
+   function streamHref(id, seconds) {
+      return window.LiteLinks ? window.LiteLinks.stream(id, seconds) : "#streams/" + id + (seconds ? "@" + seconds : "");
    }
 
    function formatShortDate(date) {
@@ -162,7 +167,7 @@ window.StreamPlayer = (function () {
          rowKey,
          stream,
          anchor,
-         related: uniqueStreams(related && related.length ? related : (window.STREAMS || [stream])),
+         related: uniqueStreams(related && related.length ? related : (window.CATALOG_STREAMS || window.STREAMS || [stream])),
          activeTab: "about",
          z: ++nextZ,
          player: null,
@@ -181,18 +186,11 @@ window.StreamPlayer = (function () {
          anchor.classList.add("is-open");
          anchor.setAttribute("aria-expanded", "true");
       }
-      if (anchor) {
-         const section = anchor.closest(".catalog-section");
-         if (section) {
-            const existing = section.nextElementSibling;
-            if (existing && existing.classList.contains("stream-inline")) existing.remove();
-            section.insertAdjacentElement("afterend", element);
-         } else {
-            container.appendChild(element);
-         }
-      } else {
-         container.appendChild(element);
-      }
+      // Открыто по адресу — вверху каталога; иначе под строкой с обложкой (в сетке) или под рядом — см. Zhmil.placeInline
+      if (anchor && anchor.matches("[data-route-slot]")) {
+         windows.filter((other) => other.anchor === anchor).forEach(close);
+         anchor.appendChild(element);
+      } else if (!anchor || !window.Zhmil.placeInline(anchor, element)) container.appendChild(element);
       state.element = element;
       windows.push(state);
       element.classList.add("is-visible");
@@ -249,6 +247,7 @@ window.StreamPlayer = (function () {
                "</div>" +
                '<aside class="stream-window__summary">' +
                   '<div class="stream-window__tags" data-window-tags></div>' +
+                  '<div class="stream-parts" data-parts hidden></div>' +
                   '<p class="stream-window__description" data-description hidden></p>' +
                "</aside>" +
             "</div>" +
@@ -286,6 +285,11 @@ window.StreamPlayer = (function () {
       state.element.querySelector("[data-chapters]").addEventListener("click", (event) => {
          const chapter = event.target.closest("[data-seek]");
          if (chapter) seek(state, Number(chapter.dataset.seek));
+      });
+      // Части стрима: время — перемотать, название — открыть фильм/игру/плейлист (ссылку ловит js/content.js)
+      state.element.querySelector("[data-parts]").addEventListener("click", (event) => {
+         const part = event.target.closest("[data-seek]");
+         if (part) seek(state, Number(part.dataset.seek));
       });
 
       state.element.querySelector("[data-player-mute]").addEventListener("click", (event) => {
@@ -346,13 +350,8 @@ window.StreamPlayer = (function () {
       }
       setTimeout(() => state.element.remove(), 180);
       windows.forEach(cascade);
-      if (location.hash.startsWith("#streams/") && windows.length === 0) {
-         try { historyReplace("#streams"); } catch (e) {}
-      }
-   }
-
-   function historyReplace(hash) {
-      history.replaceState(null, "", hash);
+      // Адрес вернёт к списку js/content.js
+      if (windows.length === 0) window.dispatchEvent(new CustomEvent("zhmil:stream-close", { detail: { id: state.stream.id } }));
    }
 
    function setTab(state, tab) {
@@ -430,8 +429,15 @@ window.StreamPlayer = (function () {
          link.href = "https://vkvideo.ru/video" + stream.id
       );
 
+      // Из чего стрим: подкаст, мультфильмы, игра — со ссылками и временем (собирает js/content.js)
+      const partsEl = state.element.querySelector("[data-parts]");
+      const partsHtml = window.LiteCatalog && window.LiteCatalog.partsHtml ? window.LiteCatalog.partsHtml(stream, chapters) : "";
+      partsEl.innerHTML = partsHtml;
+      partsEl.hidden = !partsHtml;
+
       renderRecordings(state);
       renderDetails(state);
+      window.dispatchEvent(new CustomEvent("zhmil:stream-play", { detail: { id: stream.id, element: state.element } }));
       state.element.querySelector("[data-media-status]").value =
          window.Zhmil.getMediaStatus("stream:" + stream.id) ||
          (readStore(FAVORITE_KEY)[stream.id] ? "liked" : "");
@@ -581,7 +587,7 @@ window.StreamPlayer = (function () {
    function renderDetails(state) {
       const stream = state.stream;
       const details = [
-         ["Автор", "Жмиль"],
+         ["Автор", window.LiteCatalog && window.LiteCatalog.streamerName ? window.LiteCatalog.streamerName(stream) : "Жмиль"],
          ["Дата", stream.date ? formatDate(stream.date) : ""],
          ["Категория", stream.tags && stream.tags.length ? stream.tags.join(", ") : ""],
          ["Платформа", "VK Видео"],

@@ -1,5 +1,7 @@
 /*
- * GSAP: регистрируем плагины один раз. Анимации уважают «уменьшить движение» в системе.
+ * GSAP: регистрируем плагины один раз.
+ * Анимации включены всегда, даже если в Windows/macOS выключены «эффекты анимации» (иначе сайт выглядит
+ * «деревянным»). Выключить их можно на самом сайте — «Анимации» в подвале (запоминается в браузере).
  */
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,7 +11,26 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(useGSAP, ScrollTrigger, Flip);
 gsap.defaults({ ease: "power3.out", duration: 0.6 });
 
-export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MOTION_KEY = "zhmil.motion";
+export const reducedMotion = () => {
+   try {
+      return localStorage.getItem(MOTION_KEY) === "off";
+   } catch {
+      return false;
+   }
+};
+// Включить/выключить анимации сайта (класс reduce-motion на <html> выключает и CSS-анимации)
+export function setMotion(on) {
+   try {
+      if (on) localStorage.removeItem(MOTION_KEY);
+      else localStorage.setItem(MOTION_KEY, "off");
+   } catch {
+      // без localStorage — только до перезагрузки
+   }
+   document.documentElement.classList.toggle("reduce-motion", !on);
+   gsap.globalTimeline.timeScale(on ? 1 : 1000);
+}
+if (reducedMotion()) document.documentElement.classList.add("reduce-motion");
 
 /*
  * Появление элементов с [data-reveal] внутри scope: снизу вверх, по очереди.

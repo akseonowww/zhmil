@@ -1,7 +1,8 @@
 /*
- * Вкладки: Главная / Стримы / Помойный.
+ * Вкладки: Главная / Каталог / Помойный.
  * Открытая вкладка попадает в адрес (#streams, #auction),
  * так что можно скинуть ссылку сразу на нужный раздел.
+ * Адреса /cat/… (каталог, см. js/links.js) всегда открывают «Каталог».
  * После переключения на document приходит событие "tabchange" с адресом вкладки.
  */
 (function () {
@@ -19,7 +20,15 @@
 
       if (updateAddress) {
          const hash = tab.dataset.hash;
-         const url = hash ? "#" + hash : location.pathname + location.search;
+         let url = hash ? "#" + hash : location.pathname + location.search;
+         if (onCat()) {
+            // На /cat/… «Каталог» — это сам адрес, «Главная» — /lite/, остальное — /lite/#вкладка
+            if (hash === "streams") url = location.pathname + location.search;
+            else {
+               location.href = "/lite/" + (hash ? "#" + hash : "");
+               return;
+            }
+         }
          try {
             history.replaceState(null, "", url);
          } catch (e) {
@@ -33,8 +42,11 @@
    // Старые адреса, которые теперь ведут в другую вкладку
    const ALIASES = { catalog: "streams" };
 
-   // "#streams/-123_456" → вкладка "streams"
+   const onCat = () => /^\/cat(\/|$)/.test(decodeURI(location.pathname));
+
+   // "#streams/-123_456" → вкладка "streams"; /cat/… → «Каталог»
    function tabFromAddress() {
+      if (onCat()) return tabs.find((t) => t.dataset.hash === "streams") || tabs[0];
       const part = location.hash.slice(1).split("/")[0];
       const hash = ALIASES[part] || part;
       return tabs.find((t) => t.dataset.hash === hash) || tabs[0];
@@ -57,5 +69,7 @@
    });
 
    window.addEventListener("hashchange", () => openTab(tabFromAddress(), false));
+   // Переходы внутри каталога (history.pushState + событие popstate из js/content.js)
+   window.addEventListener("popstate", () => openTab(tabFromAddress(), false));
    openTab(tabFromAddress(), false);
 })();

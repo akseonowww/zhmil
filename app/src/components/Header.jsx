@@ -1,10 +1,12 @@
 /*
- * Шапка как в lite: слева вкладки (Главная · Каталог · АУК · Колёсный),
- * справа «Стрим ▾», «Донат ▾», поиск и логотип со стикерами.
- * Подчёркивание активной вкладки переезжает (GSAP), при прокрутке вниз шапка прячется.
+ * Шапка: слева вкладки (Главная · Каталог · АУК · Другое ▾), справа поиск и логотип.
+ * «Другое» — меню с разделами: Стрим, Донат, Колёсный, лёгкая версия. Выбранная вкладка — просто белая, без подчёркивания.
+ * Логотип — 3D-параллелепипед: раз в 10 секунд переворачивается и показывает слово (Каталог, Фильмы, Подкасты…),
+ * потом возвращается. Ширина не меняется. При прокрутке вниз шапка прячется.
+ * Класс mui-fixed: когда открыто окно и скролл страницы выключен, шапка не сдвигается.
  * На телефоне — компактная шапка сверху и панель разделов снизу, как в приложении.
  */
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -12,14 +14,15 @@ import Drawer from "@mui/material/Drawer";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import ListItemText from "@mui/material/ListItemText";
+import ListSubheader from "@mui/material/ListSubheader";
 import { alpha } from "@mui/material/styles";
 import { href } from "../lib/router.js";
 import { gsap, useGSAP, ScrollTrigger, reducedMotion } from "../lib/gsap.js";
-import { Btn, IconBtn, LinksDropdown, LinkRow, SectionLabel, Sticker, StreamerAvatar, color, font } from "../kit";
-import { RiSearchLine, RiHome5Line, RiHome5Fill, RiMovie2Line, RiAuctionLine, RiApps2Line, RiExternalLinkLine, RiCheckLine } from "../lib/icons.js";
+import { Btn, IconBtn, LinkRow, LinkIcon, SectionLabel, StreamerAvatar, color, font } from "../kit";
+import { RiSearchLine, RiHome5Line, RiHome5Fill, RiMovie2Line, RiAuctionLine, RiApps2Line, RiExternalLinkLine, RiCheckLine, RiArrowDownSLine, RiLinksLine } from "../lib/icons.js";
 
 // Лёгкая версия (lite/): собранное app лежит в /app/dist/, значит lite — на два уровня выше
-export const LEGACY_URL = import.meta.env.VITE_LEGACY_URL || "../../lite/";
+export const LEGACY_URL = import.meta.env.VITE_LEGACY_URL || "/lite/";
 const WHEEL_URL = "https://pointauc.com/";
 
 // Разделы шапки — меняй тут
@@ -29,30 +32,20 @@ const NAV = [
    { page: "auction", label: "АУК", icon: RiAuctionLine },
 ];
 
-const activePage = (page) => (page === "watch" || page === "records" ? "catalog" : page);
+const activePage = (page) => (page === "watch" || page === "records" || page === "history" ? "catalog" : page);
+
+// Слова, которые по очереди «заезжают» в логотип. Своё — brandWords в streamers.config.mjs
+const BRAND_WORDS = ["Каталог", "Фильмы", "Подкасты", "Обзоры", "Игры"];
+const BRAND_EVERY = 10; // секунд
 
 export default function Header({ streamer, streamers, route, onSearch }) {
    const header = useRef(null);
-   const nav = useRef(null);
-   const underline = useRef(null);
    const [drawer, setDrawer] = useState(false);
+   const [other, setOther] = useState(null);
    const [switcher, setSwitcher] = useState(null);
    const active = activePage(route.page);
    const groups = (streamer && streamer.links) || [];
    const many = streamers && streamers.length > 1;
-
-   // Подчёркивание активной вкладки переезжает к ней
-   useGSAP(
-      () => {
-         const target = nav.current && nav.current.querySelector(`[data-page="${active}"]`);
-         if (!underline.current) return;
-         if (!target) return gsap.to(underline.current, { autoAlpha: 0, duration: 0.2 });
-         const props = { x: target.offsetLeft + 8, width: target.offsetWidth - 16, autoAlpha: 1 };
-         if (reducedMotion()) gsap.set(underline.current, props);
-         else gsap.to(underline.current, { ...props, duration: 0.45, ease: "power3.inOut" });
-      },
-      { dependencies: [active, streamer && streamer.id], scope: header }
-   );
 
    // Прячем шапку при прокрутке вниз (на аукционе не прячем — он на весь экран для OBS)
    useGSAP(
@@ -77,14 +70,9 @@ export default function Header({ streamer, streamers, route, onSearch }) {
          href={many ? undefined : href(streamer.id)}
          onClick={many ? (e) => setSwitcher(e.currentTarget) : undefined}
          aria-label={many ? "Сменить стримера" : "На главную"}
-         sx={{ alignItems: "center", gap: 0.5, color: "inherit", textDecoration: "none", border: 0, bgcolor: "transparent", p: 0, cursor: "pointer", flex: "none" }}
+         sx={{ alignItems: "center", height: 1, px: 1.5, color: "inherit", textDecoration: "none", border: 0, bgcolor: "transparent", cursor: "pointer", flex: "none" }}
       >
-         <Sticker name="lnr" size={36} sx={{ display: { xs: "none", lg: "block" } }} />
-         <Sticker name="dnr" size={36} sx={{ display: { xs: "none", sm: "block" } }} />
-         <Typography component="span" sx={{ fontFamily: font.display, fontSize: { xs: 20, md: 28 }, lineHeight: 1, letterSpacing: "1.5px", textTransform: "uppercase", pt: "6px", px: 0.5 }}>
-            {streamer.site || streamer.name}
-         </Typography>
-         <Sticker name="rf" size={36} />
+         <BrandText text={streamer.site || streamer.name} words={streamer.brandWords || BRAND_WORDS} />
       </Stack>
    );
 
@@ -93,6 +81,7 @@ export default function Header({ streamer, streamers, route, onSearch }) {
          <Box
             ref={header}
             component="header"
+            className="mui-fixed"
             sx={{
                position: "fixed",
                top: 0,
@@ -101,7 +90,7 @@ export default function Header({ streamer, streamers, route, onSearch }) {
                zIndex: 1100,
                height: "var(--header-h)",
                pl: { xs: 1.5, md: 1.5 },
-               pr: { xs: 1, md: 0.5 },
+               pr: { xs: "1px", md: "1px" },
                display: "flex",
                alignItems: "center",
                gap: 1,
@@ -113,29 +102,32 @@ export default function Header({ streamer, streamers, route, onSearch }) {
             {/* Телефон: логотип слева */}
             <Box sx={{ display: { xs: "block", md: "none" }, minWidth: 0 }}>{brand}</Box>
 
-            {/* Компьютер: вкладки */}
-            <Box ref={nav} component="nav" aria-label="Разделы" sx={{ position: "relative", display: { xs: "none", md: "flex" }, alignItems: "center", height: 1 }}>
-               <Box ref={underline} aria-hidden sx={{ position: "absolute", left: 0, bottom: 10, height: 2, bgcolor: "#fff", borderRadius: 1, visibility: "hidden" }} />
+            {/* Компьютер: вкладки. Выбранная — белая, остальные серые, без подчёркивания */}
+            <Box component="nav" aria-label="Разделы" sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", height: 1, gap: 0.5 }}>
                {NAV.map((item) => (
-                  <Btn key={item.page} tone="ghost" href={href(streamer.id, item.page)} data-page={item.page} active={active === item.page} aria-current={active === item.page ? "page" : undefined} sx={{ fontSize: 18, px: 1 }}>
+                  <Btn
+                     key={item.page}
+                     tone="ghost"
+                     href={href(streamer.id, item.page)}
+                     aria-current={active === item.page ? "page" : undefined}
+                     sx={{ fontSize: 18, px: 1, color: active === item.page ? "#fff" : color.dim, bgcolor: "transparent", "&:hover": { color: "#fff", bgcolor: "transparent" } }}
+                  >
                      {item.label}
                   </Btn>
                ))}
-               <Btn tone="ghost" href={WHEEL_URL} target="_blank" rel="noopener" sx={{ fontSize: 18, px: 1 }}>
-                  Колёсный
+               <Btn
+                  tone="ghost"
+                  onClick={(e) => setOther(e.currentTarget)}
+                  aria-haspopup="menu"
+                  aria-expanded={Boolean(other)}
+                  endIcon={<RiArrowDownSLine size={18} />}
+                  sx={{ fontSize: 18, px: 1, color: other ? "#fff" : color.dim, bgcolor: "transparent", "&:hover": { color: "#fff", bgcolor: "transparent" } }}
+               >
+                  Другое
                </Btn>
             </Box>
 
             <Box sx={{ flex: 1 }} />
-
-            <Stack direction="row" sx={{ display: { xs: "none", md: "flex" }, alignItems: "center" }}>
-               {["Стрим", "Донат"]
-                  .map((title) => groups.find((g) => g.title === title))
-                  .filter(Boolean)
-                  .map((g) => (
-                     <LinksDropdown key={g.title} label={g.title} items={g.items} />
-                  ))}
-            </Stack>
 
             <IconBtn tone="ghost" aria-label="Поиск (/)" title="Поиск (/)" onClick={onSearch}>
                <RiSearchLine size={22} />
@@ -148,6 +140,7 @@ export default function Header({ streamer, streamers, route, onSearch }) {
          <Box
             component="nav"
             aria-label="Разделы"
+            className="mui-fixed"
             sx={{
                display: { xs: "flex", md: "none" },
                position: "fixed",
@@ -205,6 +198,37 @@ export default function Header({ streamer, streamers, route, onSearch }) {
             </Box>
          </Drawer>
 
+         {/* «Другое»: разделы Стрим и Донат (ссылки), Колёсный, лёгкая версия */}
+         <Menu anchorEl={other} open={Boolean(other)} onClose={() => setOther(null)} slotProps={{ paper: { sx: { minWidth: 280, maxHeight: "80vh" } } }}>
+            {[
+               ...["Стрим", "Донат"]
+                  .map((title) => groups.find((g) => g.title === title))
+                  .filter(Boolean)
+                  .flatMap((g) => [
+                     <ListSubheader key={"h:" + g.title} sx={{ bgcolor: "transparent", lineHeight: "32px", fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: color.muted }}>
+                        {g.title}
+                     </ListSubheader>,
+                     ...g.items.map((link) => (
+                        <MenuItem key={g.title + link.url + link.name} component="a" href={link.url} target="_blank" rel="noopener" onClick={() => setOther(null)} sx={{ opacity: link.note ? 0.55 : 1 }}>
+                           <LinkIcon icon={link.icon} size={20} />
+                           <ListItemText primary={link.name} secondary={link.note} slotProps={{ primary: { sx: { fontSize: 14 } }, secondary: { sx: { fontSize: 12 } } }} />
+                        </MenuItem>
+                     )),
+                  ]),
+               <ListSubheader key="h:other" sx={{ bgcolor: "transparent", lineHeight: "32px", fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: color.muted }}>
+                  Ещё
+               </ListSubheader>,
+               <MenuItem key="wheel" component="a" href={WHEEL_URL} target="_blank" rel="noopener" onClick={() => setOther(null)}>
+                  <RiLinksLine size={20} />
+                  <ListItemText primary="Колёсный" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
+               </MenuItem>,
+               <MenuItem key="lite" component="a" href={LEGACY_URL} onClick={() => setOther(null)}>
+                  <RiExternalLinkLine size={20} />
+                  <ListItemText primary="Лёгкая версия сайта" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
+               </MenuItem>,
+            ]}
+         </Menu>
+
          {/* Выбор стримера (если их несколько) */}
          <Menu anchorEl={switcher} open={Boolean(switcher)} onClose={() => setSwitcher(null)}>
             {(streamers || []).map((s) => (
@@ -216,6 +240,63 @@ export default function Header({ streamer, streamers, route, onSearch }) {
             ))}
          </Menu>
       </>
+   );
+}
+
+/*
+ * Логотип «ЖМИЛЕВСКИЙ.РФ» — 3D-параллелепипед: спереди логотип, снизу — грань со словом.
+ * Раз в BRAND_EVERY секунд брусок переворачивается вперёд (слово встаёт лицом), держится пару секунд
+ * и переворачивается обратно. Ширина всегда как у логотипа: длинное слово чуть уменьшается.
+ */
+function BrandText({ text, words }) {
+   const box = useRef(null);
+
+   useLayoutEffect(() => {
+      const el = box.current;
+      if (!el || reducedMotion() || !words.length) return;
+      const prism = el.querySelector("[data-prism]");
+      const logo = el.querySelector("[data-brand-logo]");
+      const word = el.querySelector("[data-brand-word]");
+      let n = 0;
+      let tl = null;
+      const play = () => {
+         const half = el.offsetHeight / 2;
+         el.style.setProperty("--half", half + "px");
+         word.firstChild.textContent = words[n++ % words.length];
+         const fit = Math.min(1, (logo.offsetWidth - 8) / Math.max(1, word.firstChild.offsetWidth));
+         word.firstChild.style.transform = `scale(${fit})`;
+         tl = gsap
+            .timeline()
+            .set(prism, { z: -half, transformOrigin: "50% 50%" })
+            .to(prism, { rotationX: 90, duration: 0.9, ease: "power3.inOut" })
+            .to(prism, { rotationX: 0, duration: 0.9, ease: "power3.inOut" }, "+=2")
+            .set(prism, { clearProps: "transform" });
+      };
+      const timer = setInterval(play, BRAND_EVERY * 1000);
+      return () => {
+         clearInterval(timer);
+         if (tl) tl.kill();
+         gsap.set(prism, { clearProps: "transform" });
+      };
+   }, [words]);
+
+   const face = { fontFamily: font.display, fontSize: { xs: 20, md: 28 }, lineHeight: 1, letterSpacing: "1.5px", textTransform: "uppercase", whiteSpace: "nowrap", pt: "6px", pb: "2px" };
+   return (
+      <Box ref={box} component="span" sx={{ position: "relative", display: "block", perspective: "600px", flex: "none" }}>
+         <Box data-prism component="span" sx={{ position: "relative", display: "block", transformStyle: "preserve-3d" }}>
+            <Typography component="span" data-brand-logo sx={{ ...face, display: "block", transform: "translateZ(var(--half, 0px))", backfaceVisibility: "hidden" }}>
+               {text}
+            </Typography>
+            <Typography
+               component="span"
+               aria-hidden
+               data-brand-word
+               sx={{ ...face, position: "absolute", inset: 0, display: "flex", justifyContent: "center", transform: "rotateX(-90deg) translateZ(var(--half, 0px))", backfaceVisibility: "hidden", color: "primary.main" }}
+            >
+               <span style={{ display: "inline-block", transformOrigin: "50% 60%" }}>{words[0]}</span>
+            </Typography>
+         </Box>
+      </Box>
    );
 }
 

@@ -1,9 +1,12 @@
 /*
  * Разбор названий стримов: что смотрели, какой сезон и какие серии.
  *
- *   "Жмиль Подкаст (Мирный план), аниме JoJo (6: 11-15), х/ф Казино (19.11.2026)"
+ *   "Жмиль Подкаст (Мирный план), аниме JoJo (6: 11-15), х/ф Казино (19.11.2026), игра Мафия 2"
  *     → [{ type: "anime", name: "ДжоДжо", season: 6, episodes: [11..15] },
- *        { type: "film",  name: "Казино" }]
+ *        { type: "film",  name: "Казино" },
+ *        { type: "game",  name: "Мафия 2" }]
+ *
+ * Игры — только с маленькой «игра»: «Игра престолов», «Игра в кальмара» — это не игры.
  *
  * Подсказки (тайтлы без сокращений, что не считать) — data/titles.js.
  */
@@ -22,6 +25,7 @@ window.TitleParser = (function () {
       ["т/с", "series"],
       ["сериал", "series"],
       ["аниме", "anime"],
+      ["игра", "game"],
    ];
    const PREFIX_RE = new RegExp(
       "(?:^|[\\s(«\"])(" + PREFIXES.map(([p]) => p.replace("/", "\\/")).join("|") + ")(?=[\\s«\"])\\s*(.*)$",
@@ -121,6 +125,11 @@ window.TitleParser = (function () {
 
       if (prefixed) {
          item.type = TYPE_BY_PREFIX[prefixed[1].toLowerCase()];
+         // «игра X» — игра; «Игра престолов», «игра со зрителями», «игра в города» — нет
+         if (item.type === "game" && (prefixed[1] !== "игра" || /^(в|во|с|со|на)\s/i.test(prefixed[2].trim()))) {
+            const plainKnown = findKnown(cleanName(prefixed[2].split("(")[0]));
+            if (!plainKnown) return null;
+         }
          readParens(prefixed[2], item);
          // Название заканчивается перед первой скобкой: «Карпов (2:8-13) Видосы» → «Карпов»
          item.name = cleanName(prefixed[2].split("(")[0]);

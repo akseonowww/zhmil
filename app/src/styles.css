@@ -5,10 +5,16 @@ html {
    scroll-behavior: smooth;
 }
 
-@media (prefers-reduced-motion: reduce) {
-   html {
-      scroll-behavior: auto;
-   }
+/* Анимации выключены на сайте («Анимации» в подвале) */
+html.reduce-motion {
+   scroll-behavior: auto;
+}
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+   animation-duration: 0.01ms !important;
+   animation-iteration-count: 1 !important;
+   transition-duration: 0.01ms !important;
 }
 
 img {
@@ -31,7 +37,10 @@ img {
    scroll-snap-type: x mandatory;
    scroll-padding-inline: var(--page-pad);
    padding-inline: var(--page-pad);
-   padding-block: 4px 12px;
+   /* Сверху и снизу запас: карточка при наведении увеличивается, у выбранной — рамка и треугольник снизу.
+      Без запаса прокручиваемый ряд их обрезает */
+   padding-block: 12px 26px;
+   margin-block: -8px -10px;
    scrollbar-width: none;
 }
 .row-scroller::-webkit-scrollbar {
@@ -108,4 +117,52 @@ img {
    background: #ff3b30;
    animation: live-pulse 1.6s infinite;
    flex: none;
+}
+
+/* ---------- катящиеся цифры (lib/roll.js) ---------- */
+.roll-slot,
+.roll-sep {
+   position: relative;
+   display: inline-block;
+   height: 1em;
+   line-height: 1;
+   vertical-align: top;
+   text-align: center;
+}
+.roll-slot {
+   width: var(--roll-w, 0.62em);
+   perspective: 3em;
+}
+.roll-sep {
+   width: var(--roll-sep-w, 0.3em);
+}
+.roll-slot > span {
+   position: absolute;
+   inset: 0;
+   backface-visibility: hidden;
+   transform-origin: 50% 50% -0.4em;
+}
+.roll-in.roll-slow {
+   animation: roll-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.roll-out.roll-slow {
+   animation: roll-out 0.38s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+.roll-in.roll-fast {
+   animation: roll-in 0.11s ease-out both;
+}
+.roll-out.roll-fast {
+   animation: roll-out 0.11s ease-in both;
+}
+@keyframes roll-in {
+   from {
+      opacity: 0;
+      transform: translateY(-55%) rotateX(70deg);
+   }
+}
+@keyframes roll-out {
+   to {
+      opacity: 0;
+      transform: translateY(55%) rotateX(-80deg);
+   }
 }

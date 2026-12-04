@@ -78,6 +78,7 @@ export const TYPE_LABELS = {
    anime: "Аниме",
    cartoon: "Мультфильм",
    animated: "Мультсериал",
+   game: "Игра",
 };
 
 export const isSeriesType = (type) => type === "series" || type === "anime" || type === "animated";

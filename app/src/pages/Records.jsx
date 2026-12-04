@@ -1,29 +1,35 @@
 /*
  * Все записи стримов: фильтр по темам, персонам и году, подгрузка порциями при прокрутке.
+ * Нажал на превью — запись играет блоком под этой строкой сетки (страница записи — по кнопке в блоке).
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Chip from "@mui/material/Chip";
 import Avatar from "@mui/material/Avatar";
-import { Loader as PageLoader, EmptyState, StreamTile, DisplayTitle, color } from "../kit";
-import { href } from "../lib/router.js";
+import { Loader as PageLoader, EmptyState, StreamTile, InlineGrid } from "../kit";
+import { streamHref, setQuery } from "../lib/router.js";
+import { publicUrl } from "../lib/shared.js";
+import { simplify } from "../lib/format.js";
 import { formatDate } from "../lib/format.js";
 import { useStore, KEYS } from "../lib/store.js";
-import { setQuery } from "../lib/router.js";
 import { count } from "../lib/format.js";
 import { useGSAP, reveal } from "../lib/gsap.js";
 
 const PAGE = 24;
+const StreamPanel = lazy(() => import("../components/StreamPanel.jsx"));
 
-export default function Records({ streamer, data, route }) {
+export default function Records({ streamer, data, route, scope = "" }) {
    const root = useRef(null);
    const sentinel = useRef(null);
    const positions = useStore(KEYS.watch);
-   const tag = route.query.get("tag") || "";
+   const tagParam = route.query.get("tag") || "";
+   // ?tag=аниме → «Аниме» (регистр в адресе не важен)
+   const tag = (data && tagParam && (data.tags.find((t) => simplify(t.name) === simplify(tagParam)) || {}).name) || tagParam;
    const year = route.query.get("year") || "";
    const [shown, setShown] = useState(PAGE);
+   const [openId, setOpenId] = useState("");
 
    const years = useMemo(() => {
       if (!data) return [];
@@ -71,7 +77,7 @@ export default function Records({ streamer, data, route }) {
          </Stack>
          <Stack data-reveal direction="row" sx={{ gap: 1, flexWrap: "wrap", mb: 1.5 }}>
             {topics.map((t) => (
-               <Chip key={t.name} label={t.name} size="small" clickable color={tag === t.name ? "primary" : "default"} variant={tag === t.name ? "filled" : "outlined"} onClick={() => setQuery({ tag: tag === t.name ? "" : t.name })} />
+               <Chip key={t.name} label={t.name} size="small" clickable color={tag === t.name ? "primary" : "default"} variant={tag === t.name ? "filled" : "outlined"} onClick={() => setQuery({ tag: tag === t.name ? "" : t.name.toLowerCase() })} />
             ))}
          </Stack>
          <Stack data-reveal direction="row" sx={{ gap: 1, flexWrap: "wrap", mb: 3 }}>
@@ -79,21 +85,44 @@ export default function Records({ streamer, data, route }) {
                <Chip
                   key={p.name}
                   size="small"
-                  avatar={<Avatar src={p.avatar || undefined}>{p.name[0]}</Avatar>}
+                  avatar={<Avatar src={publicUrl(p.avatar) || undefined}>{p.name[0]}</Avatar>}
                   label={p.name}
                   clickable
                   color={tag === p.name ? "primary" : "default"}
-                  onClick={() => setQuery({ tag: tag === p.name ? "" : p.name })}
+                  onClick={() => setQuery({ tag: tag === p.name ? "" : p.name.toLowerCase() })}
                />
             ))}
          </Stack>
 
          {list.length ? (
-            <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: { xs: 2, md: 3 } }}>
+            <InlineGrid
+               active={openId ? list.slice(0, shown).findIndex((s) => s.id === openId) : -1}
+               panel={
+                  openId && (
+                     <Suspense fallback={<PageLoader sx={{ minHeight: 240 }} />}>
+                        <StreamPanel key={openId} streamId={openId} data={data} scope={scope} onClose={() => setOpenId("")} />
+                     </Suspense>
+                  )
+               }
+               sx={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))", gap: { xs: 2, md: 3 } }}
+            >
                {list.slice(0, shown).map((stream) => (
-                  <StreamTile key={stream.id} stream={stream} href={href(streamer.id, "watch", stream.id)} position={positions[stream.id]} meta={formatDate(stream.date)} width="100%" />
+                  <StreamTile
+                     key={stream.id}
+                     stream={stream}
+                     href={streamHref(scope, stream.id)}
+                     position={positions[stream.id]}
+                     meta={formatDate(stream.date)}
+                     width="100%"
+                     active={openId === stream.id}
+                     onClick={(e) => {
+                        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+                        e.preventDefault();
+                        setOpenId(openId === stream.id ? "" : stream.id);
+                     }}
+                  />
                ))}
-            </Box>
+            </InlineGrid>
          ) : (
             <EmptyState title="Записей не нашлось">Сними часть фильтров.</EmptyState>
          )}

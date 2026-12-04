@@ -1,12 +1,11 @@
 /*
- * Пути к картинкам из общих данных.
- *
- * Папки data/, assets/ и fonts/ лежат в корне репозитория — их используют и lite, и app.
- * В data/*.js пути пишутся от корня: "./assets/people/stas.webp".
- * Lite открывается из папки lite/, поэтому дописываем «../» — один раз, до остальных скриптов.
+ * Пути к картинкам из данных.
+ * Папки data/, assets/ и fonts/ лежат внутри lite/ — их же использует app (через /lite/…).
+ * В data/*.js пути пишутся от папки lite: "./assets/people/stas.webp".
+ * Lite открывается по разным адресам (/lite/, /cat, /cat/@2txt), поэтому делаем пути от корня сайта: «/lite/assets/…».
  */
 (function () {
-   const ROOT = "../";
+   const ROOT = "/lite/";
    const fix = (value) =>
       typeof value === "string" && /^(\.\/)?(assets|data|fonts)\//.test(value) ? ROOT + value.replace(/^\.\//, "") : value;
 

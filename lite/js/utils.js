@@ -110,7 +110,39 @@ window.Zhmil = (function () {
       window.dispatchEvent(new CustomEvent("zhmil:media-status-change", { detail: { key, status: status || "" } }));
    }
 
+   /*
+    * Куда вставить блок фильма/записи после нажатия на обложку:
+    *   в сетке — сразу под строкой, где стоит обложка (а не под всей сеткой);
+    *   в ряду-карусели — под этим рядом.
+    * Возвращает false, если обложка не в каталоге (тогда блок вставляет вызывающий код).
+    */
+   function placeInline(anchor, panel) {
+      const grid = anchor && anchor.closest(".catalog__grid, .streams__grid");
+      if (grid) {
+         // Открытый блок фильма в этой сетке закрываем (записи закрывает сам плеер — js/streams.js)
+         if (panel.classList.contains("title-inline")) {
+            grid.querySelectorAll(":scope > .title-inline").forEach((old) => old !== panel && old.remove());
+         }
+         let card = anchor;
+         while (card.parentElement && card.parentElement !== grid) card = card.parentElement;
+         // Последняя карточка в той же строке сетки
+         let last = card;
+         for (let next = card.nextElementSibling; next && next.offsetTop === card.offsetTop; next = next.nextElementSibling) last = next;
+         last.insertAdjacentElement("afterend", panel);
+         return true;
+      }
+      const section = anchor && anchor.closest(".catalog-section");
+      if (section) {
+         const existing = section.nextElementSibling;
+         if (existing && existing !== panel && existing.classList.contains("title-inline") && panel.classList.contains("title-inline")) existing.remove();
+         section.insertAdjacentElement("afterend", panel);
+         return true;
+      }
+      return false;
+   }
+
    return {
+      placeInline,
       simplify, escapeHtml, formatTime, toSeconds, parseTimestampLines, formatDate, plural, readStore, writeStore,
       MEDIA_STATUSES, getMediaStatuses, getMediaStatus, setMediaStatus,
    };

@@ -4,7 +4,7 @@
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <title>Жмиль</title>
-      <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+      <link rel="icon" href="/lite/favicon.svg" type="image/svg+xml" />
 
       <!-- Шрифты: Golos Text с Google, Sexsmith и Better VCR лежат в /fonts -->
       <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,7 +20,7 @@
          href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
       />
 
-      <link rel="stylesheet" href="./styles.css" />
+      <link rel="stylesheet" href="/lite/styles.css" />
 
       <!-- Yandex.Metrika counter -->
       <script type="text/javascript">
@@ -248,24 +248,9 @@
                   </div>
                </div>
             </nav>
-            <img
-               height="40"
-               src="../assets/stickers/sticker-rabbit-lnr.gif"
-               alt="Логотип"
-            />
-            <img
-               height="40"
-               src="../assets/stickers/sticker-rabbit-dnr.gif"
-               alt="Логотип"
-            />
             <a class="site-header__brand" href="#top" data-header-brand
                >Жмилевский.РФ</a
             >
-            <img
-               height="40"
-               src="../assets/stickers/sticker-rabbit-rf.gif"
-               alt="Логотип"
-            />
          </div>
       </header>
       <!-- Иконки, которые повторяются на странице: <svg><use href="#icon-youtube" /></svg> -->
@@ -545,7 +530,7 @@
                                  <div class="book-left">
                                     <div class="book__cover">
                                        <img
-                                          src="../assets/abook-1.webp"
+                                          src="/lite/assets/abook-1.webp"
                                           alt="Обложка книги «Тихий Жмэ»"
                                        />
                                     </div>
@@ -627,7 +612,7 @@
                                  <div class="book-left">
                                     <div class="book__cover">
                                        <img
-                                          src="../assets/abook-2.webp"
+                                          src="/lite/assets/abook-2.webp"
                                           alt="Обложка книги «Тихий Жмэ: Начало»"
                                        />
                                     </div>
@@ -707,7 +692,7 @@
                                  <div class="book-left">
                                     <div class="book__cover">
                                        <img
-                                          src="../assets/abook-0.webp"
+                                          src="/lite/assets/abook-0.webp"
                                           alt="Обложка книги «Муринская авантюра»"
                                        />
                                     </div>
@@ -882,6 +867,8 @@
                   </div>
 
                   <div class="filter-bar" data-filter-bar hidden></div>
+                  <!-- Сюда встаёт фильм/запись, открытые по адресу (/cat/@Жмиль/707636, /s/…) -->
+                  <div class="route-slot" data-route-slot></div>
                   <div class="catalog-browse" data-browse></div>
                   <div class="catalog-results" data-results hidden></div>
                   <p class="catalog__empty" data-empty hidden></p>
@@ -907,7 +894,7 @@
                   </div>
 
                   <aside class="stream-view__side">
-                     <a class="stream-view__back" href="#streams">← Каталог</a>
+                     <a class="stream-view__back" href="/cat">← Каталог</a>
                      <a
                         class="auction-btn auction-btn--accent stream-view__vk"
                         data-vk-link
@@ -1195,26 +1182,31 @@
       <!-- Библиотеки -->
       <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
-      <!-- Данные: общая папка data/ в корне репозитория — её читают и lite, и app.
+      <!-- Пути от корня сайта (/lite/…): так страница работает и по адресам /cat, /cat/@2txt.
+           Данные: lite/data/ — их же читает app (npm run sync).
            Тут меняются настройки и каталог, код трогать не нужно.
            data/streams.js большой, он подгружается сам, когда открываешь «Каталог». -->
-      <script src="../data/config.js"></script>
-      <script src="../data/catalog.js"></script>
-      <script src="../data/titles.js"></script>
-      <script src="../data/posters.js"></script>
-      <script src="../data/tags.js"></script>
+      <script src="/lite/data/config.js"></script>
+      <script src="/lite/data/catalog.js"></script>
+      <script src="/lite/data/titles.js"></script>
+      <script src="/lite/data/posters.js"></script>
+      <script src="/lite/data/tags.js"></script>
+      <script src="/lite/data/streamers.js"></script>
+      <script src="/lite/data/playlists.js"></script>
 
       <!-- Код сайта: один файл — один блок -->
-      <script src="./js/paths.js"></script>
-      <script src="./js/tabs.js"></script>
-      <script src="./js/books.js"></script>
-      <script src="./js/stream-calendar.js"></script>
-      <script src="./js/vote.js"></script>
-      <script src="./js/utils.js"></script>
-      <script src="./js/streams.js"></script>
-      <script src="./js/titles.js"></script>
-      <script src="./js/catalog.js"></script>
-      <script src="./js/content.js"></script>
-      <script src="./js/auction.js"></script>
+      <script src="/lite/js/paths.js"></script>
+      <script src="/lite/js/links.js"></script>
+      <script src="/lite/js/streamer.js"></script>
+      <script src="/lite/js/tabs.js"></script>
+      <script src="/lite/js/books.js"></script>
+      <script src="/lite/js/stream-calendar.js"></script>
+      <script src="/lite/js/vote.js"></script>
+      <script src="/lite/js/utils.js"></script>
+      <script src="/lite/js/streams.js"></script>
+      <script src="/lite/js/titles.js"></script>
+      <script src="/lite/js/catalog.js"></script>
+      <script src="/lite/js/content.js"></script>
+      <script src="/lite/js/auction.js"></script>
    </body>
 </html>

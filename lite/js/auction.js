@@ -85,8 +85,11 @@
    if (config.backgroundImage) {
       els.bg.style.backgroundImage = 'url("' + config.backgroundImage + '")';
    }
-   els.video.addEventListener("error", () => (els.video.hidden = true));
-   els.video.addEventListener("playing", () => els.bg.classList.add("has-video"));
+   // Видео-фона в разметке может не быть (фон отключён) — тогда и слушать нечего
+   if (els.video) {
+      els.video.addEventListener("error", () => (els.video.hidden = true));
+      els.video.addEventListener("playing", () => els.bg && els.bg.classList.add("has-video"));
+   }
 
    function startBackground() {
       // Фон аукциона отключён; пользователи выбирают разметку и фоновые обложки сами.

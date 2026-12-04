@@ -1,5 +1,5 @@
 /*
- * Витрина UI-кита: все компоненты на одной странице — #/zhmil/kit.
+ * Витрина UI-кита: все компоненты на одной странице — /app/kit.
  * Удобно проверять вид и собирать новые экраны: всё берётся из src/kit.
  */
 import { useState } from "react";
@@ -25,7 +25,6 @@ import {
    GenreTile,
    PersonChip,
    Row,
-   Sticker,
    EmptyState,
    color,
    font,
@@ -190,17 +189,12 @@ export default function Kit({ streamer, data }) {
             </Row>
          </Block>
 
-         <Block title="Плашки и стикеры">
+         <Block title="Плашки">
             <Stack direction={{ xs: "column", sm: "row" }} sx={{ gap: 2 }}>
                <Surface sx={{ p: 2, flex: 1 }}>Surface — серая плашка</Surface>
                <Surface glass sx={{ p: 2, flex: 1 }}>
                   Surface glass — для аукциона поверх фона
                </Surface>
-               <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>
-                  <Sticker name="lnr" />
-                  <Sticker name="dnr" />
-                  <Sticker name="rf" />
-               </Stack>
             </Stack>
             <EmptyState title="EmptyState">Пустой список или «ничего не нашлось».</EmptyState>
          </Block>

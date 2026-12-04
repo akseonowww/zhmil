@@ -7,6 +7,8 @@
  *   zhmil.media-status  { "title:<ключ>" | "stream:<id>": статус }
  *   zhmil.marks         { id записи: [{ t, label }] } — свои таймкоды
  *   zhmil.seen          { "<ключ тайтла>": ["1:5", "1:6"] } — серии, отмеченные как просмотренные
+ *   zhmil.lists         { "<id>": { name, items: ["s:<id записи>" | "t:<ключ тайтла>"], createdAt } } —
+ *                       свои плейлисты как на YouTube; «Смотреть позже» (id later) есть всегда
  */
 import { useSyncExternalStore } from "react";
 
@@ -69,7 +71,44 @@ export const KEYS = {
    status: "zhmil.media-status",
    marks: "zhmil.marks",
    seen: "zhmil.seen",
+   lists: "zhmil.lists",
 };
+
+// ---------------- свои плейлисты ----------------
+
+export const LATER = "later";
+
+// [{ id, name, items }] — «Смотреть позже» первым, остальные по времени создания
+export function listsOf(all) {
+   const later = all[LATER] || { name: "Смотреть позже", items: [] };
+   const rest = Object.entries(all)
+      .filter(([id]) => id !== LATER)
+      .map(([id, l]) => ({ id, ...l }))
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+   return [{ id: LATER, ...later, name: "Смотреть позже" }, ...rest];
+}
+
+export function toggleInList(listId, item) {
+   updateStore(KEYS.lists, (all) => {
+      const list = all[listId] || { name: listId === LATER ? "Смотреть позже" : "Плейлист", items: [], createdAt: Date.now() };
+      const items = list.items.includes(item) ? list.items.filter((x) => x !== item) : [item, ...list.items];
+      return { ...all, [listId]: { ...list, items } };
+   });
+}
+
+// Новый плейлист (сразу с первым элементом, если есть) — возвращает id
+export function createList(name, item = null) {
+   const id = "l" + Date.now().toString(36);
+   updateStore(KEYS.lists, (all) => ({ ...all, [id]: { name: name.trim() || "Плейлист", items: item ? [item] : [], createdAt: Date.now() } }));
+   return id;
+}
+
+export function removeList(listId) {
+   updateStore(KEYS.lists, (all) => {
+      delete all[listId];
+      return all;
+   });
+}
 
 export const MEDIA_STATUSES = [
    { id: "watchlist", label: "Буду смотреть" },

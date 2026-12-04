@@ -1,8 +1,9 @@
 /*
- * Просмотр записи: плеер, таймкоды из описания, свои отметки, что смотрели на стриме, соседние записи.
- * Адрес #/zhmil/watch/<id>?at=секунда — открыть с нужного момента.
+ * Страница записи: плеер, части стрима (фильмы, игры, плейлисты — со временем и ссылками),
+ * таймкоды из описания, свои отметки, что смотрели на стриме, соседние записи.
+ * Адрес /app/cat/@Жмиль/s/<id>?t=23m40s — открыть с нужного момента (t=1420 — то же самое).
  */
-import { useMemo, useRef, useState, useEffect } from "react";
+import { lazy, Suspense, useMemo, useRef, useState, useEffect } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -14,12 +15,17 @@ import { alpha } from "@mui/material/styles";
 import VideoPlayer, { watchUrl } from "../components/VideoPlayer.jsx";
 import { Loader as PageLoader, EmptyState, ColoredTitle, Row, PosterTile, StreamTile } from "../kit";
 import { useStore, KEYS, savePosition, rememberOpened, updateStore } from "../lib/store.js";
-import { href, navigate, openTitle } from "../lib/router.js";
+import { navigate, catHref, streamHref, titleHref } from "../lib/router.js";
+import { usePlaylists } from "../lib/data.js";
+import StreamParts from "../components/StreamParts.jsx";
 import { formatDate, formatDuration, formatTime, parseTimestampLines } from "../lib/format.js";
 import { useGSAP, reveal } from "../lib/gsap.js";
 import { RiExternalLinkLine, RiPushpinLine, RiShareLine, RiDeleteBinLine, RiArrowLeftSLine, RiArrowRightSLine, RiTimeLine } from "../lib/icons.js";
 
-export default function Watch({ streamer, data, route }) {
+// Тайтл со стрима открывается блоком прямо под обложками
+const TitlePanel = lazy(() => import("../components/TitlePanel.jsx"));
+
+export default function Watch({ streamer, streamers, data, route, scope = "" }) {
    const root = useRef(null);
    const player = useRef(null);
    const current = useRef(0);
@@ -27,15 +33,18 @@ export default function Watch({ streamer, data, route }) {
    const marks = useStore(KEYS.marks);
    const statuses = useStore(KEYS.status);
    const [toast, setToast] = useState("");
+   const [openTitleKey, setOpenTitleKey] = useState("");
+   const { playlists, tagRules } = usePlaylists();
 
    const stream = data ? data.streamById.get(route.param) : null;
-   const at = Number(route.query.get("at")) || null;
+   const at = (route.cat && route.cat.time) || null;
    const index = data && stream ? data.streams.indexOf(stream) : -1;
 
    useEffect(() => {
       if (stream) rememberOpened(stream.id);
       current.current = 0;
    }, [stream]);
+   useEffect(() => setOpenTitleKey(""), [route.param]);
 
    useGSAP(() => stream && reveal("[data-reveal]", { y: 16 }), { scope: root, dependencies: [stream && stream.id] });
 
@@ -57,7 +66,7 @@ export default function Watch({ streamer, data, route }) {
    if (!stream) {
       return (
          <EmptyState title="Запись не найдена">
-            <Button href={href(streamer.id, "records")}>Все записи</Button>
+            <Button href={catHref(scope, { kind: "records" })}>Все записи</Button>
          </EmptyState>
       );
    }
@@ -77,7 +86,7 @@ export default function Watch({ streamer, data, route }) {
    };
 
    const share = async () => {
-      const url = `${location.origin}${location.pathname}${href(streamer.id, "watch", stream.id, { at: Math.floor(current.current) || "" })}`;
+      const url = location.origin + streamHref(scope, stream.id, Math.floor(current.current) || null);
       try {
          if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: stream.shortTitle, url });
          else {
@@ -105,7 +114,7 @@ export default function Watch({ streamer, data, route }) {
                      current.current = t;
                      if (t > 5) savePosition(stream.id, t);
                   }}
-                  onEnded={() => next && navigate(href(streamer.id, "watch", next.id))}
+                  onEnded={() => next && navigate(streamHref(scope, next.id))}
                   sx={{ aspectRatio: "16 / 9", borderRadius: { xs: 0, md: "16px" }, position: { xs: "sticky", md: "relative" }, top: { xs: "var(--header-h)", md: "auto" }, zIndex: 5 }}
                />
 
@@ -123,10 +132,22 @@ export default function Watch({ streamer, data, route }) {
                   {stream.tags.length > 0 && (
                      <Stack data-reveal direction="row" sx={{ gap: 0.75, flexWrap: "wrap", mt: 1.5 }}>
                         {stream.tags.map((t) => (
-                           <Chip key={t} label={t} size="small" component="a" clickable href={href(streamer.id, "records", "", { tag: t })} />
+                           <Chip key={t} label={t} size="small" component="a" clickable href={catHref(scope, { kind: "records", tag: t.toLowerCase() })} />
                         ))}
                      </Stack>
                   )}
+
+                  <StreamParts
+                     stream={stream}
+                     data={data}
+                     scope={scope}
+                     playlists={playlists}
+                     tagRules={tagRules}
+                     chapters={chapters}
+                     onSeek={seek}
+                     onOpenTitle={(key) => setOpenTitleKey(key)}
+                     sx={{ mt: 3, p: 1, borderRadius: "16px", bgcolor: alpha("#fff", 0.04) }}
+                  />
 
                   {titles.length > 0 && (
                      <Box data-reveal sx={{ mt: 3 }}>
@@ -135,9 +156,29 @@ export default function Watch({ streamer, data, route }) {
                         </Typography>
                         <Stack direction="row" sx={{ gap: 1.5, overflowX: "auto", pb: 1 }}>
                            {titles.map((t) => (
-                              <PosterTile key={t.key} title={t} letter={streamer.ratingLetter} status={statuses["title:" + t.key]} width={{ xs: 110, md: 130 }} href={href(streamer.id, "watch", stream.id, { t: t.key })} onClick={(e) => { e.preventDefault(); openTitle(t.key); }} />
+                              <PosterTile
+                                 key={t.key}
+                                 title={t}
+                                 letter={streamer.ratingLetter}
+                                 status={statuses["title:" + t.key]}
+                                 width={{ xs: 110, md: 130 }}
+                                 active={openTitleKey === t.key}
+                                 href={titleHref(scope, t)}
+                                 onClick={(e) => {
+                                    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+                                    e.preventDefault();
+                                    setOpenTitleKey(openTitleKey === t.key ? "" : t.key);
+                                 }}
+                              />
                            ))}
                         </Stack>
+                        {openTitleKey && titles.some((t) => t.key === openTitleKey) && (
+                           <Box sx={{ mt: 2 }}>
+                              <Suspense fallback={<PageLoader sx={{ minHeight: 240 }} />}>
+                                 <TitlePanel titleKey={openTitleKey} data={data} streamer={streamer} streamers={streamers} onClose={() => setOpenTitleKey("")} />
+                              </Suspense>
+                           </Box>
+                        )}
                      </Box>
                   )}
 
@@ -199,10 +240,10 @@ export default function Watch({ streamer, data, route }) {
                </Typography>
 
                <Stack data-reveal direction="row" sx={{ gap: 1 }}>
-                  <Button disabled={!prev} href={prev ? href(streamer.id, "watch", prev.id) : undefined} startIcon={<RiArrowLeftSLine />} sx={{ flex: 1, bgcolor: alpha("#fff", 0.05) }}>
+                  <Button disabled={!prev} href={prev ? streamHref(scope, prev.id) : undefined} startIcon={<RiArrowLeftSLine />} sx={{ flex: 1, bgcolor: alpha("#fff", 0.05) }}>
                      Раньше
                   </Button>
-                  <Button disabled={!next} href={next ? href(streamer.id, "watch", next.id) : undefined} endIcon={<RiArrowRightSLine />} sx={{ flex: 1, bgcolor: alpha("#fff", 0.05) }}>
+                  <Button disabled={!next} href={next ? streamHref(scope, next.id) : undefined} endIcon={<RiArrowRightSLine />} sx={{ flex: 1, bgcolor: alpha("#fff", 0.05) }}>
                      Позже
                   </Button>
                </Stack>
@@ -213,7 +254,7 @@ export default function Watch({ streamer, data, route }) {
             <Box sx={{ mt: 5 }}>
                <Row title="Похожие записи">
                   {related.map((s) => (
-                     <StreamTile key={s.id} stream={s} href={href(streamer.id, "watch", s.id)} position={positions[s.id]} meta={formatDate(s.date)} />
+                     <StreamTile key={s.id} stream={s} href={streamHref(scope, s.id)} position={positions[s.id]} meta={formatDate(s.date)} />
                   ))}
                </Row>
             </Box>

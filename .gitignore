@@ -7,7 +7,7 @@ Claude outputs/
 .DS_Store
 Thumbs.db
 
-# Сборки: Vercel делает их сам при пуше (vercel.json → tools/build-site.mjs)
+# Сборки: Vercel делает их сам при пуше (vercel.json → lite/tools/build-site.mjs)
 app/dist/
 _site/
 .vercel

@@ -1,0 +1,15 @@
+{
+  "name": "zhmil",
+  "private": true,
+  "description": "Жмилевский.РФ: lite/ (лёгкая версия, данные, картинки, скрипты) и app/ (React). Всё запускается одной командой: npm start",
+  "scripts": {
+    "start": "node lite/tools/server.mjs",
+    "dev": "node lite/tools/server.mjs",
+    "lite": "node lite/tools/server.mjs --no-app",
+    "build": "node lite/tools/build-site.mjs",
+    "test": "node --test \"lite/tests/*.test.mjs\"",
+    "kp": "node lite/tools/kp.mjs",
+    "vote": "node lite/tools/vote.mjs",
+    "sync": "npm run sync --prefix app"
+  }
+}

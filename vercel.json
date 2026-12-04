@@ -2,10 +2,41 @@
    "$schema": "https://openapi.vercel.sh/vercel.json",
    "framework": null,
    "installCommand": "npm ci --prefix app",
-   "buildCommand": "node tools/build-site.mjs",
+   "buildCommand": "node lite/tools/build-site.mjs",
    "outputDirectory": "_site",
    "redirects": [
-      { "source": "/app/dist", "destination": "/app/", "permanent": false },
-      { "source": "/app/dist/:path*", "destination": "/app/:path*", "permanent": false }
+      {
+         "source": "/",
+         "destination": "/lite/",
+         "permanent": false
+      },
+      {
+         "source": "/app/dist",
+         "destination": "/app/",
+         "permanent": false
+      },
+      {
+         "source": "/app/dist/:path*",
+         "destination": "/app/:path*",
+         "permanent": false
+      }
+   ],
+   "rewrites": [
+      {
+         "source": "/cat",
+         "destination": "/lite/index.html"
+      },
+      {
+         "source": "/cat/:path*",
+         "destination": "/lite/index.html"
+      },
+      {
+         "source": "/app",
+         "destination": "/app/index.html"
+      },
+      {
+         "source": "/app/:path*",
+         "destination": "/app/index.html"
+      }
    ]
 }

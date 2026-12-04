@@ -116,9 +116,9 @@ export function VoteCard({ streamer }) {
                backgroundImage: "repeating-linear-gradient(0deg, transparent 0 31px, rgba(0,0,0,0.04) 31px 32px)",
             }}
          >
-            <Typography sx={{ textAlign: "center", fontWeight: 900, letterSpacing: "0.12em", fontSize: { xs: 16, md: 20 } }}>ИЗБИРАТЕЛЬНЫЙ БЮЛЛЕТЕНЬ</Typography>
+            <Typography sx={{ textAlign: "center", fontWeight: 600, letterSpacing: "0.12em", fontSize: { xs: 16, md: 20 } }}>ИЗБИРАТЕЛЬНЫЙ БЮЛЛЕТЕНЬ</Typography>
             <Typography sx={{ textAlign: "center", fontSize: 13, color: "#555", mb: 2 }}>{data.subtitle}</Typography>
-            <Typography sx={{ fontWeight: 800, fontSize: { xs: 22, md: 28 }, mb: 2, textAlign: "center" }}>{data.question}</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: { xs: 22, md: 28 }, mb: 2, textAlign: "center" }}>{data.question}</Typography>
 
             <Stack sx={{ border: "2px solid #111" }}>
                {candidates.map((c, i) => (
@@ -126,12 +126,12 @@ export function VoteCard({ streamer }) {
                      <Box data-bar sx={{ position: "absolute", inset: 0, width: `${c.pct}%`, bgcolor: alpha(colors[i % colors.length], 0.22) }} />
                      <Stack direction="row" sx={{ position: "relative", alignItems: "center", gap: 2 }}>
                         <Box sx={{ flex: 1, minWidth: 0 }}>
-                           <Typography sx={{ fontWeight: 900, fontSize: { xs: 18, md: 22 }, textTransform: "uppercase" }}>
+                           <Typography sx={{ fontWeight: 600, fontSize: { xs: 18, md: 22 }, textTransform: "uppercase" }}>
                               {c.surname} <Box component="span" sx={{ fontWeight: 500, textTransform: "none" }}>{c.name}</Box>
                            </Typography>
                            <Typography sx={{ fontSize: 13, color: "#555" }}>{c.about}</Typography>
                         </Box>
-                        {results && <Typography sx={{ fontWeight: 900, fontSize: { xs: 22, md: 30 }, fontVariantNumeric: "tabular-nums" }}>{c.pct}%</Typography>}
+                        {results && <Typography sx={{ fontWeight: 600, fontSize: { xs: 22, md: 30 }, fontVariantNumeric: "tabular-nums" }}>{c.pct}%</Typography>}
                         <Box sx={{ width: 36, height: 36, border: "2px solid #111", flex: "none" }} />
                      </Stack>
                   </Box>

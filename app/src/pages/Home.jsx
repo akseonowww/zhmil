@@ -12,7 +12,7 @@ import { TelegramFeed, VoteCard } from "../components/HomeBlocks.jsx";
 import BooksCarousel from "../components/BooksCarousel.jsx";
 import { useGSAP, gsap, reducedMotion, reveal } from "../lib/gsap.js";
 
-export default function Home({ streamer }) {
+export default function Home({ streamer, data }) {
    const root = useRef(null);
    const blocks = streamer.blocks || {};
 
@@ -38,21 +38,25 @@ export default function Home({ streamer }) {
                   sx={{ width: { xs: "calc(100% + 2 * var(--page-pad))", sm: 420 }, maxWidth: "none", aspectRatio: "16 / 10", objectFit: "cover", borderRadius: { xs: 0, sm: "8px" }, bgcolor: "#111" }}
                />
             )}
-            <Box data-hero>
-               <DisplayTitle size={{ xs: 44, sm: 56, md: 64 }}>{streamer.site || streamer.name}</DisplayTitle>
-               <Typography sx={{ mt: 1.5, fontSize: { xs: 17, md: 18 }, lineHeight: 1.5, maxWidth: 560, mx: "auto" }}>
+            <Box>
+               {/* На этот заголовок прилетает логотип заставки — поэтому он без своей анимации */}
+               <DisplayTitle data-home-title size={{ xs: 44, sm: 56, md: 64 }} sx={{ display: "inline-block" }}>
+                  {streamer.site || streamer.name}
+               </DisplayTitle>
+               <Typography data-hero sx={{ mt: 1.5, fontSize: { xs: 17, md: 18 }, lineHeight: 1.5, maxWidth: 560, mx: "auto" }}>
                   <b>{streamer.fullName || streamer.name}</b> — {streamer.about}
                </Typography>
             </Box>
          </Column>
 
          {streamer.schedule && (
-            <Column data-hero sx={{ mt: 3 }}>
-               <NextStreamCard schedule={streamer.schedule} streamer={streamer} />
-            </Column>
+            <Box data-hero sx={{ mt: 3 }}>
+               <NextStreamCard schedule={streamer.schedule} streamer={streamer} streams={data && data.streams} />
+            </Box>
          )}
 
-         <Column component="nav" aria-label="Ссылки" sx={{ mt: 1 }}>
+         {/* Ширина ссылок как в lite: 60% экрана на компьютере */}
+         <Column component="nav" aria-label="Ссылки" width={{ xs: "100%", md: "calc(60vw + 2 * var(--page-pad))" }} sx={{ mt: 1 }}>
             {(streamer.links || []).map((group) => (
                <Box key={group.title} data-reveal>
                   <SectionLabel>{group.title}</SectionLabel>

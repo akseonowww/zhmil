@@ -1,15 +1,19 @@
 /*
- * Вкладка «Каталог»: как на Кинопоиске — персоны, плитки жанров, ряды «Аниме ›», «Кино ›»…
- * и записи стримов. Нажал на жанр, персону, «›» или ищешь — открывается сетка со всем найденным.
+ * Вкладка «Каталог»: как на Кинопоиске — плитки жанров, ряды «Аниме ›», «Кино ›», «Игры», плейлисты
+ * и записи стримов. Нажал на жанр, плейлист, «›» или ищешь — открывается сетка со всем найденным.
  *
- * Адреса:
- *   #streams                 — каталог
- *   #streams/-123_456        — запись (продолжит с того места, где остановился)
- *   #streams/-123_456@5025   — запись с 1:23:45
+ * Адреса (вся схема — js/links.js; /lite/#streams — то же, что /cat):
+ *   /cat, /cat/@Жмиль             — каталог всех / одного стримера
+ *   /cat/@Жмиль/707636?e=s2e24    — фильм/сериал (блок вверху каталога; по клику — под рядом)
+ *   /cat/@Жмиль/g/мафия-2?e=7     — игра, 7-я часть
+ *   /cat/@Жмиль/p/дудь            — плейлист;  /g — все игры;  /s — все записи
+ *   /cat/@Жмиль/s/-123_456?t=1h23m45s — запись с 1:23:45 (без t — с того места, где остановился)
+ *   ?tag=аниме  ?q=поиск  ?mode=mine
+ * Старые #streams/-123_456@5025 перекидывают на новые.
  *
- * Записи — data/streams.js (подгружается при первом открытии вкладки).
+ * Записи — data/streams.js и файлы других стримеров из data/streamers.js (подгружаются при первом открытии).
  * Теги и персоны — data/tags.js. Реакции — из названий записей (js/catalog.js, js/titles.js).
- * Жанры, обложки, рейтинг — data/posters.js (node tools/kp.mjs). Плеер — js/streams.js.
+ * Жанры, обложки, рейтинг — data/posters.js (npm run kp). Плеер — js/streams.js.
  */
 (function () {
    const root = document.getElementById("streams");
@@ -20,7 +24,13 @@
    const Reactions = window.Reactions;
    const POSTERS = window.POSTERS || {};
 
-   const DATA_URL = "../data/streams.js";
+   // Чьи записи: /cat — все, /cat/@Жмиль, /cat/@2txt (lite/data/streamers.js, js/streamer.js)
+   const L = window.CatLinks;
+   const ALL_STREAMERS = window.STREAMERS || [];
+   const SCOPE = window.LITE_SCOPE || { base: "/cat", nick: "", streamers: ALL_STREAMERS, all: true };
+   const Links = window.LiteLinks;
+   const PLAYLISTS = window.LITE_PLAYLISTS || [];
+   const DEFAULT_STREAMS = (ALL_STREAMERS[0] && ALL_STREAMERS[0].streams) || "/lite/data/streams.js";
    const GRID_PAGE = 48;
    const ROW_SIZE = 20;
 
@@ -79,12 +89,16 @@
       empty: root.querySelector("[data-empty]"),
    };
 
-   // Пустой фильтр = обычный каталог с рядами
-   const filter = { tag: null, person: null, query: "", streamsOnly: false, shownTitles: GRID_PAGE, shownStreams: GRID_PAGE };
+   // Пустой фильтр = обычный каталог с рядами.
+   // playlist — цепочка плейлистов (/p/шизоварики/аудиокниги), games — все игры (/g)
+   const filter = { tag: null, person: null, playlist: null, games: false, query: "", queryText: "", streamsOnly: false, shownTitles: GRID_PAGE, shownStreams: GRID_PAGE };
    let catalogMode = "all";
+   const slot = root.querySelector("[data-route-slot]");
+   let panelUrl = ""; // адрес открытого блока (фильм, игра, запись); "" — блока нет
 
    route();
    window.addEventListener("hashchange", route);
+   window.addEventListener("popstate", route);
    document.addEventListener("tabchange", (e) => {
       if (e.detail === "streams") route();
       else Player.pause();
@@ -115,11 +129,32 @@
          els.empty.hidden = false;
          els.empty.textContent = "Загружаю каталог…";
          loading = new Promise((resolve) => {
-            const done = () => {
-               prepare(window.STREAMS || []);
+            const done = (list) => {
+               // Записи каталога — отдельно от window.STREAMS: там всегда записи Жмиля (календарь на главной)
+               window.CATALOG_STREAMS = Array.isArray(list) ? list : window.STREAMS || [];
+               prepare(window.CATALOG_STREAMS);
                render();
                resolve();
             };
+            const fail = () => {
+               els.empty.hidden = false;
+               els.empty.textContent = "Не удалось загрузить каталог.";
+               resolve();
+            };
+            // Каталог одного стримера или всех: файлы других стримеров читаем в «песочнице», чтобы не перетереть
+            // window.STREAMS (там записи Жмиля для календаря на главной). Каждой записи — её стример.
+            if (!(SCOPE.streamers.length === 1 && SCOPE.streamers[0].streams === DEFAULT_STREAMS)) {
+               Promise.all(
+                  SCOPE.streamers.map((who) =>
+                     (who.streams === DEFAULT_STREAMS && window.STREAMS ? Promise.resolve(window.STREAMS) : readStreams(who.streams)).then(
+                        (list) => list.map((item) => Object.assign({}, item, { streamer: who.id }))
+                     )
+                  )
+               )
+                  .then((lists) => done([].concat(...lists).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))))
+                  .catch(fail);
+               return;
+            }
             if (window.STREAMS) return done();
             if (window.__zhmilStreamsPromise) {
                window.__zhmilStreamsPromise.then(done).catch(() => {
@@ -138,13 +173,27 @@
                resolve();
             }, { once: true });
             if (!existing) {
-               script.src = DATA_URL;
+               script.src = DEFAULT_STREAMS;
                script.dataset.streamsData = "true";
                document.head.appendChild(script);
             }
          });
       }
       return loading;
+   }
+
+   // Файл записей (window.STREAMS = […]) → массив, не трогая настоящий window
+   function readStreams(url) {
+      return fetch(url)
+         .then((response) => {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.text();
+         })
+         .then((text) => {
+            const sandbox = {};
+            new Function("window", text)(sandbox);
+            return Array.isArray(sandbox.STREAMS) ? sandbox.STREAMS : [];
+         });
    }
 
    function carousel(content, label, className) {
@@ -203,6 +252,7 @@
          image: raw.image || "",
          hash: raw.hash || "",
          description: raw.description || "",
+         streamer: raw.streamer || (ALL_STREAMERS[0] && ALL_STREAMERS[0].id) || "",
          tags: detectTags(text),
          search: simplify(text),
       };
@@ -251,18 +301,25 @@
    // ================= Что показывать =================
 
    function isBrowsing() {
-      return catalogMode === "all" && !filter.tag && !filter.person && !filter.query && !filter.streamsOnly;
+      return catalogMode === "all" && !filter.tag && !filter.person && !filter.playlist && !filter.games && !filter.query && !filter.streamsOnly;
    }
 
    function matches(item) {
       if (filter.tag && !item.tags.includes(filter.tag)) return false;
       if (filter.person && !item.tags.includes(filter.person)) return false;
       if (filter.query && !item.search.includes(filter.query)) return false;
+      if (filter.playlist && !L.chainHas(filter.playlist, { tags: item.tags, text: item.search })) return false;
       return true;
    }
 
-   function setFilter(changes) {
+   // Изменить фильтр. Из интерфейса — новый адрес в истории (кнопка «Назад» вернёт), из адреса — без этого
+   function setFilter(changes, fromAddress) {
       Object.assign(filter, changes, { shownTitles: GRID_PAGE, shownStreams: GRID_PAGE });
+      if (!fromAddress) {
+         panelUrl = ""; // сначала: закрытие плеера не должно трогать адрес
+         clearSlot();
+         setAddress(listUrl(), true);
+      }
       render();
       root.scrollTop = 0;
    }
@@ -270,6 +327,14 @@
    function render() {
       if (!streams) return;
       els.empty.hidden = true;
+      // У стримера ещё нет записей (новый каталог) — говорим, как их добавить
+      if (!streams.length && isBrowsing()) {
+         const who = window.LITE_STREAMER || {};
+         els.empty.hidden = false;
+         els.empty.textContent =
+            (who.name ? who.name + ": з" : "З") + "аписей пока нет. Их собирает lite/tools/script.js с канала VK Видео — файл кладётся в " +
+            String(who.streams || DEFAULT_STREAMS).replace(/^\//, "") + ".";
+      }
       if (isBrowsing()) renderBrowse();
       else renderResults();
       els.browse.hidden = !isBrowsing();
@@ -375,6 +440,39 @@
                   "Аниме"
                ),
                anime.length
+            )
+         );
+      }
+
+      const games = titles.filter((title) => title.type === "game");
+      if (games.length) {
+         html.push(
+            section(
+               "Игры",
+               { games: true },
+               carousel(
+                  '<div class="row" tabindex="0" aria-label="Игры">' + games.map(Reactions.cardHtml).join("") + "</div>",
+                  "Игры"
+               ),
+               games.length
+            )
+         );
+      }
+
+      // Плейлисты: квадратные обложки, сначала заданные вручную, потом персоны
+      const lists = PLAYLISTS.map((playlist) => ({ playlist, count: playlistCount(playlist) })).filter((item) => item.count > 0);
+      if (lists.length) {
+         html.push(
+            section(
+               "Плейлисты",
+               null,
+               carousel(
+                  '<div class="row row--playlists" tabindex="0" aria-label="Плейлисты">' +
+                  lists.map((item) => playlistTileHtml(item.playlist, item.count)).join("") +
+                  "</div>",
+                  "Плейлисты"
+               ),
+               lists.length
             )
          );
       }
@@ -512,6 +610,20 @@
    }
 
    function renderContext() {
+      if (filter.playlist) {
+         const playlist = filter.playlist[filter.playlist.length - 1];
+         els.context.innerHTML =
+            '<span class="catalog-head__context-art is-playlist"><span>' + escapeHtml(playlist.name.charAt(0)) + "</span>" +
+            (playlist.cover ? '<img src="' + escapeHtml(playlist.cover) + '" alt="" onerror="this.remove()" />' : "") +
+            "</span><span>" + escapeHtml(filter.playlist.map((p) => p.name).join(" · ")) + "</span>";
+         els.context.hidden = false;
+         return;
+      }
+      if (filter.games) {
+         els.context.innerHTML = '<span class="catalog-head__context-art"><span>И</span></span><span>Игры</span>';
+         els.context.hidden = false;
+         return;
+      }
       const name = filter.person || filter.tag;
       if (!name) {
          els.context.hidden = true;
@@ -546,6 +658,26 @@
          escapeHtml(name) +
          "</span>";
       els.context.hidden = false;
+   }
+
+   // Сколько записей в плейлисте (вложенные считаются вместе с родителем)
+   function playlistCount(playlist, parents) {
+      const chain = (parents || []).concat(playlist);
+      return streams.filter((stream) => L.chainHas(chain, { tags: stream.tags, text: stream.search })).length;
+   }
+
+   function playlistTileHtml(playlist, count, parents) {
+      const slugs = (parents || []).map((p) => p.slug).concat(playlist.slug);
+      const letter = escapeHtml(playlist.name.charAt(0));
+      return (
+         '<a class="playlist-tile" href="' + escapeHtml(Links.playlist(slugs)) + '" data-playlist="' + escapeHtml(slugs.join("/")) + '">' +
+         '<span class="playlist-tile__cover">' + letter +
+         (playlist.cover ? '<img src="' + escapeHtml(playlist.cover) + '" alt="" loading="lazy" onerror="this.remove()" />' : "") +
+         "</span>" +
+         '<span class="playlist-tile__name">' + escapeHtml(playlist.name) + "</span>" +
+         '<span class="playlist-tile__count">' + count + "</span>" +
+         "</a>"
+      );
    }
 
    function personHtml(person) {
@@ -599,7 +731,20 @@
       if (filter.tag) chips.push(["tag", filter.tag]);
       if (filter.person) chips.push(["person", filter.person]);
       if (filter.streamsOnly) chips.push(["streamsOnly", "Записи стримов"]);
-      if (filter.query) chips.push(["query", "«" + els.search.value.trim() + "»"]);
+      if (filter.query) chips.push(["query", "«" + (filter.queryText || els.search.value.trim()) + "»"]);
+
+      // Вложенные плейлисты — ссылками рядом с «Назад»
+      const playlist = filter.playlist && filter.playlist[filter.playlist.length - 1];
+      const children = playlist
+         ? playlist.children
+            .map((child) => ({ child, count: playlistCount(child, filter.playlist) }))
+            .filter((item) => item.count > 0)
+            .map(
+               (item) =>
+                  '<a class="person-chip" href="' + escapeHtml(Links.playlist(filter.playlist.map((p) => p.slug).concat(item.child.slug))) + '">' +
+                  escapeHtml(item.child.name) + " <span>" + item.count + "</span></a>"
+            )
+         : [];
 
       els.filterBar.innerHTML =
          '<button class="row-head row-head--back" type="button" data-reset>← Назад</button>' +
@@ -610,10 +755,18 @@
                   '<button class="person-chip" type="button" aria-pressed="true" data-drop="' + key + '">' +
                   escapeHtml(label) + " ✕</button>"
             )
-            .join("");
+            .join("") +
+         children.join("");
 
       let visibleTitles = filter.streamsOnly ? [] : titles.filter(matches);
       let visibleStreams = streams.filter(matches);
+      if (filter.games) {
+         visibleTitles = visibleTitles.filter((title) => title.type === "game");
+         const ids = new Set(visibleTitles.flatMap((title) => title.watch.map((w) => w.stream.id)));
+         visibleStreams = visibleStreams.filter((stream) => ids.has(stream.id));
+      }
+      // Плейлист-хронология (order: "old") — сначала старые
+      if (playlist && playlist.order === "old") visibleStreams = visibleStreams.slice().reverse();
       if (catalogMode === "mine") {
          const favorites = window.Zhmil.readStore("zhmil.favorites");
          const groups = window.Zhmil.MEDIA_STATUSES.map((status) => {
@@ -690,19 +843,29 @@
             : [stream];
          Player.open(stream, null, rowKey, related, target);
       } else if (target.dataset.open) setFilter(JSON.parse(target.dataset.open));
-      else if (target.dataset.tag) setFilter({ tag: target.dataset.tag });
-      else if (target.dataset.person) setFilter({ person: target.dataset.person });
+      else if (target.dataset.tag) setFilter({ tag: target.dataset.tag, person: null, playlist: null, games: false });
+      else if (target.dataset.person) {
+         // У персоны свой плейлист: /p/дудь
+         const own = L.playlistForTag(PLAYLISTS, target.dataset.person);
+         if (own) setFilter({ playlist: [own], tag: null, person: null, games: false });
+         else setFilter({ person: target.dataset.person, tag: null, playlist: null, games: false });
+      }
       else if (target.dataset.scroll) {
          const row = target.closest("[data-carousel]").querySelector(".row");
          row.scrollBy({ left: Number(target.dataset.scroll) * row.clientWidth * 0.8, behavior: "smooth" });
       }
-      else if (target.dataset.titleId) Reactions.openInline(titleById.get(target.dataset.titleId), target);
-      else if (target.hasAttribute("data-reset")) {
+      else if (target.dataset.titleId) {
+         const title = titleById.get(target.dataset.titleId);
+         Reactions.openInline(title, target);
+         if (title) panelUrl = setAddress(Links.title(title), false);
+      } else if (target.hasAttribute("data-reset")) {
          els.search.value = "";
-         setFilter({ tag: null, person: null, query: "", streamsOnly: false });
+         setFilter({ tag: null, person: null, playlist: null, games: false, query: "", queryText: "", streamsOnly: false });
       } else if (target.dataset.drop) {
-         if (target.dataset.drop === "query") els.search.value = "";
-         setFilter({ [target.dataset.drop]: target.dataset.drop === "streamsOnly" ? false : target.dataset.drop === "query" ? "" : null });
+         if (target.dataset.drop === "query") {
+            els.search.value = "";
+            setFilter({ query: "", queryText: "" });
+         } else setFilter({ [target.dataset.drop]: target.dataset.drop === "streamsOnly" ? false : null });
       } else if (target.dataset.more === "titles") {
          filter.shownTitles += GRID_PAGE;
          render();
@@ -714,6 +877,14 @@
 
    els.search.addEventListener("input", () => {
       renderSearchMenu();
+   });
+
+   // Enter — сетка со всем найденным (?q=…)
+   els.search.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      const text = els.search.value.trim();
+      els.searchMenu.hidden = true;
+      setFilter({ query: simplify(text), queryText: text });
    });
 
    els.search.addEventListener("blur", () => setTimeout(() => {
@@ -760,28 +931,18 @@
    els.searchMenu.addEventListener("click", (event) => {
       const titleButton = event.target.closest("[data-search-title]");
       const streamButton = event.target.closest("[data-search-stream]");
-      if (titleButton) Reactions.openInline(titleById.get(titleButton.dataset.searchTitle), els.searchMenu);
-      if (streamButton) {
-         const stream = streamById.get(streamButton.dataset.searchStream);
-         if (stream) {
-            const related = [...els.searchMenu.querySelectorAll("[data-search-stream]")]
-               .map((button) => streamById.get(button.dataset.searchStream))
-               .filter(Boolean);
-            Player.open(stream, null, "search:" + simplify(els.search.value), related, null);
-         }
-      }
+      // Найденное открывается вверху каталога — как по ссылке
+      const title = titleButton && titleById.get(titleButton.dataset.searchTitle);
+      if (title) go(Links.title(title));
+      if (streamButton) go(Links.stream(streamButton.dataset.searchStream));
       els.searchMenu.hidden = true;
    });
 
    els.mode.addEventListener("click", (event) => {
       const button = event.target.closest("[data-mode]");
       if (!button) return;
-      catalogMode = button.dataset.mode;
-      els.mode.querySelectorAll("[data-mode]").forEach((item) =>
-         item.setAttribute("aria-pressed", String(item === button))
-      );
-      if (catalogMode === "mine") setFilter({ streamsOnly: false, tag: null, person: null, query: "" });
-      else setFilter({ streamsOnly: false, tag: null, person: null, query: "" });
+      setMode(button.dataset.mode);
+      setFilter({ streamsOnly: false, tag: null, person: null, playlist: null, games: false, query: "", queryText: "" });
    });
 
    window.addEventListener("zhmil:media-status-change", () => {
@@ -793,11 +954,42 @@
       render();
    });
 
+   function setMode(mode) {
+      catalogMode = ["mine", "other"].includes(mode) ? mode : "all";
+      els.mode.querySelectorAll("[data-mode]").forEach((item) =>
+         item.setAttribute("aria-pressed", String(item.dataset.mode === catalogMode))
+      );
+   }
+
    window.addEventListener("zhmil:inline-panel-close", () => {
       if (catalogMode === "mine" && mineRefreshPending) {
          mineRefreshPending = false;
          render();
       }
+      // Закрыли фильм — адрес обратно на список
+      if (panelUrl) {
+         panelUrl = "";
+         setAddress(listUrl(), false);
+      }
+   });
+
+   // Выбрали серию/часть в блоке — она в адресе (?e=s2e24, ?e=7)
+   window.addEventListener("zhmil:inline-episode", (event) => {
+      if (!panelUrl) return;
+      panelUrl = setAddress(Links.title(event.detail.title, event.detail.episode), false);
+   });
+
+   // Запись в плеере → её адрес; закрыли плеер → адрес списка
+   window.addEventListener("zhmil:stream-play", (event) => {
+      if (!onCatalogTab()) return;
+      const here = L.parse(location.pathname, location.search, SCOPE.base);
+      if (here && here.kind === "stream" && here.id === event.detail.id) return; // уже тут (может быть с ?t=)
+      panelUrl = setAddress(Links.stream(event.detail.id), false);
+   });
+   window.addEventListener("zhmil:stream-close", () => {
+      if (!panelUrl || !onCatalogTab()) return;
+      panelUrl = "";
+      setAddress(listUrl(), false);
    });
 
    root.querySelector("[data-catalog-settings]").addEventListener("click", openCatalogSettings);
@@ -810,7 +1002,7 @@
          panel.innerHTML =
             '<button class="catalog-settings-modal__close" type="button" data-settings-close aria-label="Закрыть">×</button>' +
             '<h2>Настройки каталога</h2>' +
-            '<p class="catalog-settings-modal__hint">Чтобы загрузить постеры, добавь KP_TOKEN из @poiskkinodev_bot в .env и запусти node tools/kp.mjs. Результаты сохраняются в data/posters.js.</p>' +
+            '<p class="catalog-settings-modal__hint">Чтобы загрузить постеры, добавь KP_TOKEN из @poiskkinodev_bot в .env и запусти npm run kp. Результаты сохраняются в lite/data/posters.js, постеры — в lite/assets/posters/.</p>' +
             '<label><input type="checkbox" data-show-posters checked> Показывать постеры Кинопоиска</label>' +
             '<label><input type="checkbox" data-show-stream-titles checked> Показывать названия на обложках стримов</label>' +
             '<label>Формат длительности <select data-duration-format><option value="full">14:12:23</option><option value="hours">14 ч</option><option value="human">14 ч 12 мин</option></select></label>' +
@@ -837,32 +1029,198 @@
 
    // ================= Адреса =================
 
+   function onCatalogTab() {
+      return root.closest(".tab-panel").getAttribute("aria-hidden") === "false";
+   }
+
+   // Адрес списка (без открытого блока) из текущего фильтра
+   function listUrl() {
+      const extra = catalogMode !== "all" ? { mode: catalogMode } : {};
+      if (filter.playlist) return Links.url({ kind: "playlist", slugs: filter.playlist.map((p) => p.slug), extra });
+      if (filter.games) return Links.url({ kind: "games", q: filter.queryText, extra });
+      const tag = (filter.tag || filter.person || "").toLowerCase();
+      return Links.url({ kind: filter.streamsOnly ? "records" : "catalog", tag, q: filter.queryText, extra });
+   }
+
+   // Адрес без мусора кодирования: «/cat/@%D0%96…» и «/cat/@Ж…» — одно и то же
+   function clean(url) {
+      const u = new URL(url, location.origin);
+      let path = u.pathname;
+      let search = u.search;
+      try {
+         path = decodeURI(path);
+         search = decodeURIComponent(search);
+      } catch (e) {}
+      return path + search;
+   }
+
+   // Поставить адрес (push — новой строкой в истории). На /lite/#streams тоже переходим на /cat/…
+   function setAddress(url, push) {
+      if (clean(url) !== clean(location.pathname + location.search) || location.hash) {
+         try {
+            history[push ? "pushState" : "replaceState"](null, "", url);
+         } catch (e) {}
+      }
+      return clean(url);
+   }
+
+   // Переход по ссылке каталога без перезагрузки: новый адрес + те же обработчики, что у «Назад»
+   function go(url) {
+      try {
+         history.pushState(null, "", url);
+      } catch (e) {
+         location.href = url;
+         return;
+      }
+      window.dispatchEvent(new PopStateEvent("popstate"));
+   }
+
+   // Убрать то, что было открыто по адресу вверху каталога
+   function clearSlot() {
+      if (!slot) return;
+      slot.querySelectorAll(".title-inline").forEach((panel) => panel.remove());
+      if (slot.querySelector(".stream-inline") && Player.isOpen()) Player.closeAll();
+      slot.innerHTML = "";
+   }
+
+   // «дудь» → «Дудь», «аниме» → «Аниме»: тег или жанр с таким именем
+   function findTagName(text) {
+      const wanted = simplify(text);
+      if (!wanted) return null;
+      const names = rules.map((rule) => rule.name).concat(genres.map((genre) => genre.name));
+      return names.find((name) => simplify(name) === wanted) || null;
+   }
+
    function route() {
       // Вкладку переключает js/tabs.js — работаем, только если открыт «Каталог»
-      if (root.closest(".tab-panel").getAttribute("aria-hidden") !== "false") return;
-
-      ensureStreams().then(() => {
-         const match = location.hash.match(/^#streams\/(-?\d+_\d+)(?:@(\d+))?/);
-         if (match) {
-            const stream = streamById.get(match[1]) || { id: match[1], title: "Запись стрима", tags: [] };
-            Reactions.close();
-            const anchor = [...els.list.querySelectorAll("[data-stream-id]")]
-               .find((card) => card.dataset.streamId === stream.id);
-            const relatedTitle = titles.find((title) => title.watch.some((item) => item.stream.id === stream.id));
-            const related = relatedTitle
-               ? [...new Map(relatedTitle.watch.map((item) => [item.stream.id, item.stream])).values()]
-                  .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
-               : [stream];
-            Player.open(
-               stream,
-               match[2] !== undefined ? Number(match[2]) : null,
-               "address:" + stream.id,
-               related,
-               anchor
-            );
-         } else {
-            render(); // обновить полоски «досмотрел до…»
-         }
-      });
+      if (!onCatalogTab()) return;
+      ensureStreams().then(applyRoute);
    }
+
+   function applyRoute() {
+      if (!streams || !onCatalogTab()) return;
+      // Старые ссылки #streams/-123_456@5025
+      const legacy = L.fromLiteHash(location.hash, SCOPE.nick || L.nickOf(ALL_STREAMERS[0]));
+      if (legacy) history.replaceState(null, "", legacy);
+
+      // /lite/#streams — то же, что /cat
+      const r = L.parse(location.pathname, location.search, SCOPE.base) || L.parse(SCOPE.base, location.search, SCOPE.base);
+      const here = clean(location.pathname + location.search);
+      const isPanel = r.kind === "title" || r.kind === "game" || r.kind === "stream";
+
+      // Блок, открытый кликом, уже в адресе — ничего не делаем
+      if (isPanel && here === panelUrl) return;
+
+      // Фильтры из адреса
+      const chain = r.kind === "playlist" ? L.findPlaylist(PLAYLISTS, r.slugs) : [];
+      const tag = findTagName(r.tag);
+      const person = tag && people.some((p) => p.name === tag) ? tag : null;
+      setMode(r.params.get("mode"));
+      els.search.value = r.q || "";
+      const wanted = {
+         tag: person ? null : tag,
+         person,
+         playlist: chain.length ? chain : null,
+         games: r.kind === "games",
+         streamsOnly: r.kind === "records",
+         query: simplify(r.q),
+         queryText: r.q || "",
+      };
+      if (isPanel) {
+         // Фильм/запись по ссылке — поверх обычного каталога
+         Object.assign(wanted, { tag: null, person: null, playlist: null, games: false, streamsOnly: false, query: "", queryText: "" });
+      }
+      const same = ["tag", "person", "games", "streamsOnly", "query"].every((key) => filter[key] === wanted[key]) &&
+         JSON.stringify((filter.playlist || []).map((p) => p.slug)) === JSON.stringify((wanted.playlist || []).map((p) => p.slug));
+      if (!same) setFilter(wanted, true);
+      else render(); // обновить полоски «досмотрел до…»
+
+      if (r.kind === "playlist" && !chain.length) {
+         setAddress(Links.catalog(), false); // нет такого плейлиста
+         return;
+      }
+
+      panelUrl = ""; // сначала: закрытие прошлого блока не должно трогать адрес
+      clearSlot();
+      if (!isPanel) return;
+
+      if (r.kind === "stream") {
+         const stream = streamById.get(r.id) || { id: r.id, title: "Запись стрима", tags: [] };
+         const relatedTitle = titles.find((title) => title.watch.some((item) => item.stream.id === stream.id));
+         const related = relatedTitle
+            ? [...new Map(relatedTitle.watch.map((item) => [item.stream.id, item.stream])).values()]
+               .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
+            : [stream];
+         Player.open(stream, r.time, "address:" + stream.id, related, slot);
+         panelUrl = here;
+         return;
+      }
+
+      const title = L.matchTitle(titles, r.id, r.kind);
+      if (!title) {
+         setAddress(listUrl(), false); // нет такого — просто каталог
+         return;
+      }
+      Reactions.openInline(title, slot, { episode: r.episode });
+      // Адрес по правилам: имя → id Кинопоиска, S02E24 → s2e24
+      panelUrl = setAddress(Links.title(title, r.episode), false);
+   }
+
+   // Ссылки каталога (/cat/…) открываются без перезагрузки — если это тот же стример (те же записи)
+   document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest("a[href]");
+      if (!link || (link.target && link.target !== "_self")) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin) return;
+      const r = L.parse(url.pathname, url.search, SCOPE.base);
+      if (!r) return;
+      const target = r.nick ? L.findStreamer(r.nick, ALL_STREAMERS) : null;
+      if ((target ? L.nickOf(target) : "") !== SCOPE.nick) return; // другой стример — обычный переход
+      event.preventDefault();
+      go(url.pathname + url.search);
+   });
+
+   // Для плеера (js/streams.js): части стрима и имя стримера
+   window.LiteCatalog = {
+      streamerName(stream) {
+         const who = ALL_STREAMERS.find((s) => s.id === stream.streamer) || ALL_STREAMERS[0];
+         return who ? who.name : "";
+      },
+      // «Жмиль Подкаст (СВО), м/ф Рататуй, игра Мафия 2» → список частей со ссылками и временем
+      partsHtml(stream, chapters) {
+         if (!streams) return "";
+         const parts = L.streamParts(stream, {
+            Parser: window.TitleParser,
+            titles,
+            playlists: PLAYLISTS,
+            chapters: chapters || [],
+            tagRules: window.STREAM_TAGS || [],
+            cleanTitle: Player.formatStreamTitle,
+         });
+         const useful = parts.filter((part) => part.title || part.playlist || part.time !== null);
+         if (!useful.length) return "";
+         return (
+            '<div class="stream-parts__head">Части стрима</div><ol class="stream-parts__list">' +
+            parts
+               .map((part) => {
+                  const href = part.title ? Links.title(part.title, part.episode) : part.playlist ? Links.playlist(part.playlist.slug) : "";
+                  const kind = part.title ? Reactions.TYPES[part.title.type] || "" : part.playlist ? "Плейлист" : "";
+                  return (
+                     '<li class="stream-parts__item">' +
+                     (part.time !== null
+                        ? '<button type="button" class="stream-parts__time" data-seek="' + part.time + '">' + escapeHtml(window.Zhmil.formatTime(part.time)) + "</button>"
+                        : '<span class="stream-parts__time is-empty" aria-hidden="true">·</span>') +
+                     (href ? '<a class="stream-parts__name" href="' + escapeHtml(href) + '">' : '<span class="stream-parts__name">') +
+                     escapeHtml(part.label) +
+                     (href ? "</a>" : "</span>") +
+                     (kind ? '<span class="stream-parts__kind">' + escapeHtml(kind) + "</span>" : "") +
+                     "</li>"
+                  );
+               })
+               .join("") +
+            "</ol>"
+         );
+      },
+   };
 })();

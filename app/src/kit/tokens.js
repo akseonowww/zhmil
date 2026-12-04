@@ -31,6 +31,7 @@ export const typeColor = {
    anime: "#064fda",
    cartoon: "#00a651",
    animated: "#0f9d8a",
+   game: "#8653ff",
 };
 
 export const typeLabel = {
@@ -39,6 +40,7 @@ export const typeLabel = {
    anime: "Аниме",
    cartoon: "Мульт",
    animated: "Мультсериал",
+   game: "Игра",
 };
 
 export const font = {

@@ -3,6 +3,9 @@
  * Вид повторяет lite: серые обложки с названием шрифтом Sexsmith, бейджи «КП-7» / «Ж-7»,
  * цветная плашка типа снизу (КИНО, АНИМЕ…), записи с длительностью шрифтом VCR.
  */
+import { publicUrl } from "../lib/shared.js";
+import CatLinks from "../lib/links.js";
+import "../lib/parser.js";
 import { memo, useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -11,7 +14,7 @@ import Avatar from "@mui/material/Avatar";
 import ButtonBase from "@mui/material/ButtonBase";
 import { alpha } from "@mui/material/styles";
 import { color, font, radius, typeColor, typeLabel } from "./tokens.js";
-import { RiArrowLeftSLine, RiArrowRightSLine, RiArrowRightSLine as RiMore, RiYoutubeFill, RiTelegramFill, RiTwitchFill, RiLinksLine } from "../lib/icons.js";
+import { RiArrowLeftSLine, RiArrowRightSLine, RiArrowRightSLine as RiMore, RiYoutubeFill, RiLinksLine } from "../lib/icons.js";
 
 // ---------------- иконки площадок ----------------
 
@@ -26,17 +29,18 @@ const LOGO_FILES = {
    ma: "logos/ma.webp",
    vkp: "logos/vkp.webp",
    ar: "logos/ar.webp",
+   // YouTube, Telegram, Twitch — те же значки, что в lite
+   yt: "logos/yt.webp",
+   tg: "logos/tg.svg",
+   tw: "logos/tw.svg",
 };
 
 export function LinkIcon({ icon, size = 28 }) {
-   if (icon === "yt") return <RiYoutubeFill size={size} color="#FF0033" style={{ flex: "none" }} />;
-   if (icon === "tg") return <RiTelegramFill size={size} color="#2AABEE" style={{ flex: "none" }} />;
-   if (icon === "tw") return <RiTwitchFill size={size} color="#9146FF" style={{ flex: "none" }} />;
    if (LOGO_FILES[icon]) {
       return (
          <Box
             component="img"
-            src={LOGO_FILES[icon]}
+            src={publicUrl(LOGO_FILES[icon])}
             alt=""
             loading="lazy"
             sx={{ width: size, height: size, borderRadius: "6px", objectFit: "contain", flex: "none" }}
@@ -157,17 +161,43 @@ function Progress({ value }) {
 // ---------------- обложки ----------------
 
 /*
+ * Выбранная карточка (её блок открыт под рядом): рамка цвета стримера и треугольник снизу —
+ * «стрелка» к блоку. Ряд (.row-scroller) оставляет под карточками место, чтобы треугольник не обрезался.
+ */
+const activeMark = {
+   "& .cover, & .thumb": { outline: "3px solid", outlineColor: (t) => t.palette.primary.main, outlineOffset: 2 },
+   "&::after": {
+      content: '""',
+      position: "absolute",
+      left: "50%",
+      // Вплотную под рамкой выбранной карточки
+      bottom: -16,
+      transform: "translateX(-50%)",
+      borderLeft: "11px solid transparent",
+      borderRight: "11px solid transparent",
+      borderTop: (t) => `11px solid ${t.palette.primary.main}`,
+      animation: "mark-in .3s ease both",
+   },
+   "@keyframes mark-in": { from: { opacity: 0, transform: "translate(-50%, -6px)" } },
+};
+
+/*
  * Постер тайтла. Без постера Кинопоиска — название шрифтом Sexsmith на сером, как в lite.
  * onClick — открыть карточку. width — ширина в ряду (в сетке передай "100%").
  */
-export const PosterTile = memo(function PosterTile({ title, letter = "Ж", progress, status, onClick, href, width = { xs: 128, sm: 150, md: 172 }, showName }) {
+// Постер: крупный, без подписи снизу — название только на самом постере, если картинки нет
+export const PosterTile = memo(function PosterTile({ title, letter = "Ж", progress, status, onClick, href, width = { xs: 150, sm: 184, md: 216 }, active = false }) {
    return (
       <ButtonBase
          component="a"
          href={href}
          onClick={onClick}
+         aria-label={title.title + (title.year ? ", " + title.year : "")}
+         title={title.title}
          data-card
+         aria-expanded={onClick ? active : undefined}
          sx={{
+            position: "relative",
             width,
             flex: "none",
             display: "block",
@@ -175,6 +205,7 @@ export const PosterTile = memo(function PosterTile({ title, letter = "Ж", progr
             color: "inherit",
             borderRadius: `${radius.md}px`,
             "&:focus-visible .cover": { outline: "3px solid", outlineColor: "primary.main", outlineOffset: 2 },
+            ...(active && activeMark),
          }}
       >
          <Box
@@ -222,13 +253,7 @@ export const PosterTile = memo(function PosterTile({ title, letter = "Ж", progr
             {status && (
                <Box sx={{ position: "absolute", top: 6, right: 6, width: 10, height: 10, borderRadius: "50%", bgcolor: "primary.main", boxShadow: "0 0 0 2px #000" }} title="В библиотеке" />
             )}
-            <TypeRibbon type={title.type} />
          </Box>
-         {(showName || title.poster) && (
-            <Typography sx={{ mt: 1, fontWeight: 600, fontSize: 14, lineHeight: 1.25 }} className="clamp-2">
-               {title.title}
-            </Typography>
-         )}
       </ButtonBase>
    );
 });
@@ -270,10 +295,61 @@ function formatTileDuration(seconds) {
 /*
  * Запись стрима: превью 16:9, длительность шрифтом VCR, полоска «досмотрел», теги.
  */
-export const StreamTile = memo(function StreamTile({ stream, href, position, meta, tags = true, width = { xs: 260, sm: 300, md: 320 } }) {
+/*
+ * Что было на стриме — коротко, без многоточий: «Подкаст · Пацаны · Казино +2».
+ * Части берутся из названия записи (как в «частях стрима»): у фильма/аниме — его название,
+ * у остального — кусок без «Жмиль» и скобок. Не влезает — «+N», а не обрезанный текст.
+ */
+const summaries = new WeakMap();
+export function streamSummary(stream, max = 46) {
+   if (summaries.has(stream)) return summaries.get(stream);
+   const Parser = typeof window !== "undefined" ? window.TitleParser : null;
+   const labels = [];
+   for (const segment of CatLinks.splitTitle(String(stream.title || "").replace(/\s*\(\d{2}\.\d{2}\.\d{4}\)\s*$/, ""))) {
+      const item = Parser ? Parser.parse(segment)[0] : null;
+      let label = item && item.name ? item.name : segment.replace(/\([^)]*\)/g, "").replace(/^жмиль\s+/i, "").trim();
+      label = label.replace(/\s+/g, " ").replace(/\s*[,;|]\s*$/, "");
+      if (!label) continue;
+      label = label.charAt(0).toUpperCase() + label.slice(1);
+      if (!labels.some((l) => l.toLowerCase() === label.toLowerCase())) labels.push(label);
+   }
+   let text = "";
+   let shown = 0;
+   for (const label of labels) {
+      const next = text ? text + " · " + label : label;
+      if (shown > 0 && next.length > max) break;
+      text = next;
+      shown++;
+   }
+   const result = { text, more: labels.length - shown, labels };
+   summaries.set(stream, result);
+   return result;
+}
+
+// Запись: на обложке — что там было (коротко, без «…»), под обложкой — дата и длительность. Без тегов
+export const StreamTile = memo(function StreamTile({ stream, href, position, meta, width = { xs: 260, sm: 300, md: 320 }, onClick, active = false }) {
    const progress = position && stream.duration ? Math.min(100, Math.round((position / stream.duration) * 100)) : 0;
+   const summary = streamSummary(stream);
    return (
-      <Box component="a" href={href} data-card sx={{ width, flex: "none", display: "block", color: "inherit", textDecoration: "none", "&:focus-visible .thumb": { outline: "3px solid", outlineColor: "primary.main" } }}>
+      <Box
+         component="a"
+         href={href}
+         onClick={onClick}
+         data-card
+         aria-expanded={onClick ? active : undefined}
+         aria-label={stream.shortTitle || stream.title}
+         title={stream.title}
+         sx={{
+            width,
+            flex: "none",
+            display: "block",
+            color: "inherit",
+            textDecoration: "none",
+            position: "relative",
+            "&:focus-visible .thumb": { outline: "3px solid", outlineColor: "primary.main" },
+            ...(active && activeMark),
+         }}
+      >
          <Box
             className="thumb"
             sx={{
@@ -288,10 +364,22 @@ export const StreamTile = memo(function StreamTile({ stream, href, position, met
          >
             {stream.image && <Box component="img" src={stream.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover" }} />}
             {stream.platform === "youtube" && (
-               <Box sx={{ position: "absolute", left: 6, top: 6, px: "6px", py: "1px", borderRadius: `${radius.xs}px`, bgcolor: "#FF0033", fontSize: 11, fontWeight: 800 }}>YouTube</Box>
+               <Box sx={{ position: "absolute", left: 6, top: 6, px: "6px", py: "1px", borderRadius: `${radius.xs}px`, bgcolor: "#FF0033", fontSize: 11, fontWeight: 600 }}>YouTube</Box>
             )}
+            {/* Что на стриме — поверх обложки */}
+            <Box sx={{ position: "absolute", inset: 0, display: "flex", alignItems: "flex-end", p: 1.25, pb: progress ? 1.75 : 1.25, background: "linear-gradient(0deg, rgba(0,0,0,.88), rgba(0,0,0,.35) 55%, transparent 80%)" }}>
+               <Typography component="span" sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25, textShadow: "0 1px 6px rgba(0,0,0,.6)", pr: stream.duration > 0 ? 6 : 0 }}>
+                  {summary.text}
+                  {summary.more > 0 && (
+                     <Box component="span" sx={{ color: alpha("#fff", 0.6), whiteSpace: "nowrap" }}>
+                        {" "}
+                        +{summary.more}
+                     </Box>
+                  )}
+               </Typography>
+            </Box>
             {stream.duration > 0 && (
-               <Box sx={{ position: "absolute", right: 6, bottom: progress ? 10 : 8, px: "6px", py: "2px", borderRadius: `${radius.xs}px`, bgcolor: "#000000c0", fontFamily: font.mono, fontSize: 13 }}>
+               <Box sx={{ position: "absolute", right: 6, bottom: progress ? 10 : 8, px: "6px", py: "2px", borderRadius: `${radius.xs}px`, bgcolor: "#000000c0", fontSize: 12, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>
                   {formatTileDuration(stream.duration)}
                </Box>
             )}
@@ -301,22 +389,14 @@ export const StreamTile = memo(function StreamTile({ stream, href, position, met
                </Box>
             )}
          </Box>
-         <Typography sx={{ mt: 1, fontWeight: 500, fontSize: 15, lineHeight: 1.3 }} className="clamp-2">
-            <ColoredTitle text={stream.shortTitle} />
-         </Typography>
-         {meta && <Typography sx={{ color: color.muted, fontSize: 13, mt: 0.25 }}>{meta}</Typography>}
-         {tags && stream.tags && stream.tags.length > 0 && (
-            <Stack direction="row" sx={{ gap: 0.5, mt: 0.75, flexWrap: "wrap" }}>
-               {stream.tags.slice(0, 3).map((t) => (
-                  <Box key={t} component="span" sx={{ px: 0.75, py: "1px", borderRadius: `${radius.xs}px`, bgcolor: color.surface, color: color.muted, fontSize: 10, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" }}>
-                     {t}
-                  </Box>
-               ))}
-            </Stack>
-         )}
+         <Typography sx={{ color: color.muted, fontSize: 13, mt: 0.75 }}>{meta || (stream.date ? formatStreamDate(stream.date) : "")}</Typography>
       </Box>
    );
 });
+
+function formatStreamDate(date) {
+   return new Date(date + "T12:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+}
 
 // ---------------- жанры и персоны ----------------
 
@@ -337,19 +417,19 @@ const GENRE_STYLES = {
 };
 const FALLBACK = ["condensed", "heavy", "serif", "vcr", "outline", "college", "gothic", "thin"];
 const LETTERING = {
-   heavy: { k: 0.74, sx: { fontWeight: 900, textTransform: "uppercase", letterSpacing: "-1px" } },
+   heavy: { k: 0.74, sx: { fontWeight: 600, textTransform: "uppercase", letterSpacing: "-1px" } },
    gothic: { k: 0.56, sx: { fontFamily: '"Times New Roman", Times, serif', fontStyle: "italic", fontWeight: 700, letterSpacing: "-1px" } },
    condensed: { k: 0.42, max: 46, sx: { fontFamily: font.display, textTransform: "uppercase", letterSpacing: "1px" } },
    college: { k: 0.8, sx: { fontFamily: font.mono, textTransform: "uppercase", WebkitTextStroke: "1px #fff" } },
-   outline: { k: 0.74, sx: { fontWeight: 900, textTransform: "uppercase", color: "transparent", WebkitTextStroke: "1.5px #fff" } },
+   outline: { k: 0.74, sx: { fontWeight: 600, textTransform: "uppercase", color: "transparent", WebkitTextStroke: "1.5px #fff" } },
    vcr: { k: 0.8, sx: { fontFamily: font.mono, textTransform: "uppercase" } },
    serif: { k: 0.86, sx: { fontFamily: '"Times New Roman", Times, serif', fontWeight: 700, textTransform: "uppercase", letterSpacing: "2px" } },
    thin: { k: 0.9, sx: { fontWeight: 300, textTransform: "uppercase", letterSpacing: "4px" } },
    horror: { k: 0.42, max: 48, sx: { fontFamily: font.display, textTransform: "uppercase", color: color.red, transform: "skewY(-6deg)" } },
-   anime: { k: 0.76, sx: { fontWeight: 900, textTransform: "uppercase", fontStyle: "italic", "&::after": { content: '"アニメ"', display: "block", fontSize: "0.32em", color: color.red, letterSpacing: "0.4em", mt: 0.5 } } },
+   anime: { k: 0.76, sx: { fontWeight: 600, textTransform: "uppercase", fontStyle: "italic", "&::after": { content: '"アニメ"', display: "block", fontSize: "0.32em", color: color.red, letterSpacing: "0.4em", mt: 0.5 } } },
 };
 
-export function GenreTile({ name, count, index = 0, active, onClick, size = { xs: 128, md: 160 } }) {
+export function GenreTile({ name, count, index = 0, active, onClick, size = { xs: 156, md: 220 } }) {
    const style = LETTERING[GENRE_STYLES[name] || FALLBACK[index % FALLBACK.length]];
    const longest = Math.max(...String(name).split(/\s+/).map((w) => w.length));
    return (
@@ -371,7 +451,7 @@ export function GenreTile({ name, count, index = 0, active, onClick, size = { xs
             "&:hover, &:focus-visible": { borderColor: alpha("#fff", 0.5), bgcolor: alpha("#fff", 0.03) },
          }}
       >
-         <Box component="span" sx={{ lineHeight: 0.95, fontSize: `min(${style.max || 34}px, calc((100cqi - 24px) / (${longest} * ${style.k})))`, ...style.sx }}>
+         <Box component="span" sx={{ lineHeight: 0.95, fontSize: `min(${(style.max || 34) * 1.3}px, calc((100cqi - 24px) / (${longest} * ${style.k})))`, ...style.sx }}>
             {name}
          </Box>
          {count != null && (
@@ -383,11 +463,40 @@ export function GenreTile({ name, count, index = 0, active, onClick, size = { xs
    );
 }
 
+// Плейлист: квадратная обложка 1:1 (или буква), название, сколько записей — ссылка на /p/<плейлист>
+export function PlaylistTile({ name, cover, count: total, href, width = { xs: 120, md: 150 } }) {
+   return (
+      <Box component="a" href={href} data-card sx={{ width, flex: "none", display: "flex", flexDirection: "column", gap: 0.75, color: "inherit", textDecoration: "none", "&:hover .cover, &:focus-visible .cover": { transform: "scale(1.03)", boxShadow: "0 0 0 2px #fff" } }}>
+         <Box
+            className="cover"
+            sx={{
+               position: "relative",
+               aspectRatio: "1 / 1",
+               borderRadius: `${radius.md}px`,
+               overflow: "hidden",
+               bgcolor: color.surface,
+               display: "grid",
+               placeItems: "center",
+               fontFamily: font.display,
+               fontSize: 56,
+               color: alpha("#fff", 0.55),
+               transition: "transform .3s, box-shadow .3s",
+            }}
+         >
+            {String(name).charAt(0)}
+            {cover && <Box component="img" src={cover} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover" }} />}
+         </Box>
+         <Typography sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.2 }}>{name}</Typography>
+         {total !== undefined && <Typography sx={{ mt: -0.5, color: color.muted, fontSize: 13 }}>{total}</Typography>}
+      </Box>
+   );
+}
+
 // Персона: кружок с фото (или буквой), имя и сколько записей
 export function PersonChip({ name, avatar, count, active, onClick }) {
    return (
       <ButtonBase onClick={onClick} aria-pressed={active} sx={{ flex: "none", width: 88, flexDirection: "column", gap: 0.75, borderRadius: `${radius.md}px`, p: 0.5, color: "inherit" }}>
-         <Avatar src={avatar || undefined} alt="" sx={{ width: 72, height: 72, bgcolor: color.surface, color: color.textSoft, fontSize: 28, fontWeight: 700, outline: active ? "3px solid" : "none", outlineColor: "primary.main", outlineOffset: 2 }}>
+         <Avatar src={publicUrl(avatar) || undefined} alt="" sx={{ width: 72, height: 72, bgcolor: color.surface, color: color.textSoft, fontSize: 28, fontWeight: 700, outline: active ? "3px solid" : "none", outlineColor: "primary.main", outlineOffset: 2 }}>
             {name[0]}
          </Avatar>
          <Typography sx={{ fontSize: 13, fontWeight: 600, lineHeight: 1.2, textAlign: "center" }}>{name}</Typography>
@@ -399,10 +508,10 @@ export function PersonChip({ name, avatar, count, active, onClick }) {
 export function StreamerAvatar({ streamer, size = 36, sx }) {
    return (
       <Avatar
-         src={streamer && streamer.avatar ? streamer.avatar : undefined}
+         src={streamer && streamer.avatar ? publicUrl(streamer.avatar) : undefined}
          alt={streamer ? streamer.name : ""}
          slotProps={{ img: { referrerPolicy: "no-referrer", loading: "lazy" } }}
-         sx={{ width: size, height: size, bgcolor: "primary.main", color: "#fff", fontWeight: 800, fontSize: size * 0.42, ...sx }}
+         sx={{ width: size, height: size, bgcolor: "primary.main", color: "#fff", fontWeight: 600, fontSize: size * 0.42, ...sx }}
       >
          {streamer ? streamer.name[0] : "?"}
       </Avatar>
@@ -415,7 +524,7 @@ export function StreamerAvatar({ streamer, size = 36, sx }) {
  * Ряд карточек как в каталоге lite: заголовок («Кино», «Записи стримов 1060 ›»),
  * свайп/прокрутка, круглые стрелки по краям на компьютере.
  */
-export function Row({ title, count, href, children, id, gap = 1.5 }) {
+export function Row({ title, count, href, children, id, gap = 1.5, panel }) {
    const scroller = useRef(null);
    const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -479,14 +588,12 @@ export function Row({ title, count, href, children, id, gap = 1.5 }) {
             </Box>
             {arrow(1)}
          </Box>
+         {/* Блок фильма или записи — прямо под этим рядом (место под треугольник выбранной карточки уже есть) */}
+         {panel && <Box sx={{ px: "var(--page-pad)", mt: 0.5 }}>{panel}</Box>}
       </Box>
    );
 }
 
-// Анимированный стикер из шапки lite (переведён в маленький WebP)
-export function Sticker({ name, size = 40, sx }) {
-   return <Box component="img" src={`stickers/${name}.webp`} alt="" width={size} height={size} sx={{ width: size, height: size, flex: "none", ...sx }} />;
-}
 
 // Буква «Ж» из lite (логотип оценки Жмиля)
 export function ZhLogo({ size = 20, color: fill = "currentColor" }) {
@@ -522,7 +629,7 @@ export function ScoreBadge({ kind = "kp", value, letter = "Ж", size = "md", sx 
             borderColor: kind === "kp" ? color.kp : "primary.main",
             borderRadius: `${radius.md}px`,
             bgcolor: "rgba(0,0,0,0.35)",
-            fontWeight: 800,
+            fontWeight: 600,
             fontSize: small ? 13 : 18,
             lineHeight: 1,
             flex: "none",

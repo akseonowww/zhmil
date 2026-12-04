@@ -24,10 +24,10 @@ export function createAppTheme(streamerColor) {
          fontFamily: font.body,
          h1: { fontFamily: font.display, fontWeight: 400, textTransform: "uppercase", letterSpacing: "0.03em", lineHeight: 1 },
          h2: { fontFamily: font.display, fontWeight: 400, textTransform: "uppercase", letterSpacing: "0.04em", lineHeight: 1 },
-         h3: { fontWeight: 700, letterSpacing: "-0.01em" },
-         h4: { fontWeight: 700 },
-         h5: { fontWeight: 700 },
-         h6: { fontWeight: 700 },
+         h3: { fontWeight: 600, letterSpacing: "-0.01em" },
+         h4: { fontWeight: 600 },
+         h5: { fontWeight: 600 },
+         h6: { fontWeight: 600 },
          button: { fontWeight: 500, textTransform: "none", letterSpacing: 0 },
          overline: { fontWeight: 600, letterSpacing: "1px", lineHeight: 1.4 },
       },
@@ -54,7 +54,10 @@ export function createAppTheme(streamerColor) {
             styleOverrides: { tooltip: { fontSize: 13, backgroundColor: color.elevated, border: `1px solid ${color.border}` } },
          },
          MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
+         // Меню «Стрим ▾», «Донат ▾» и подсказки не выключают прокрутку страницы — иначе пропадает скроллбар и всё дёргается
+         MuiPopover: { defaultProps: { disableScrollLock: true } },
          MuiMenu: {
+            defaultProps: { disableScrollLock: true },
             styleOverrides: {
                paper: { marginTop: 6, backgroundColor: color.elevated, border: `1px solid ${color.border}`, borderRadius: radius.lg, boxShadow: "0 12px 32px rgba(0,0,0,0.35)" },
                list: { padding: 6 },

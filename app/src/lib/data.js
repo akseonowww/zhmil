@@ -2,14 +2,21 @@
  * Данные сайта — JSON-файлы из public/data (их собирает npm run sync).
  * Каждый файл грузится один раз за сессию; дальше — из памяти.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { simplify, cleanStreamTitle } from "./format.js";
+import { shared, publicUrl } from "./shared.js";
+import { registerTitles } from "./router.js";
+import CatLinks from "./links.js";
+
+// Картинки из папки lite ("./assets/posters/123.jpg" — постеры, скачанные npm run kp) → адрес /lite/assets/…
+const asset = (src) => (src && /^(\.\/)?assets\//.test(src) ? shared(src) : src || "");
 
 const cache = new Map();
 
 export function loadJson(path) {
    if (!cache.has(path)) {
-      const promise = fetch("./data/" + path).then((response) => {
+      // От base сборки (/app/), а не от текущей страницы: адреса бывают глубокие (/app/cat/@Жмиль/707636)
+      const promise = fetch((import.meta.env.BASE_URL || "/") + "data/" + path).then((response) => {
          if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
          return response.json();
       });
@@ -49,7 +56,7 @@ const prepared = new Map();
 export function loadStreamerData(id) {
    if (!prepared.has(id)) {
       const promise = Promise.all([loadJson(`${id}/streams.json`), loadJson(`${id}/catalog.json`)]).then(
-         ([rawStreams, catalog]) => prepare(rawStreams, catalog)
+         ([rawStreams, catalog]) => prepare(rawStreams, catalog, id)
       );
       promise.catch(() => prepared.delete(id));
       prepared.set(id, promise);
@@ -74,14 +81,91 @@ export function useStreamerData(id) {
    return { data: fresh ? state.data : null, error: fresh ? state.error : null, loading: Boolean(id) && !fresh };
 }
 
-function prepare(rawStreams, catalog) {
+/*
+ * Каталог нескольких стримеров сразу (/app/cat — все): записи вместе, одинаковые тайтлы склеены.
+ * ids — список id; один id — то же, что useStreamerData.
+ */
+export function loadScopeData(ids) {
+   if (ids.length === 1) return loadStreamerData(ids[0]);
+   const key = "scope:" + ids.join(",");
+   if (!prepared.has(key)) {
+      const promise = Promise.all(ids.map(loadStreamerData)).then(mergeData);
+      promise.catch(() => prepared.delete(key));
+      prepared.set(key, promise);
+   }
+   return prepared.get(key);
+}
+
+export function useScopeData(ids) {
+   const key = (ids || []).join(",");
+   const [state, setState] = useState({ key: null, data: null, error: null });
+   useEffect(() => {
+      if (!key) return;
+      let alive = true;
+      loadScopeData(key.split(",")).then(
+         (data) => alive && setState({ key, data, error: null }),
+         (error) => alive && setState({ key, data: null, error })
+      );
+      return () => {
+         alive = false;
+      };
+   }, [key]);
+   const fresh = state.key === key;
+   return { data: fresh ? state.data : null, error: fresh ? state.error : null, loading: Boolean(key) && !fresh };
+}
+
+function mergeData(parts) {
+   const streams = parts.flatMap((p) => p.streams).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+   const titleByKey = new Map();
+   for (const part of parts) {
+      for (const title of part.titles) {
+         const have = titleByKey.get(title.key);
+         if (!have) titleByKey.set(title.key, { ...title, watch: title.watch.slice(), tags: title.tags.slice() });
+         else {
+            have.watch.push(...title.watch);
+            have.tags = Array.from(new Set(have.tags.concat(title.tags)));
+            if (String(title.lastDate || "") > String(have.lastDate || "")) have.lastDate = title.lastDate;
+            if (!have.kp && title.kp) Object.assign(have, { kp: title.kp, poster: have.poster || title.poster });
+         }
+      }
+   }
+   const titles = Array.from(titleByKey.values());
+   const titlesByStream = new Map();
+   for (const part of parts) part.titlesByStream.forEach((list, id) => titlesByStream.set(id, list.map((t) => titleByKey.get(t.key) || t)));
+   const tagCounts = new Map();
+   for (const part of parts) {
+      for (const tag of part.tags) {
+         const have = tagCounts.get(tag.name);
+         tagCounts.set(tag.name, have ? { ...have, count: (have.count || 0) + (tag.count || 0) } : { ...tag });
+      }
+   }
+   return { streams, streamById: new Map(streams.map((s) => [s.id, s])), titles, titleByKey, titlesByStream, tags: Array.from(tagCounts.values()) };
+}
+
+/*
+ * Плейлисты (lite/data/playlists.js + персоны из тегов) и правила тегов — из public/data/playlists.json.
+ * { playlists, tagRules }; обложки уже с правильными адресами.
+ */
+export function usePlaylists() {
+   const { data } = useJson("playlists.json");
+   return useMemo(() => {
+      if (!data) return { playlists: [], tagRules: [] };
+      const fix = (list) => list.map((p) => ({ ...p, cover: publicUrl(p.cover), children: fix(p.children) }));
+      return { playlists: fix(CatLinks.playlists(data.playlists || [], data.tags || [])), tagRules: data.tags || [] };
+   }, [data]);
+}
+
+function prepare(rawStreams, catalog, streamerId) {
    const showDrafts = /[?&]drafts/.test(window.location.search) || window.location.protocol === "file:";
    const streams = rawStreams.map((s) => ({
       ...s,
+      streamer: streamerId,
       platform: String(s.id).startsWith("yt:") ? "youtube" : "vk",
       shortTitle: cleanStreamTitle(s.title),
       tags: s.tags || [],
       search: simplify(s.title + " " + (s.date || "")),
+      // Для плейлистов по словам («шизовар*»): название и описание
+      text: s.title + " " + (s.description || ""),
    }));
    const streamById = new Map(streams.map((s) => [s.id, s]));
 
@@ -93,6 +177,8 @@ function prepare(rawStreams, catalog) {
             .filter((w) => w.stream);
          return {
             ...t,
+            poster: asset(t.poster),
+            streamer: streamerId,
             tags: t.tags || [],
             genres: t.genres || [],
             watch,
@@ -100,6 +186,7 @@ function prepare(rawStreams, catalog) {
          };
       });
    const titleByKey = new Map(titles.map((t) => [t.key, t]));
+   registerTitles(titles); // красивые адреса: ключ → id Кинопоиска / имя игры
 
    // Обратная связь: какие тайтлы смотрели на записи
    const titlesByStream = new Map();

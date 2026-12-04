@@ -11,11 +11,11 @@ import Stack from "@mui/material/Stack";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { alpha, useTheme } from "@mui/material/styles";
 import { simplify, TYPE_LABELS, formatDate } from "../lib/format.js";
-import { href, navigate, openTitle } from "../lib/router.js";
+import { catHref, streamHref, titleHref, navigate } from "../lib/router.js";
 import { ColoredTitle } from "../kit";
 import { RiSearchLine, RiMovie2Line, RiPlayCircleLine } from "../lib/icons.js";
 
-export default function SearchDialog({ open, onClose, data, streamer }) {
+export default function SearchDialog({ open, onClose, data, streamer, scope = "" }) {
    const theme = useTheme();
    const mobile = useMediaQuery(theme.breakpoints.down("sm"));
    const [text, setText] = useState("");
@@ -39,11 +39,11 @@ export default function SearchDialog({ open, onClose, data, streamer }) {
    const choose = (result) => {
       onClose();
       if (!result) {
-         navigate(href(streamer.id, "catalog", "", { q: text }));
+         navigate(catHref(scope, { kind: "catalog", q: text }));
          return;
       }
-      if (result.kind === "title") openTitle(result.item.key);
-      else navigate(href(streamer.id, "watch", result.item.id));
+      if (result.kind === "title") navigate(titleHref(scope, result.item));
+      else navigate(streamHref(scope, result.item.id));
    };
 
    const onKeyDown = (event) => {

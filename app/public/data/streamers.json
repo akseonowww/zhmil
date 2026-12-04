@@ -4,6 +4,9 @@
     "name": "Жмиль",
     "fullName": "Владислав Жмилевский",
     "handle": "@Жмиль",
+    "aliases": [
+      "zhmil"
+    ],
     "site": "Жмилевский.РФ",
     "color": "#8653ff",
     "ratingLetter": "Ж",
@@ -111,6 +114,7 @@
         "url": "https://t.me/zhmilGOOOOOL"
       }
     },
+    "avatar": "https://cdn4.telesco.pe/file/XtpARz0RrnMST4vIm8jnHryzQ96Xvy9UFQJov8pxVroMwaiLrUpEg7pr5HeM9JYLa9ZmBteClTibxibcRHMhSLXPc2eA-mthLuI2-f_wxwYsjhAHdA0hEuaBQ9hPcJURRYtcWj39dYwEPzvOJIGJ5ec_R592mVYg0S-UGdWDdJZesIUNtBhxpo2anzR8_zV9U9yI5MY142tgAfbtikK73v44QRLhf3xRArXZoBRYXsv5ZG_QYp5JWo6QQOIxVs9r1ijbiYfUscmxGzvQm0EGjSCITzQWb6HOTPF_nCsTDcwuEY4_wtG5Op_eeDInuwWUAVI_L12GRr5pqTpAIPNWxA.jpg",
     "schedule": {
       "startHour": 12,
       "startMinute": 0,
@@ -295,12 +299,36 @@
       "telegram": "https://t.me/KB_Announcments"
     },
     "has": {
+      "telegram": true,
       "vote": true
     },
     "counts": {
       "streams": 1060,
-      "titles": 324
+      "titles": 372
     },
-    "updatedAt": "2026-12-03T06:18:57.461Z"
+    "updatedAt": "2026-12-04T00:47:39.544Z"
+  },
+  {
+    "id": "2txt",
+    "name": "Тоха",
+    "handle": "@2txt",
+    "aliases": [
+      "тоха",
+      "toha"
+    ],
+    "color": "#ff7a00",
+    "ratingLetter": "Т",
+    "about": "реакции на кино, сериалы и аниме.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-04T00:47:39.550Z"
   }
 ]

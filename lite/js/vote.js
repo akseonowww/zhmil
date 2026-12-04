@@ -127,12 +127,12 @@
    // ---------- Числа: полоска «кто за кого» и заливка строк в бюллетене ----------
    // Откуда берём (первое, что ответило):
    //   vote.resultsUrl из config — если задан свой адрес;
-   //   /api/vote — живые числа, когда сайт открыт через node tools/server.mjs;
+   //   /api/vote — живые числа, когда сайт открыт через npm start (lite/tools/server.mjs);
    //   data/vote.json — его обновляет tools/vote.mjs (или GitHub Action раз в 10 минут).
 
    const tug = root.querySelector("[data-tug]");
    const RESULTS_EVERY = 30 * 1000;
-   const sources = [config.resultsUrl, location.protocol.startsWith("http") ? "/api/vote" : "", "../data/vote.json"].filter(
+   const sources = [config.resultsUrl, location.protocol.startsWith("http") ? "/api/vote" : "", "/lite/data/vote.json"].filter(
       Boolean
    );
    const COLORS = ["#fe0000", "#064fda", "#ffd700", "#00a651"];
@@ -146,7 +146,7 @@
             const response = await fetch(url, { cache: "no-store" });
             if (!response.ok) {
                // этот источник тут не работает — больше не спрашиваем
-               if (url !== "../data/vote.json") sources.splice(sources.indexOf(url), 1);
+               if (url !== "/lite/data/vote.json") sources.splice(sources.indexOf(url), 1);
                continue;
             }
             const data = await response.json();
