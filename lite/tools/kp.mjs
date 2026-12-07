@@ -25,7 +25,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT, loadEnv, loadSiteScripts, litePath } from "./env.mjs";
-import { pendingTitles, searchTitle, savePoster } from "./kp-core.mjs";
+import { pendingTitles, searchTitle, savePoster, writePosters } from "./kp-core.mjs";
 
 const OUT = path.join(ROOT, "data", "posters.js");
 const PAUSE = 300; // мс между запросами
@@ -40,24 +40,24 @@ const limit = limitIndex !== -1 ? Number(args[limitIndex + 1]) : Infinity;
 const env = loadEnv();
 const API = env.KP_API || "https://api.poiskkino.dev/v1.5/movie/search";
 
-const site = loadSiteScripts(["data/catalog.js", "data/titles.js", "data/posters.js", "js/titles.js"]);
+const site = loadSiteScripts(["data/catalog.js", "data/titles.js", "data/posters.js", "data/sheet.js", "js/sheet.js", "js/titles.js"]);
 const Parser = site.TitleParser;
 const posters = { ...(site.POSTERS || {}) };
 
 // Записи всех стримеров: data/streams.js (Жмиль), data/streamers/<id>/streams.js (остальные)
 const roster = loadSiteScripts(["data/streamers.js"]).STREAMERS || [{ name: "Жмиль", streams: "data/streams.js" }];
-const allStreams = [];
+// Все тайтлы: из записей (строки Google Таблицы или разбор названий) и из data/catalog.js.
+// Записи из таблицы, которых нет в списках (YouTube и т. п.), тоже считаются
+const titles = new Map();
 for (const streamer of roster) {
    const file = litePath(streamer.streams);
    const list = (file && loadSiteScripts([file]).STREAMS) || [];
-   allStreams.push(...list);
-}
-
-// Все тайтлы: из названий записей и из data/catalog.js
-const titles = new Map();
-for (const stream of allStreams) {
-   for (const item of Parser.parse(stream.title)) {
-      if (!titles.has(item.key)) titles.set(item.key, { key: item.key, name: item.name, type: item.type, year: item.year });
+   const sheetOnly = site.SheetCatalog ? site.SheetCatalog.extraStreams(streamer.id, new Set(list.map((s) => s.id))) : [];
+   for (const stream of list.concat(sheetOnly)) {
+      for (const item of Parser.forStream(stream, streamer.id)) {
+         if (item.kp || item.url) continue; // номер КП или ссылка на оригинал уже указаны в таблице
+         if (!titles.has(item.key)) titles.set(item.key, { key: item.key, name: item.name, type: item.type, year: item.year });
+      }
    }
 }
 for (const t of site.CATALOG || []) {
@@ -142,20 +142,5 @@ async function downloadPoster(key) {
 }
 
 function save() {
-   const lines = Object.keys(posters)
-      .sort()
-      .map((key) => "   " + JSON.stringify(key) + ": " + JSON.stringify(posters[key]));
-   fs.writeFileSync(
-      OUT,
-      "/*\n" +
-         " * Данные с Кинопоиска для каталога: обложка, жанры, рейтинг, год.\n" +
-         " * Файл создаёт lite/tools/kp.mjs (npm run kp). Постеры лежат в lite/assets/posters/<kp>.jpg,\n" +
-         " * исходная ссылка — в posterUrl. Не та обложка — поправь kp, удали poster и старый файл постера\n" +
-         ' * или поставь "skip": true, чтобы скрипт строку больше не трогал.\n' +
-         ' * "missing": true — на Кинопоиске не нашлось.\n' +
-         " */\n" +
-         "window.POSTERS = {\n" +
-         lines.join(",\n") +
-         "\n};\n"
-   );
+   writePosters(fs, OUT, posters);
 }

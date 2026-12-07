@@ -10,11 +10,13 @@
  *   /api/vote                       живые числа голосования (ключи TG_* из .env)
  *   /api/kp-search?q=пацаны         поиск на Кинопоиске для аукциона («Где смотреть») — ключ KP_TOKEN остаётся
  *                                   на компьютере, в браузер не попадает
+ *   /api/sheet                      забрать правки из Google Таблицы (SHEET_URL в .env) без перезапуска
  *
  * Что делает при запуске:
  *   — в первый раз сам ставит пакеты для app (npm install в папке app, нужен интернет);
  *   — если lite/data поменялись (новые записи, постеры), пересобирает данные app без интернета
  *     (npm run sync:offline) — app показывает то же, что lite;
+ *   — если в .env есть SHEET_URL, скачивает каталог из Google Таблицы (как npm run sheet);
  *   — поднимает Vite внутри этого же сервера (адрес /app/);
  *   — если в .env есть KP_TOKEN, в фоне ищет на Кинопоиске обложки новых тайтлов (как npm run kp)
  *     и потом пересобирает данные app — обнови страницу, и постеры появятся. Выключить: --no-kp.
@@ -72,6 +74,9 @@ const server = http.createServer((req, res) => {
       res.end("Ошибка сервера");
    });
 });
+
+// Google Таблица с каталогом (SHEET_URL в .env): правки — до сборки данных app
+if (env.SHEET_URL || env.SHEET_CSV_URL) pullSheet();
 
 const vite = wantApp ? await startApp(server) : null;
 
@@ -133,6 +138,7 @@ async function handle(req, res) {
 
    if (pathname === "/api/vote") return sendVote(res);
    if (pathname === "/api/kp-search") return sendKpSearch(res, url.searchParams.get("q") || "");
+   if (pathname === "/api/sheet") return sendSheet(res);
 
    // Корень → lite. #адрес браузер сохранит сам (старые ссылки /#streams/…, /#auction)
    if (pathname === "/" || pathname === "/index.html" || pathname === "/lite") return redirect(res, "/lite/" + url.search);
@@ -252,6 +258,24 @@ async function sendVote(res) {
 
 // То же, что npm run kp, но в фоне: сайт уже работает, а обложки докачиваются.
 // Найденное сразу пишется в lite/data/posters.js и lite/assets/posters/ — lite видит их после обновления страницы,
+// ---------------- Google Таблица ----------------
+
+// Скачать таблицу → lite/data/sheet.js (lite/tools/sheet.mjs). Не скачалась — остаётся прошлая копия
+function pullSheet() {
+   const result = spawnSync(process.execPath, [path.join(ROOT, "tools", "sheet.mjs")], { cwd: REPO, stdio: "inherit", timeout: 90 * 1000 });
+   if (result.status !== 0) console.warn("! Google Таблица не прочиталась — каталог из прошлой копии (lite/data/sheet.js).");
+   return result.status === 0;
+}
+
+// /api/sheet: забрать правки и пересобрать данные app — потом обнови страницу
+function sendSheet(res) {
+   if (!env.SHEET_URL && !env.SHEET_CSV_URL) return send(res, 400, "Нет SHEET_URL в .env — впиши ссылку на Google Таблицу и перезапусти npm start.");
+   console.log("Google Таблица: забираю правки…");
+   const ok = pullSheet();
+   if (vite) syncAppData();
+   send(res, ok ? 200 : 502, ok ? "Готово: правки из таблицы забраны. Обнови страницу сайта." : "Таблица не скачалась — подробности в окне npm start.");
+}
+
 // app — после пересборки данных в конце. На лимите API (200 запросов в сутки) остановится и продолжит при следующем запуске.
 let kpRunning = null;
 function fetchPosters() {

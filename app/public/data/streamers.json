@@ -112,9 +112,19 @@
       "link": {
         "name": "Telegram",
         "url": "https://t.me/zhmilGOOOOOL"
-      }
+      },
+      "credits": [
+        {
+          "role": "Рисовка",
+          "name": "Лера"
+        },
+        {
+          "role": "Нарезки и хайлайты",
+          "name": "Маркин"
+        }
+      ]
     },
-    "avatar": "https://cdn4.telesco.pe/file/XtpARz0RrnMST4vIm8jnHryzQ96Xvy9UFQJov8pxVroMwaiLrUpEg7pr5HeM9JYLa9ZmBteClTibxibcRHMhSLXPc2eA-mthLuI2-f_wxwYsjhAHdA0hEuaBQ9hPcJURRYtcWj39dYwEPzvOJIGJ5ec_R592mVYg0S-UGdWDdJZesIUNtBhxpo2anzR8_zV9U9yI5MY142tgAfbtikK73v44QRLhf3xRArXZoBRYXsv5ZG_QYp5JWo6QQOIxVs9r1ijbiYfUscmxGzvQm0EGjSCITzQWb6HOTPF_nCsTDcwuEY4_wtG5Op_eeDInuwWUAVI_L12GRr5pqTpAIPNWxA.jpg",
+    "avatar": "https://cdn4.telesco.pe/file/nCN2gRH_Xm8NzgZypy89hSDi0eB2cQVezec5BQ4XC9emq_Y_8omjXYnR8-CSw2zruaubpgF9IaxNtzJZuAU4iP6I13XDGmzRbmrJ1SG9e8Z2w-jbX5S_e0Y1eYoJuOSCuAs8awUJ01tqKQSpLDHJGM3InBAGwTGeY1vFWkd0J-tBrcuOjPSjE5M_rajcM4FYW3exbsgxvooW7LGbq1P1J9mVGmtvEUaTW_GFsWszoGzoKmQia9dCHfyRH37uJ79LKHm-udadv_ZphNiPOfqouLWItt-V6q3Y4noxxhqYK3ieAFs2pornPNHo5aebWtApK57k7CoFgJetNV-jnetn4w.jpg",
     "schedule": {
       "startHour": 12,
       "startMinute": 0,
@@ -306,7 +316,7 @@
       "streams": 1060,
       "titles": 372
     },
-    "updatedAt": "2026-12-04T00:47:39.544Z"
+    "updatedAt": "2026-12-06T21:58:32.362Z"
   },
   {
     "id": "2txt",
@@ -329,6 +339,368 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-04T00:47:39.550Z"
+    "updatedAt": "2026-12-06T21:58:32.364Z"
+  },
+  {
+    "id": "dk",
+    "name": "ДК",
+    "aliases": [
+      "дк",
+      "dk",
+      "даня кашин"
+    ],
+    "color": "#00b4d8",
+    "ratingLetter": "Д",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.365Z"
+  },
+  {
+    "id": "bratishkin",
+    "name": "Братишкин",
+    "aliases": [
+      "братишкин",
+      "bratishkin",
+      "bratishkinoff"
+    ],
+    "color": "#e63946",
+    "ratingLetter": "Б",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "links": [
+      {
+        "title": "Каналы",
+        "items": [
+          {
+            "name": "Twitch",
+            "url": "https://www.twitch.tv/bratishkinoff",
+            "icon": "tw"
+          }
+        ]
+      }
+    ],
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.366Z"
+  },
+  {
+    "id": "conway",
+    "name": "Конвей",
+    "aliases": [
+      "конвей",
+      "conway"
+    ],
+    "color": "#9b5de5",
+    "ratingLetter": "К",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.368Z"
+  },
+  {
+    "id": "deadp47",
+    "name": "Дедпи",
+    "handle": "@deadp47",
+    "aliases": [
+      "дедпи",
+      "deadp47",
+      "дед"
+    ],
+    "color": "#f77f00",
+    "ratingLetter": "Д",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "links": [
+      {
+        "title": "Каналы",
+        "items": [
+          {
+            "name": "YouTube",
+            "url": "https://www.youtube.com/@deadp47",
+            "icon": "yt"
+          }
+        ]
+      }
+    ],
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.369Z"
+  },
+  {
+    "id": "maizenberg",
+    "name": "Майзенберг",
+    "handle": "@maizenberg",
+    "aliases": [
+      "майзенберг",
+      "maizenberg"
+    ],
+    "color": "#2a9d8f",
+    "ratingLetter": "М",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "links": [
+      {
+        "title": "Каналы",
+        "items": [
+          {
+            "name": "YouTube",
+            "url": "https://www.youtube.com/@maizenberg",
+            "icon": "yt"
+          }
+        ]
+      }
+    ],
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.370Z"
+  },
+  {
+    "id": "stas",
+    "name": "Стас",
+    "aliases": [
+      "стас",
+      "ай как просто",
+      "stas"
+    ],
+    "color": "#3a86ff",
+    "ratingLetter": "С",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.372Z"
+  },
+  {
+    "id": "shtefanov",
+    "name": "Штефанов",
+    "aliases": [
+      "штефанов",
+      "shtefanov"
+    ],
+    "color": "#ffb703",
+    "ratingLetter": "Ш",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.373Z"
+  },
+  {
+    "id": "itpedia",
+    "name": "Айтипедия",
+    "aliases": [
+      "айтипедия",
+      "itpedia"
+    ],
+    "color": "#06d6a0",
+    "ratingLetter": "А",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.375Z"
+  },
+  {
+    "id": "jesus",
+    "name": "Хесус",
+    "handle": "@jesusavgn",
+    "aliases": [
+      "хесус",
+      "jesus",
+      "jesusavgn"
+    ],
+    "color": "#ef476f",
+    "ratingLetter": "Х",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "links": [
+      {
+        "title": "Каналы",
+        "items": [
+          {
+            "name": "YouTube",
+            "url": "https://www.youtube.com/@jesusavgn",
+            "icon": "yt"
+          },
+          {
+            "name": "Twitch",
+            "url": "https://www.twitch.tv/jesusavgn",
+            "icon": "tw"
+          }
+        ]
+      }
+    ],
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.376Z"
+  },
+  {
+    "id": "kuzma",
+    "name": "Кузьма",
+    "aliases": [
+      "кузьма",
+      "kuzma"
+    ],
+    "color": "#8ac926",
+    "ratingLetter": "К",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.377Z"
+  },
+  {
+    "id": "khovansky",
+    "name": "Хованский",
+    "handle": "@russianstandup",
+    "aliases": [
+      "хованский",
+      "хова",
+      "khovansky"
+    ],
+    "color": "#ff595e",
+    "ratingLetter": "Х",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "links": [
+      {
+        "title": "Каналы",
+        "items": [
+          {
+            "name": "YouTube",
+            "url": "https://www.youtube.com/@russianstandup",
+            "icon": "yt"
+          }
+        ]
+      }
+    ],
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.379Z"
+  },
+  {
+    "id": "maddyson",
+    "name": "Мэд",
+    "aliases": [
+      "мэд",
+      "мэддисон",
+      "maddyson"
+    ],
+    "color": "#c77dff",
+    "ratingLetter": "М",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.380Z"
+  },
+  {
+    "id": "bettervoice",
+    "name": "BetterVoice",
+    "aliases": [
+      "bettervoice",
+      "беттервойс"
+    ],
+    "color": "#4cc9f0",
+    "ratingLetter": "B",
+    "about": "реакции и стримы.",
+    "blocks": {
+      "telegram": false,
+      "vote": false
+    },
+    "channels": {},
+    "has": {},
+    "counts": {
+      "streams": 0,
+      "titles": 0
+    },
+    "updatedAt": "2026-12-06T21:58:32.382Z"
   }
 ]

@@ -9,6 +9,7 @@
     "build": "node lite/tools/build-site.mjs",
     "test": "node --test \"lite/tests/*.test.mjs\"",
     "kp": "node lite/tools/kp.mjs",
+    "sheet": "node lite/tools/sheet.mjs",
     "vote": "node lite/tools/vote.mjs",
     "sync": "npm run sync --prefix app"
   }

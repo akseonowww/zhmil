@@ -8,9 +8,9 @@ const KP_TYPES = {
 
 export function pendingTitles(titles, posters, recheckAll = false) {
    return titles.filter((title) => {
-      if (title.type === "game") return false; // игр на Кинопоиске нет
+      if (title.type === "game" || title.type === "video") return false; // игр и роликов на Кинопоиске нет
       const saved = posters[title.key];
-      if (saved && saved.skip) return false;
+      if (saved && (saved.skip || saved.sheet)) return false; // руками или из Google Таблицы — не перепроверяем
       return recheckAll || !saved;
    });
 }
@@ -43,6 +43,66 @@ export async function searchTitle(title, { api, token, Parser, fetchImpl = fetch
       poster: (doc.poster && (doc.poster.previewUrl || doc.poster.url)) || "",
       doubt: best.score < 4 || undefined,
    };
+}
+
+// Тайтл по номеру на Кинопоиске (номер пришёл из Google Таблицы) — в том же виде, что результат поиска
+export async function fetchById(kp, { api, token, fetchImpl = fetch }) {
+   const base = String(api || "https://api.poiskkino.dev/v1.5/movie/search").replace(/\/search.*$/, "");
+   const response = await fetchImpl(`${base}/${kp}`, { headers: { "X-API-KEY": token, accept: "application/json" } });
+   if (response.status === 401 || response.status === 403) return "auth";
+   if (response.status === 402 || response.status === 429) return "limit";
+   if (response.status === 404) return null;
+   if (!response.ok) throw new Error("Кинопоиск API вернул HTTP " + response.status);
+   const doc = await response.json();
+   return {
+      kp: doc.id || Number(kp),
+      name: doc.name || doc.alternativeName || doc.enName || "",
+      year: doc.year || null,
+      type: doc.type || "",
+      genres: (doc.genres || []).map((genre) => genre.name).filter(Boolean),
+      rating: doc.rating && doc.rating.kp ? Math.round(doc.rating.kp * 10) / 10 : null,
+      poster: (doc.poster && (doc.poster.previewUrl || doc.poster.url)) || "",
+   };
+}
+
+// lite/data/posters.csv рядом с posters.js: kp, название (год), год, файл постера, жанры.
+// Его читает Google Таблица прямо с GitHub (IMPORTDATA) — постеры и названия видны в таблице после git push
+export function postersCsv(posters) {
+   const cell = (value) => {
+      const text = String(value == null ? "" : value);
+      return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+   };
+   const seen = new Set();
+   const rows = [["kp", "label", "year", "file", "genres"]];
+   for (const key of Object.keys(posters).sort()) {
+      const p = posters[key];
+      if (!p || !p.kp || p.missing || seen.has(p.kp)) continue;
+      seen.add(p.kp);
+      const file = /^\.\/assets\/posters\//.test(p.poster || "") ? p.poster.replace("./assets/posters/", "") : "";
+      rows.push([p.kp, (p.name || "") + (p.year ? ` (${p.year})` : ""), p.year || "", file, (p.genres || []).join(" · ")]);
+   }
+   return rows.map((row) => row.map(cell).join(",")).join("\n") + "\n";
+}
+
+// lite/data/posters.js: ключ → данные Кинопоиска, по строке на тайтл (и posters.csv для Google Таблицы)
+export function writePosters(fs, file, posters) {
+   fs.writeFileSync(file.replace(/\.js$/, ".csv"), postersCsv(posters));
+   const lines = Object.keys(posters)
+      .sort()
+      .map((key) => "   " + JSON.stringify(key) + ": " + JSON.stringify(posters[key]));
+   fs.writeFileSync(
+      file,
+      "/*\n" +
+         " * Данные с Кинопоиска для каталога: обложка, жанры, рейтинг, год.\n" +
+         " * Файл создаёт lite/tools/kp.mjs (npm run kp). Постеры лежат в lite/assets/posters/<kp>.jpg,\n" +
+         " * исходная ссылка — в posterUrl. Не та обложка — поправь номер КП в Google Таблице (npm run sheet)\n" +
+         ' * или здесь: поправь kp, удали poster и старый файл постера, поставь "skip": true.\n' +
+         ' * "sheet": true — номер из Google Таблицы, "missing": true — на Кинопоиске не нашлось.\n' +
+         " */\n" +
+         "window.POSTERS = {\n" +
+         lines.join(",\n") +
+         "\n};\n"
+   );
 }
 
 function score(doc, title, Parser) {

@@ -96,20 +96,28 @@ export function LinkRow({ href, icon, children, note, ...props }) {
 // ---------------- бейджи ----------------
 
 // «КП-7» оранжевый, «Ж-8» в цвет стримера
+// Внешние рейтинги: Кинопоиск, а если тайтла там нет — IMDb или Кинориум (из Google Таблицы)
+const RATING_SOURCES = {
+   kp: { label: "КП", color: color.kp, title: "Рейтинг Кинопоиска" },
+   imdb: { label: "IMDb", color: "#f5c518", title: "Рейтинг IMDb" },
+   kinorium: { label: "КР", color: "#22b5e8", title: "Рейтинг Кинориума" },
+};
+
 export function Rating({ kind = "kp", value, letter = "Ж", sx }) {
    if (value === null || value === undefined || value === "") return null;
+   const source = RATING_SOURCES[kind];
    return (
       <Box
          component="span"
-         title={kind === "kp" ? "Рейтинг Кинопоиска" : "Оценка стримера"}
+         title={source ? source.title : "Оценка стримера"}
          sx={{
             display: "inline-block",
             px: "6px",
             pt: "2px",
             pb: "3px",
             borderRadius: `${radius.xs}px`,
-            bgcolor: kind === "kp" ? color.kp : "primary.main",
-            color: "#fff",
+            bgcolor: source ? source.color : "primary.main",
+            color: kind === "imdb" ? "#000" : "#fff",
             fontSize: 13,
             fontWeight: 700,
             lineHeight: 1.2,
@@ -117,7 +125,7 @@ export function Rating({ kind = "kp", value, letter = "Ж", sx }) {
             ...sx,
          }}
       >
-         {kind === "kp" ? "КП" : letter}-{String(value).replace(".", ",")}
+         {source ? source.label : letter}-{String(value).replace(".", ",")}
       </Box>
    );
 }
@@ -246,7 +254,7 @@ export const PosterTile = memo(function PosterTile({ title, letter = "Ж", progr
                </Box>
             )}
             <Stack sx={{ position: "absolute", top: 6, left: 6, gap: 0.5, alignItems: "flex-start" }}>
-               <Rating kind="kp" value={title.rating} />
+               <Rating kind={title.ratingFrom || "kp"} value={title.rating} />
                <Rating kind="streamer" value={title.zhmilRating} letter={letter} />
             </Stack>
             <Progress value={progress} />
@@ -611,22 +619,24 @@ export function ZhLogo({ size = 20, color: fill = "currentColor" }) {
  * Крупный бейдж оценки с рамкой — для карточки тайтла: [КП 7] оранжевый, [Ж 8] в цвет стримера.
  * Цвет числа как на Кинопоиске: зелёный ≥ 7, серый ≥ 5, иначе оранжевый.
  */
+
 export function ScoreBadge({ kind = "kp", value, letter = "Ж", size = "md", sx }) {
    if (value === null || value === undefined || value === "") return null;
    const small = size === "sm";
    const n = Number(value);
    const numberColor = n >= 7 ? "#3BB33B" : n >= 5 ? "#8C8C8C" : "#FF5500";
+   const source = RATING_SOURCES[kind];
    return (
       <Stack
          direction="row"
-         title={kind === "kp" ? "Рейтинг Кинопоиска" : "Оценка стримера"}
+         title={source ? source.title : "Оценка стримера"}
          sx={{
             alignItems: "center",
             gap: small ? 0.5 : 0.75,
             px: small ? 0.75 : 1,
             height: small ? 24 : 32,
             border: "2px solid",
-            borderColor: kind === "kp" ? color.kp : "primary.main",
+            borderColor: source ? source.color : "primary.main",
             borderRadius: `${radius.md}px`,
             bgcolor: "rgba(0,0,0,0.35)",
             fontWeight: 600,
@@ -636,9 +646,9 @@ export function ScoreBadge({ kind = "kp", value, letter = "Ж", size = "md", sx 
             ...sx,
          }}
       >
-         {kind === "kp" ? (
-            <Box component="span" sx={{ color: color.kp, fontSize: small ? 11 : 13 }}>
-               КП
+         {source ? (
+            <Box component="span" sx={{ color: source.color, fontSize: small ? 11 : 13 }}>
+               {source.label}
             </Box>
          ) : letter === "Ж" ? (
             <Box component="span" sx={{ color: "primary.main", display: "flex" }}>

@@ -22,6 +22,7 @@ window.Reactions = (function () {
       cartoon: "Мульт",
       animated: "Мультсериал",
       game: "Игра",
+      video: "Видео",
    };
 
    // Черновики (draft: true) видно только локально или по адресу с ?drafts
@@ -71,7 +72,8 @@ window.Reactions = (function () {
    function build(streams) {
       const auto = new Map();
       streams.forEach((stream) => {
-         Parser.parse(stream.title).forEach((item) => {
+         // Строки Google Таблицы (js/sheet.js), если запись там есть, иначе — разбор названия
+         Parser.forStream(stream, stream.streamer).forEach((item) => {
             let title = auto.get(item.key);
             if (!title) {
                title = {
@@ -86,7 +88,16 @@ window.Reactions = (function () {
                auto.set(item.key, title);
             }
             if (!title.year && item.year) title.year = item.year;
-            title.watch.push({ stream, season: item.season, episodes: item.episodes });
+            if (item.kp && !title.kpId) title.kpId = item.kp; // номер КП из таблицы
+            if (item.url && !title.url) title.url = item.url; // оригинал ролика
+            if (item.rating != null && title.zhmilRating == null) title.zhmilRating = item.rating;
+            // Не с Кинопоиска: IMDb / Кинориум и вписанное вручную
+            if (item.imdb && !title.imdb) title.imdb = item.imdb;
+            if (item.kinorium && !title.kinorium) title.kinorium = item.kinorium;
+            if (item.poster && !title.sheetPoster) title.sheetPoster = item.poster;
+            if (item.genres && !title.sheetGenres) title.sheetGenres = item.genres;
+            if (item.extRating != null && title.extRating == null) title.extRating = item.extRating;
+            title.watch.push({ stream, season: item.season, episodes: item.episodes, start: item.start || 0, end: item.end || 0, sources: item.sources || [] });
          });
       });
 
@@ -103,12 +114,18 @@ window.Reactions = (function () {
    }
 
    function withPoster(title) {
-      const found = POSTERS[title.key];
+      let found = POSTERS[title.key];
+      // Номер КП из таблицы главнее найденного поиском: другой номер — данных поиска не берём
+      if (title.kpId && (!found || found.kp !== title.kpId)) found = { kp: title.kpId };
       if (!found || found.missing) {
+         // Нет на Кинопоиске — то, что вписано в Google Таблицу вручную (постер, жанры, рейтинг IMDb / Кинориума)
+         const rating = title.rating ?? title.extRating;
          return {
             ...title,
-            rating: title.rating ?? 7,
-            ratingDemo: title.rating == null,
+            poster: title.poster || title.sheetPoster,
+            genres: title.genres || title.sheetGenres || [],
+            rating: rating ?? 7,
+            ratingDemo: rating == null,
             zhmilRating: title.zhmilRating ?? 7,
             zhmilRatingDemo: title.zhmilRating == null,
          };
@@ -117,11 +134,11 @@ window.Reactions = (function () {
       const zhmilRating = title.zhmilRating ?? found.zhmilRating ?? 7;
       return {
          ...title,
-         poster: title.poster || found.poster,
+         poster: title.poster || found.poster || title.sheetPoster,
          year: title.year || found.year,
          original: title.original || (found.name && found.name !== title.title ? found.name : ""),
          kp: found.kp,
-         genres: found.genres || [],
+         genres: found.genres && found.genres.length ? found.genres : title.sheetGenres || [],
          rating,
          ratingDemo: title.rating == null && found.rating == null,
          zhmilRating,
@@ -702,7 +719,7 @@ window.Reactions = (function () {
             if (w.season) what.push(w.season + " сезон");
             if (w.episodes.length) what.push(episodesLabel(w.episodes));
             return (
-               '<a class="watch-row" href="' + escapeHtml(streamHref(w.stream.id)) + '">' +
+               '<a class="watch-row" href="' + escapeHtml(streamHref(w.stream.id, w.start || 0)) + '">' +
                '<span class="watch-row__date">' + escapeHtml(formatDate(w.stream.date) || "Дата неизвестна") + "</span>" +
                (what.length ? '<span class="watch-row__what">' + escapeHtml(what.join(" · ")) + "</span>" : "") +
                '<span class="watch-row__title">' + escapeHtml(w.stream.title) + "</span>" +

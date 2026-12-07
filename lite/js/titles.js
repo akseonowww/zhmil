@@ -180,5 +180,14 @@ window.TitleParser = (function () {
       return items;
    }
 
-   return { parse, simplify, key: (name) => simplify((findKnown(name) || { name }).name) };
+   const key = (name) => simplify((findKnown(name) || { name }).name);
+
+   // Что смотрели на записи: строки Google Таблицы (js/sheet.js, data/sheet.js), если запись там есть,
+   // иначе — разбор названия. who — id стримера (пусто — Жмиль)
+   function forStream(stream, who) {
+      const sheet = window.SheetCatalog;
+      return (sheet && sheet.itemsFor(stream, who, key)) || parse(stream.title);
+   }
+
+   return { parse, forStream, simplify, splitSegments, key };
 })();

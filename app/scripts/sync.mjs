@@ -78,6 +78,8 @@ const legacy = loadSiteScripts([
    "data/titles.js",
    "data/posters.js",
    "data/playlists.js",
+   "data/sheet.js",
+   "js/sheet.js",
    "js/titles.js",
 ]);
 const Parser = legacy.TitleParser;
@@ -88,6 +90,11 @@ const kpIndexFile = path.join(OUT, "kp-index.json");
 const kpIndex = { ...(legacy.POSTERS || {}), ...readJson(kpIndexFile, {}) };
 // Постер, уже скачанный tools/kp.mjs (assets/posters/…), важнее ссылки на Кинопоиск
 for (const [key, entry] of Object.entries(legacy.POSTERS || {})) {
+   // Номер из Google Таблицы или поправленный руками — главнее своего кэша
+   if (entry && (entry.sheet || entry.skip) && entry.kp && (!kpIndex[key] || kpIndex[key].kp !== entry.kp)) {
+      kpIndex[key] = { ...entry };
+      continue;
+   }
    const own = kpIndex[key];
    if (own && entry && own.kp === entry.kp && /^\.\/assets\//.test(entry.poster || "")) Object.assign(own, { poster: entry.poster, posterUrl: entry.posterUrl });
 }
@@ -125,6 +132,9 @@ for (const streamer of streamers) {
    if (streamer.legacy && Array.isArray(legacy.STREAMS)) merge(legacy.STREAMS, "data/streams.js");
    // Записи из файла сборщика tools/script.js (как у lite: data/streamers/<id>/streams.js)
    if (streamer.streamsFile) merge(loadSiteScripts([streamer.streamsFile]).STREAMS || [], streamer.streamsFile);
+   // Записи, которые есть только в Google Таблице (YouTube, VK других каналов)
+   const sheetOnly = legacy.SheetCatalog ? legacy.SheetCatalog.extraStreams(streamer.id, new Set(byId.keys())) : [];
+   if (sheetOnly.length) merge(sheetOnly, "Google Таблица");
 
    if (use.vk && sources.vk) {
       try {
@@ -157,11 +167,21 @@ for (const streamer of streamers) {
    // ---------- Кинопоиск ----------
    // Идём от свежих тайтлов к старым: найти на Кинопоиске → скачать полную карточку и серии.
    // Так при дневном лимите сначала полностью оформляются последние реакции.
-   const draftTitles = buildCatalog({ streams, Parser, manual: streamer.legacy ? legacy.CATALOG : [], kpIndex, tagRules });
+   const draftTitles = buildCatalog({ streams, Parser, manual: streamer.legacy ? legacy.CATALOG : [], kpIndex, tagRules, who: streamer.id });
    for (const title of draftTitles) {
       if (kpStopped || kpRequests >= kpLimit) break;
-      if (title.type === "game") continue; // игр на Кинопоиске нет
+      if (title.type === "game" || title.type === "video") continue; // игр и роликов на Кинопоиске нет
       try {
+         // Номер из Google Таблицы, а в кэше другой фильм — берём карточку по номеру
+         if (title.kp && (!kpIndex[title.key] || kpIndex[title.key].kp !== title.kp)) {
+            kpRequests++;
+            const movie = await fetchMovie(title.kp, env.KP_TOKEN);
+            kpIndex[title.key] = movie
+               ? compact({ kp: movie.kp, name: movie.name, year: movie.year, type: movie.type, genres: movie.genres, rating: movie.rating, poster: movie.poster, sheet: true })
+               : { kp: title.kp, sheet: true };
+            console.log(`  КП из таблицы: ${title.title} → ${movie ? `${movie.name} (${movie.year || "?"})` : title.kp}`);
+            writeJson(kpIndexFile, kpIndex, true);
+         }
          if (!kpIndex[title.key]) {
             kpRequests++;
             const result = await searchTitle(
@@ -225,7 +245,7 @@ for (const streamer of streamers) {
    }
 
    // ---------- каталог ----------
-   const titles = buildCatalog({ streams, Parser, manual: streamer.legacy ? legacy.CATALOG : [], kpIndex, tagRules }).map(
+   const titles = buildCatalog({ streams, Parser, manual: streamer.legacy ? legacy.CATALOG : [], kpIndex, tagRules, who: streamer.id }).map(
       (title) => {
          const extra = kpIndex[title.key] || {};
          return compact({ ...title, slogan: extra.slogan, backdrop: extra.backdrop, logo: extra.logo, age: extra.ageRating });

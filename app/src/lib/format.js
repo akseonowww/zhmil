@@ -79,6 +79,7 @@ export const TYPE_LABELS = {
    cartoon: "Мультфильм",
    animated: "Мультсериал",
    game: "Игра",
+   video: "Видео",
 };
 
 export const isSeriesType = (type) => type === "series" || type === "anime" || type === "animated";

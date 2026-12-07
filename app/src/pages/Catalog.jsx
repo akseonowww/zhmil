@@ -784,7 +784,7 @@ function Featured({ titles, streamer, scope, onOpen }) {
                            {title.title}
                         </DisplayTitle>
                         <Stack data-copy direction="row" sx={{ gap: 0.75 }}>
-                           <Rating kind="kp" value={title.rating} sx={{ fontSize: 15 }} />
+                           <Rating kind={title.ratingFrom || "kp"} value={title.rating} sx={{ fontSize: 15 }} />
                            <Rating kind="streamer" value={title.zhmilRating} letter={streamer.ratingLetter} sx={{ fontSize: 15 }} />
                         </Stack>
                         {(title.slogan || title.genres.length > 0) && (

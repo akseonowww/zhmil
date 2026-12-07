@@ -173,7 +173,8 @@ function prepare(rawStreams, catalog, streamerId) {
       .filter((t) => showDrafts || !t.draft)
       .map((t) => {
          const watch = (t.watch || [])
-            .map((w) => ({ stream: streamById.get(w.s), season: w.season || null, episodes: w.ep || [] }))
+            // start / end — кусок записи из Google Таблицы (секунды), sources — ещё ссылки на этот кусок
+            .map((w) => ({ stream: streamById.get(w.s), season: w.season || null, episodes: w.ep || [], start: w.t || 0, end: w.e || 0, sources: w.src || [] }))
             .filter((w) => w.stream);
          return {
             ...t,

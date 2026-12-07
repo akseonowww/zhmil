@@ -26,10 +26,11 @@ import { alpha, useTheme } from "@mui/material/styles";
 import { watchUrl } from "./VideoPlayer.jsx";
 import { useInlineVideo, MediaFrame, FullInfo, TOP_BAR, squareButton } from "./InlineShell.jsx";
 import SaveToList from "./SaveToList.jsx";
-import { ScoreBadge, StreamerAvatar, ColoredTitle, InlinePanel, font } from "../kit";
+import { ScoreBadge, StreamerAvatar, ColoredTitle, InlinePanel, LinkIcon, font } from "../kit";
+import Sheet from "../lib/sheet.js";
 import { useJson, loadJson, watchedSeasons, heroImage } from "../lib/data.js";
 import { useStore, KEYS, MEDIA_STATUSES, setStatus, savePosition, rememberOpened, toggleSeen } from "../lib/store.js";
-import { TYPE_LABELS, isSeriesType, formatDate, formatDuration, toSeconds, plural, count } from "../lib/format.js";
+import { TYPE_LABELS, isSeriesType, formatDate, formatDuration, formatTime, toSeconds, plural, count } from "../lib/format.js";
 import { streamHref, titleHref } from "../lib/router.js";
 import { gsap, useGSAP, reducedMotion } from "../lib/gsap.js";
 import {
@@ -116,7 +117,7 @@ function TitleView({ title, data, streamer, streamers, mobile, onClose, initialE
       () => Array.from(new Map(title.watch.map((w) => [w.stream.id, w.stream])).values()).sort((a, b) => String(a.date || "").localeCompare(String(b.date || ""))),
       [title]
    );
-   const firstEp = firstEpisode(seasons) || (title.watch[0] && { stream: title.watch[0].stream, time: 0 });
+   const firstEp = firstEpisode(seasons) || (title.watch[0] && { stream: title.watch[0].stream, time: title.watch[0].start || 0 });
    const first = firstEp && { stream: firstEp.stream, start: firstEp.time ? toSeconds(firstEp.time) : null, episode: firstEp.episode || null };
    const v = useInlineVideo({ root, first, positions, mobile });
 
@@ -293,7 +294,8 @@ function AboutPanel({ title, kp, streamer, stats, seasonsCount, mobile, canPlay,
          </Box>
 
          <Stack data-anim direction="row" sx={{ flexWrap: "wrap", alignItems: "center", gap: 1.25, mt: 2, color: alpha("#fff", 0.75), fontSize: mobile ? 15 : 18 }}>
-            <ScoreBadge kind="kp" value={(kp && kp.rating) || title.rating} />
+            {/* Кинопоиск; тайтла там нет — IMDb / Кинориум из Google Таблицы */}
+            <ScoreBadge kind={kp && kp.rating ? "kp" : title.ratingFrom || "kp"} value={(kp && kp.rating) || title.rating} />
             <ScoreBadge kind="streamer" value={title.zhmilRating} letter={streamer.ratingLetter} />
             {[title.year, genres.join(", ")].filter(Boolean).length > 0 && <span>{[title.year, genres.join(", ")].filter(Boolean).join(", ")}</span>}
             {!genres.length && <span>{TYPE_LABELS[title.type]}</span>}
@@ -351,6 +353,14 @@ function AboutPanel({ title, kp, streamer, stats, seasonsCount, mobile, canPlay,
                </IconButton>
             </Tooltip>
             <SaveToList item={"t:" + title.key} sx={squareButton} />
+            {/* Ролик: ссылка на оригинал из Google Таблицы */}
+            {title.url && (
+               <Tooltip title="Оригинал ролика">
+                  <IconButton aria-label="Оригинал ролика" href={title.url} target="_blank" rel="noopener" sx={squareButton}>
+                     <RiExternalLinkLine size={26} />
+                  </IconButton>
+               </Tooltip>
+            )}
             {canPlay && (
                <>
                   <Tooltip title={v.muted ? "Включить звук" : "Выключить звук"}>
@@ -558,7 +568,10 @@ function DetailsPanel({ title, kp, streamer, onPlay }) {
       ["Слоган", kp && kp.slogan && `«${kp.slogan}»`],
       ["Возраст", kp && kp.ageRating != null && `${kp.ageRating}+`],
       ["Длительность", kp && (kp.movieLength ? `${kp.movieLength} мин` : kp.seriesLength ? `${kp.seriesLength} мин серия` : null)],
-      ["Кинопоиск", kp && kp.rating ? `${kp.rating}${kp.votes ? ` (${kp.votes.toLocaleString("ru-RU")} оценок)` : ""}` : title.rating],
+      [
+         title.ratingFrom === "imdb" ? "IMDb" : title.ratingFrom === "kinorium" ? "Кинориум" : "Кинопоиск",
+         kp && kp.rating ? `${kp.rating}${kp.votes ? ` (${kp.votes.toLocaleString("ru-RU")} оценок)` : ""}` : title.rating,
+      ],
       ["IMDb", kp && kp.imdb],
       [`Оценка ${streamer.name}`, title.zhmilRating],
    ].filter(([, value]) => value !== null && value !== undefined && value !== "");
@@ -591,9 +604,24 @@ function DetailsPanel({ title, kp, streamer, onPlay }) {
                      Кинопоиск
                   </Button>
                )}
+               {title.imdb && (
+                  <Button href={`https://www.imdb.com/title/${title.imdb}/`} target="_blank" rel="noopener" endIcon={<RiExternalLinkLine size={16} />} sx={{ bgcolor: alpha("#f5c518", 0.15), color: "#f5c518" }}>
+                     IMDb
+                  </Button>
+               )}
+               {title.kinorium && (
+                  <Button href={`https://ru.kinorium.com/${title.kinorium}/`} target="_blank" rel="noopener" endIcon={<RiExternalLinkLine size={16} />} sx={{ bgcolor: alpha("#22b5e8", 0.15), color: "#5cc8ee" }}>
+                     Кинориум
+                  </Button>
+               )}
                {kp && kp.trailer && (
                   <Button href={kp.trailer} target="_blank" rel="noopener" startIcon={<RiYoutubeFill size={18} />} sx={{ bgcolor: alpha("#fff", 0.08), color: "text.primary" }}>
                      Трейлер
+                  </Button>
+               )}
+               {title.url && (
+                  <Button href={title.url} target="_blank" rel="noopener" endIcon={<RiExternalLinkLine size={16} />} sx={{ bgcolor: alpha("#fff", 0.08), color: "text.primary" }}>
+                     Оригинал
                   </Button>
                )}
             </Stack>
@@ -605,16 +633,15 @@ function DetailsPanel({ title, kp, streamer, onPlay }) {
             </Typography>
             <Stack sx={{ gap: 1 }}>
                {title.watch.map((w, i) => (
+                  <Box key={w.stream.id + i} data-anim>
                   <Box
-                     data-anim
-                     key={w.stream.id + i}
                      component="a"
                      href={streamHref(w.stream.streamer || streamer.id, w.stream.id)}
                      onClick={(e) => {
                         // Обычный клик — играет тут же, в блоке; Ctrl/⌘-клик — страница записи в новой вкладке
                         if (!onPlay || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
                         e.preventDefault();
-                        onPlay(w.stream);
+                        onPlay(w.stream, w.start || null);
                      }}
                      sx={{ display: "flex", gap: 1.5, p: 1, borderRadius: "12px", color: "inherit", textDecoration: "none", "&:hover": { bgcolor: alpha("#fff", 0.06) } }}
                   >
@@ -626,9 +653,35 @@ function DetailsPanel({ title, kp, streamer, onPlay }) {
                            <ColoredTitle text={w.stream.shortTitle} />
                         </Typography>
                         <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 0.5 }}>
-                           {[formatDate(w.stream.date), episodesLabel(w), formatDuration(w.stream.duration)].filter(Boolean).join(" · ")}
+                           {[formatDate(w.stream.date), episodesLabel(w), segmentLabel(w) || formatDuration(w.stream.duration)].filter(Boolean).join(" · ")}
                         </Typography>
                      </Box>
+                  </Box>
+                  {/* Ещё ссылки на этот кусок из Google Таблицы: нарезки, перезаливы */}
+                  {w.sources.length > 0 && (
+                     <Stack direction="row" sx={{ gap: 0.75, flexWrap: "wrap", pl: { xs: 1, sm: "152px" }, mt: -0.25, mb: 0.5 }}>
+                        {w.sources.map((source) => {
+                           const src = typeof source === "string" ? { url: source } : source;
+                           const where = Sheet.platform(src.url);
+                           // Значок площадки / ник: из таблицы («Маркин https://…»), из ссылки (@ник) или название площадки
+                           const nick = src.name || Sheet.nickOf(src.url);
+                           return (
+                              <Button
+                                 key={src.url}
+                                 size="small"
+                                 href={src.url}
+                                 target="_blank"
+                                 rel="noopener"
+                                 title={src.url}
+                                 startIcon={where.icon ? <LinkIcon icon={where.icon} size={18} /> : <RiExternalLinkLine size={16} />}
+                                 sx={{ minHeight: 0, py: 0.25, px: 1, fontSize: 13, color: "text.primary", bgcolor: alpha("#fff", 0.06), textTransform: "none", "& .MuiButton-startIcon": { mr: 0.75 } }}
+                              >
+                                 {nick || where.name}
+                              </Button>
+                           );
+                        })}
+                     </Stack>
+                  )}
                   </Box>
                ))}
                {!title.watch.length && <Typography sx={{ color: "text.secondary" }}>Записи с реакцией скоро появятся.</Typography>}
@@ -665,6 +718,13 @@ function Pill({ children, icon, color, title }) {
 function buildSeasons(title, kp, data) {
    const watched = watchedSeasons(title);
    const manual = manualEpisodes(title, data);
+   // Начало куска из Google Таблицы — время первой серии этого куска
+   const sheetTimes = new Map();
+   for (const w of title.watch) {
+      if (!w.start || !w.episodes.length) continue;
+      const key = (w.season || 1) + ":" + Math.min(...w.episodes);
+      if (!sheetTimes.has(key)) sheetTimes.set(key, w.start);
+   }
    const numbers = new Set([...watched.keys(), ...manual.keys()]);
    const kpSeasons = new Map(((kp && (kp.seasons || kp.seasonsInfo)) || []).map((s) => [s.number, s]));
    kpSeasons.forEach((_, n) => numbers.add(n));
@@ -681,7 +741,7 @@ function buildSeasons(title, kp, data) {
          const episodes = Array.from({ length: total }, (_, i) => {
             const n = i + 1;
             const manualEp = fromManual.get(n);
-            return { number: n, name: names.get(n), stream: (manualEp && manualEp.stream) || onStreams.get(n) || null, time: manualEp && manualEp.time };
+            return { number: n, name: names.get(n), stream: (manualEp && manualEp.stream) || onStreams.get(n) || null, time: (manualEp && manualEp.time) || sheetTimes.get(number + ":" + n) };
          });
          return { number, total, watched: episodes.filter((e) => e.stream).length, episodes };
       })
@@ -719,6 +779,12 @@ function watchStats(seasons, title) {
    const watched = seasons.reduce((n, s) => n + s.watched, 0);
    if (total > 0) return { total, watched, percent: Math.round((watched / total) * 100) };
    return { total: 1, watched: title.watch.length ? 1 : 0, percent: title.watch.length ? 100 : null };
+}
+
+// Кусок записи из Google Таблицы: «12:30–1:40:00»
+function segmentLabel(w) {
+   if (!w.start && !w.end) return "";
+   return (w.start ? formatTime(w.start) : "0:00") + (w.end ? "–" + formatTime(w.end) : "");
 }
 
 function episodesLabel(w) {

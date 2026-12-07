@@ -3,6 +3,9 @@
 
 # Служебное
 node_modules/
+# Выгрузки для вставки в Google Таблицу (npm run sheet -- --export / --new)
+lite/data/sheet-export.tsv
+lite/data/sheet-new.tsv
 Claude outputs/
 .DS_Store
 Thumbs.db
