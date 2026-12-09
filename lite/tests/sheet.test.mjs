@@ -52,6 +52,11 @@ test("ещё источники: «Ник ссылка», площадка и н
       { url: "https://twitch.tv/jesusavgn" },
       { url: "https://twitch.tv/videos/1", name: "Хесус Twitch" },
    ]);
+   // Метка перед ником: «чистая» (без донатов и не по теме), «нарезка»…
+   assert.deepEqual(plain(S.sources("чистая Маркин https://youtu.be/abc нарезка https://t.me/x")), [
+      { url: "https://youtu.be/abc", name: "Маркин", label: "чистая" },
+      { url: "https://t.me/x", label: "нарезка" },
+   ]);
    assert.equal(S.platform("https://www.youtube.com/watch?v=x").icon, "yt");
    assert.equal(S.platform("https://vkvideo.ru/video-1_2").icon, "vk");
    assert.equal(S.platform("https://rutube.ru/video/x").name, "Rutube");
@@ -135,6 +140,7 @@ test("npm run sheet -- --file: CSV из таблицы → строки (кол�
       g: ["драма", "криминал"],
       xr: 9.3,
       img: "http://127.0.0.1:9/p.jpg",
+      row: 2,
    });
    assert.deepEqual(plain(SHEET.rows[0]), {
       s: "-170567511_456247358",
@@ -148,11 +154,18 @@ test("npm run sheet -- --file: CSV из таблицы → строки (кол�
       e: 6000,
       src: [{ url: "https://youtu.be/abcdefghijk", name: "Маркин" }, "https://rutube.ru/video/x"],
       r: 8,
+      row: 3,
    });
    assert.equal(SHEET.rows[1].who, "2txt");
    assert.equal(SHEET.rows[1].s, "yt:dQw4w9WgXcQ");
    assert.equal(SHEET.rows[1].type, "video");
    assert.equal(SHEET.rows[1].url, "https://youtu.be/dQw4w9WgXcQ");
+   // Копия таблицы для базы на сайте (/app/base): колонки как в таблице, без «Заметки», с номерами строк
+   const table = JSON.parse(fs.readFileSync(path.join(copy, "data", "sheet-table.json"), "utf8"));
+   assert.ok(!table.columns.includes("Заметка"));
+   assert.equal(table.keys[table.columns.indexOf("С")], "start");
+   assert.deepEqual(table.rows.map((r) => r.row), [2, 3, 4, 5]);
+   assert.equal(table.rows[1].cells[table.columns.indexOf("С")], "12:30");
 });
 
 test("каталог app: тайтл с IMDb — рейтинг IMDb, постер и жанры из таблицы, номер КП из таблицы главнее поиска", async () => {

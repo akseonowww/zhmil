@@ -28,6 +28,17 @@ img {
    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
+/* Прокрутка страницы — своя, поверх сайта (components/OverlayScrollbar.jsx): системная спрятана,
+   контент не сдвигается, когда полоса появляется или пропадает */
+html.overlay-scroll {
+   scrollbar-width: none;
+}
+html.overlay-scroll::-webkit-scrollbar {
+   width: 0;
+   height: 0;
+   display: none;
+}
+
 /* Горизонтальный ряд: свайп на телефоне, снап к карточкам, без видимого скроллбара */
 .row-scroller {
    display: flex;
@@ -77,24 +88,23 @@ img {
 }
 
 :root {
-   --page-pad: 16px;
-   --header-h: 56px;
+   --page-pad: 20px;
    --bottom-nav-h: 0px;
 }
 @media (min-width: 600px) {
    :root {
-      --page-pad: 24px;
+      --page-pad: 32px;
    }
 }
-@media (min-width: 1200px) {
+@media (min-width: 900px) {
    :root {
       --page-pad: 48px;
    }
 }
-@media (max-width: 899.95px) {
+@media (min-width: 1200px) {
    :root {
-      --header-h: 56px;
-      --bottom-nav-h: calc(64px + env(safe-area-inset-bottom));
+      /* Поля по бокам растут с экраном: 64 на ноутбуке, до 112 на широком */
+      --page-pad: clamp(64px, 5.5vw, 112px);
    }
 }
 
@@ -165,4 +175,30 @@ img {
       opacity: 0;
       transform: translateY(55%) rotateX(-80deg);
    }
+}
+
+/* ---------- шапка и нижняя панель ---------- */
+:root {
+   --header-h: 64px;
+}
+@media (max-width: 899.95px) {
+   :root {
+      --header-h: 56px;
+      --bottom-nav-h: calc(72px + env(safe-area-inset-bottom));
+   }
+   /* В каталоге на телефоне под шапкой строка «Всё · Моё · Другие» */
+   html.with-tabs {
+      --header-h: 100px;
+   }
+}
+
+/* Новая страница появляется мягко, как экран в Android */
+@keyframes page-in {
+   from {
+      opacity: 0;
+      transform: translateY(10px);
+   }
+}
+.page-in {
+   animation: page-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }

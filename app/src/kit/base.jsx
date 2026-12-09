@@ -226,7 +226,7 @@ export function SearchField({ value, onChange, placeholder = "Фильм, ани
             height: 42,
             bgcolor: color.elevated,
             border: `1px solid ${color.border}`,
-            borderRadius: `${radius.lg}px`,
+            borderRadius: `${radius.sm}px`,
             color: color.muted,
             transition: "border-color .15s, box-shadow .15s",
             "&:focus-within": { borderColor: "primary.main", boxShadow: (t) => `0 0 0 3px ${alpha(t.palette.primary.main, 0.25)}` },
@@ -381,6 +381,8 @@ export function InlinePanel({ children, label, openKey, sx, ...props }) {
    useLayoutEffect(() => {
       const el = ref.current;
       if (!el) return;
+      // В листе снизу (телефон) страницу не крутим — лист сам по себе
+      if (el.closest("[data-sheet]")) return;
       const reduce = reducedMotion();
       const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 0;
       const rect = el.getBoundingClientRect();
@@ -404,6 +406,10 @@ export function InlinePanel({ children, label, openKey, sx, ...props }) {
       return () => {
          window.removeEventListener("wheel", stop);
          window.removeEventListener("touchstart", stop);
+         // Эффект перезапустился (в разработке React запускает его дважды) — вернуть блоку высоту,
+         // иначе второй замер увидит 0 и блок «выпрыгнет» без анимации
+         tl.kill();
+         gsap.set(el, { clearProps: "height,minHeight,opacity,visibility,overflow" });
       };
    }, [openKey]);
 

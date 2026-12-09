@@ -7,6 +7,7 @@ import { simplify, cleanStreamTitle } from "./format.js";
 import { shared, publicUrl } from "./shared.js";
 import { registerTitles } from "./router.js";
 import CatLinks from "./links.js";
+import { applyEdits, peekEdits, useEdits } from "./edits.js";
 
 // Картинки из папки lite ("./assets/posters/123.jpg" — постеры, скачанные npm run kp) → адрес /lite/assets/…
 const asset = (src) => (src && /^(\.\/)?assets\//.test(src) ? shared(src) : src || "");
@@ -47,16 +48,46 @@ export function useJson(path) {
 
 export const useStreamers = () => useJson("streamers.json");
 
+// Данные пересобраны (правки забраны из Google Таблицы) — перечитать каталог и записи без перезагрузки страницы
+export function reloadData() {
+   for (const key of Array.from(cache.keys())) if (/(catalog|streams)\.json$/.test(key)) cache.delete(key);
+   prepared.clear();
+   dataVersion++;
+   window.dispatchEvent(new Event("zhmil:data"));
+}
+let dataVersion = 0;
+function useDataVersion() {
+   const [v, setV] = useState(dataVersion);
+   useEffect(() => {
+      const on = () => setV(dataVersion);
+      window.addEventListener("zhmil:data", on);
+      return () => window.removeEventListener("zhmil:data", on);
+   }, []);
+   return v;
+}
+
 /*
  * Записи и каталог стримера, уже разобранные для интерфейса:
  *   streams, streamById, titles, titleByKey, tags
  */
 const prepared = new Map();
+let preparedStamp = 0;
+
+// Правки с сайта (lib/edits.js) накладываются при разборе; новая правка — разбор заново (сами JSON — из памяти)
+function editsStamp() {
+   const stamp = peekEdits().stamp || 0;
+   if (stamp !== preparedStamp) {
+      prepared.clear();
+      preparedStamp = stamp;
+   }
+   return stamp;
+}
 
 export function loadStreamerData(id) {
+   editsStamp();
    if (!prepared.has(id)) {
       const promise = Promise.all([loadJson(`${id}/streams.json`), loadJson(`${id}/catalog.json`)]).then(
-         ([rawStreams, catalog]) => prepare(rawStreams, catalog, id)
+         ([rawStreams, catalog]) => prepare(rawStreams, applyEdits(catalog, peekEdits()), id)
       );
       promise.catch(() => prepared.delete(id));
       prepared.set(id, promise);
@@ -66,6 +97,8 @@ export function loadStreamerData(id) {
 
 export function useStreamerData(id) {
    const [state, setState] = useState({ id: null, data: null, error: null });
+   const stamp = useEdits().stamp || 0;
+   const version = useDataVersion();
    useEffect(() => {
       if (!id) return;
       let alive = true;
@@ -76,7 +109,7 @@ export function useStreamerData(id) {
       return () => {
          alive = false;
       };
-   }, [id]);
+   }, [id, stamp, version]);
    const fresh = state.id === id;
    return { data: fresh ? state.data : null, error: fresh ? state.error : null, loading: Boolean(id) && !fresh };
 }
@@ -87,6 +120,7 @@ export function useStreamerData(id) {
  */
 export function loadScopeData(ids) {
    if (ids.length === 1) return loadStreamerData(ids[0]);
+   editsStamp();
    const key = "scope:" + ids.join(",");
    if (!prepared.has(key)) {
       const promise = Promise.all(ids.map(loadStreamerData)).then(mergeData);
@@ -99,6 +133,8 @@ export function loadScopeData(ids) {
 export function useScopeData(ids) {
    const key = (ids || []).join(",");
    const [state, setState] = useState({ key: null, data: null, error: null });
+   const stamp = useEdits().stamp || 0;
+   const version = useDataVersion();
    useEffect(() => {
       if (!key) return;
       let alive = true;
@@ -109,7 +145,7 @@ export function useScopeData(ids) {
       return () => {
          alive = false;
       };
-   }, [key]);
+   }, [key, stamp, version]);
    const fresh = state.key === key;
    return { data: fresh ? state.data : null, error: fresh ? state.error : null, loading: Boolean(key) && !fresh };
 }
@@ -174,7 +210,8 @@ function prepare(rawStreams, catalog, streamerId) {
       .map((t) => {
          const watch = (t.watch || [])
             // start / end — кусок записи из Google Таблицы (секунды), sources — ещё ссылки на этот кусок
-            .map((w) => ({ stream: streamById.get(w.s), season: w.season || null, episodes: w.ep || [], start: w.t || 0, end: w.e || 0, sources: w.src || [] }))
+            // row — строка Google Таблицы, warn — «мат, курение» для заставки, edited — есть правка с сайта
+            .map((w) => ({ stream: streamById.get(w.s), season: w.season || null, episodes: w.ep || [], start: w.t || 0, end: w.e || 0, sources: w.src || [], row: w.row || null, warn: w.warn || "", edited: Boolean(w.edited) }))
             .filter((w) => w.stream);
          return {
             ...t,

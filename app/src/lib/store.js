@@ -9,6 +9,11 @@
  *   zhmil.seen          { "<ключ тайтла>": ["1:5", "1:6"] } — серии, отмеченные как просмотренные
  *   zhmil.lists         { "<id>": { name, items: ["s:<id записи>" | "t:<ключ тайтла>"], createdAt } } —
  *                       свои плейлисты как на YouTube; «Смотреть позже» (id later) есть всегда
+ *   zhmil.chrono        { "<id>": { name, note, order, items: [{ s, t, e, date, label, note }], createdAt } } —
+ *                       свои хронологии (конструктор во «Моё»; s — id записи, t/e — секунды, date — дата события)
+ *   zhmil.edits         { stamp, items: { … } } — правки каталога для Google Таблицы (lib/edits.js)
+ *   zhmil.sync          { url, secret } — куда отправлять правки (Apps Script), если сайт не на своём компьютере
+ *   zhmil.prefs         { intro: false, details: "cards" } — настройки интерфейса (заставка, вид «Деталей»)
  */
 import { useSyncExternalStore } from "react";
 
@@ -48,6 +53,9 @@ window.addEventListener("storage", (event) => {
    if (event.key && listeners.has(event.key)) listeners.get(event.key).forEach((callback) => callback());
 });
 
+// Прочитать без подписки (вне компонентов)
+export const peekStore = (key) => read(key);
+
 export function useStore(key) {
    return useSyncExternalStore(
       (callback) => {
@@ -72,7 +80,13 @@ export const KEYS = {
    marks: "zhmil.marks",
    seen: "zhmil.seen",
    lists: "zhmil.lists",
+   chrono: "zhmil.chrono",
+   edits: "zhmil.edits",
+   sync: "zhmil.sync",
+   prefs: "zhmil.prefs",
 };
+
+export const setPref = (name, value) => updateStore(KEYS.prefs, (all) => ({ ...all, [name]: value }));
 
 // ---------------- свои плейлисты ----------------
 
@@ -146,6 +160,38 @@ export function toggleSeen(titleKey, season, episode) {
       if (list.has(id)) list.delete(id);
       else list.add(id);
       all[titleKey] = Array.from(list);
+      return all;
+   });
+}
+
+// ---------------- свои хронологии ----------------
+
+export function createChrono(name, item = null) {
+   const id = "c" + Date.now().toString(36);
+   updateStore(KEYS.chrono, (all) => ({ ...all, [id]: { name: name.trim() || "Моя хронология", note: "", order: "date", items: item ? [item] : [], createdAt: Date.now() } }));
+   return id;
+}
+
+export function updateChrono(id, change) {
+   updateStore(KEYS.chrono, (all) => {
+      if (!all[id]) return all;
+      return { ...all, [id]: change({ ...all[id], items: (all[id].items || []).slice() }) };
+   });
+}
+
+// Добавить видео (или убрать, если оно уже есть с тем же началом)
+export function toggleInChrono(id, item) {
+   updateChrono(id, (c) => {
+      const at = c.items.findIndex((x) => x.s === item.s && (x.t || 0) === (item.t || 0));
+      if (at >= 0) c.items.splice(at, 1);
+      else c.items.push(item);
+      return c;
+   });
+}
+
+export function removeChrono(id) {
+   updateStore(KEYS.chrono, (all) => {
+      delete all[id];
       return all;
    });
 }

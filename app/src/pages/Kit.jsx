@@ -25,6 +25,11 @@ import {
    GenreTile,
    PersonChip,
    Row,
+   TopTile,
+   FranchiseTile,
+   ChronoTile,
+   MediaCounts,
+   SourceChips,
    EmptyState,
    color,
    font,
@@ -175,6 +180,31 @@ export default function Kit({ streamer, data }) {
                </Row>
             </Block>
          )}
+
+         <Block title="Топ, франшизы, хронологии — TopTile, FranchiseTile, ChronoTile" flush>
+            <Row gap={2.5}>
+               {SAMPLE_TITLES.map((t, i) => (
+                  <TopTile key={t.key} rank={i + 1} title={{ ...t, watch: [] }} href="#" onClick={(e) => e.preventDefault()} />
+               ))}
+            </Row>
+            <Row gap={2}>
+               <FranchiseTile franchise={{ key: "f", name: "Шрек", titles: SAMPLE_TITLES, videos: 6, posters: [], years: [2001, 2010] }} href="#" />
+               {stream && <ChronoTile chrono={{ id: "c", kind: "cycle", name: "Волков у Дудя", note: "4 из 4 частей", items: [1, 2, 3, 4].map(() => ({ stream })) }} span="2025" href="#" />}
+            </Row>
+         </Block>
+
+         <Block title="Счётчики и источники — MediaCounts, SourceChips">
+            <Stack sx={{ gap: 2 }}>
+               <MediaCounts videos={12} pieces={18} sources={3} />
+               <SourceChips
+                  sources={[
+                     { url: "https://vkvideo.ru/", icon: "vk", name: "VK Видео" },
+                     { url: "https://youtube.com/", icon: "yt", name: "YouTube", who: "Маркин" },
+                     { url: "https://rutube.ru/", icon: "rt", name: "Rutube" },
+                  ]}
+               />
+            </Stack>
+         </Block>
 
          <Block title="Жанры и персоны — GenreTile, PersonChip" flush>
             <Row>

@@ -13,7 +13,7 @@ import { color, font, radius, typeLabel } from "../kit/tokens.js";
 import { simplify, formatDate } from "../lib/format.js";
 import { catHref, titleHref, streamHref, playlistHref } from "../lib/router.js";
 
-export default function CatalogSearch({ data, scope, playlists = [], value = "", onSubmit, placeholder, sx }) {
+export default function CatalogSearch({ data, scope, playlists = [], value = "", onSubmit, onCancel, autoFocus = false, placeholder, sx }) {
    const box = useRef(null);
    const [text, setText] = useState(value);
    const [open, setOpen] = useState(false);
@@ -47,6 +47,7 @@ export default function CatalogSearch({ data, scope, playlists = [], value = "",
                if (!next && value) onSubmit(""); // стёр слово — показываем весь каталог
             }}
             onFocus={() => setOpen(true)}
+            autoFocus={autoFocus}
             onKeyDown={(event) => {
                if (event.key === "Enter") {
                   event.preventDefault();
@@ -54,6 +55,7 @@ export default function CatalogSearch({ data, scope, playlists = [], value = "",
                } else if (event.key === "Escape") {
                   setOpen(false);
                   event.target.blur();
+                  if (onCancel) onCancel();
                }
             }}
             inputProps={{ "aria-expanded": open && Boolean(found), "aria-controls": "catalog-suggest", autoComplete: "off" }}
@@ -96,7 +98,7 @@ function Suggestions({ id, found, text, scope, onPick, onAll }) {
             maxHeight: "min(72vh, 720px)",
             overflowY: "auto",
             p: { xs: 1.5, md: 2.5 },
-            borderRadius: `${radius.xl}px`,
+            borderRadius: `${radius.md}px`,
             bgcolor: alpha("#161618", 0.97),
             backdropFilter: "blur(18px)",
             border: `1px solid ${color.border}`,

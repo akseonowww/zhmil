@@ -92,7 +92,8 @@ export function buildCatalog({ streams, Parser, manual = [], kpIndex = {}, tagRu
          if (item.genres && !title.sheetGenres) title.sheetGenres = item.genres;
          if (item.extRating != null && title.extRating == null) title.extRating = item.extRating;
          // t, e — начало и конец куска в записи (секунды), src — ещё ссылки (нарезки, перезаливы)
-         title.watch.push(compact({ s: stream.id, season: item.season || null, ep: item.episodes || [], t: item.start || null, e: item.end || null, src: item.sources || [] }));
+         // row — строка Google Таблицы (правки с сайта), warn — «мат, курение…» для заставки перед просмотром
+         title.watch.push(compact({ s: stream.id, season: item.season || null, ep: item.episodes || [], t: item.start || null, e: item.end || null, src: item.sources || [], row: item.row || null, warn: item.warn || null }));
       }
    }
 

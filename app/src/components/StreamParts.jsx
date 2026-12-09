@@ -20,7 +20,8 @@ import TitleParser from "../lib/parser.js";
 import { titleHref, playlistHref } from "../lib/router.js";
 import { formatTime } from "../lib/format.js";
 
-export default function StreamParts({ stream, data, scope = "", playlists = [], tagRules = [], chapters = [], onSeek, onOpenTitle, sx }) {
+// compact — строкой плашек «1:12:05 Рататуй · Мульт» (в карточке записи, под названием)
+export default function StreamParts({ stream, data, scope = "", playlists = [], tagRules = [], chapters = [], onSeek, onOpenTitle, compact = false, sx }) {
    const parts = useMemo(
       () =>
          CatLinks.streamParts(stream, {
@@ -34,6 +35,55 @@ export default function StreamParts({ stream, data, scope = "", playlists = [], 
       [stream, data, playlists, chapters, tagRules]
    );
    if (!parts.some((p) => p.title || p.playlist || p.time !== null)) return null;
+
+   if (compact) {
+      return (
+         <Box sx={sx}>
+            <Typography component="div" sx={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: alpha("#fff", 0.55), mb: 0.75 }}>
+               На стриме · {parts.length}
+            </Typography>
+            <Stack direction="row" sx={{ gap: 0.5, flexWrap: "wrap", maxHeight: 72, overflow: "hidden" }}>
+               {parts.map((part, i) => {
+                  const kind = part.title ? typeLabel[part.title.type] || "" : part.playlist ? "Плейлист" : "";
+                  return (
+                     <ButtonBase
+                        key={i}
+                        onClick={() => {
+                           if (part.title && onOpenTitle) onOpenTitle(part.title.key);
+                           else if (part.time !== null && onSeek) onSeek(part.time);
+                        }}
+                        title={[part.label, kind].filter(Boolean).join(" · ")}
+                        sx={{ flex: "none", maxWidth: 1, gap: 0.75, height: 32, px: 1, borderRadius: "4px", fontSize: 13, fontWeight: 600, bgcolor: alpha("#fff", 0.1), "&:hover": { bgcolor: alpha("#fff", 0.18) } }}
+                     >
+                        {part.time !== null && (
+                           <Box
+                              component="span"
+                              role="button"
+                              onClick={(e) => {
+                                 if (!onSeek) return;
+                                 e.stopPropagation();
+                                 onSeek(part.time);
+                              }}
+                              sx={{ fontFamily: font.mono, color: "primary.light", fontSize: 12 }}
+                           >
+                              {formatTime(part.time)}
+                           </Box>
+                        )}
+                        <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                           {part.label}
+                        </Box>
+                        {kind && (
+                           <Box component="span" sx={{ color: alpha("#fff", 0.5), fontWeight: 500, fontSize: 12 }}>
+                              {kind}
+                           </Box>
+                        )}
+                     </ButtonBase>
+                  );
+               })}
+            </Stack>
+         </Box>
+      );
+   }
 
    return (
       <Box sx={sx}>

@@ -11,6 +11,9 @@
  *   /api/kp-search?q=пацаны         поиск на Кинопоиске для аукциона («Где смотреть») — ключ KP_TOKEN остаётся
  *                                   на компьютере, в браузер не попадает
  *   /api/sheet                      забрать правки из Google Таблицы (SHEET_URL в .env) без перезапуска
+ *   /api/sheet-push   (POST)        правки с сайта (база /app/base, «Править» в карточке) → в Google Таблицу через
+ *                                   Apps Script (SHEET_SYNC_URL и SHEET_SYNC_SECRET в .env, скрипт — lite/tools/sheet-sync.gs),
+ *                                   потом забирает таблицу обратно и пересобирает данные app
  *
  * Что делает при запуске:
  *   — в первый раз сам ставит пакеты для app (npm install в папке app, нужен интернет);
@@ -139,6 +142,7 @@ async function handle(req, res) {
    if (pathname === "/api/vote") return sendVote(res);
    if (pathname === "/api/kp-search") return sendKpSearch(res, url.searchParams.get("q") || "");
    if (pathname === "/api/sheet") return sendSheet(res);
+   if (pathname === "/api/sheet-push") return pushSheet(req, res);
 
    // Корень → lite. #адрес браузер сохранит сам (старые ссылки /#streams/…, /#auction)
    if (pathname === "/" || pathname === "/index.html" || pathname === "/lite") return redirect(res, "/lite/" + url.search);
@@ -274,6 +278,40 @@ function sendSheet(res) {
    const ok = pullSheet();
    if (vite) syncAppData();
    send(res, ok ? 200 : 502, ok ? "Готово: правки из таблицы забраны. Обнови страницу сайта." : "Таблица не скачалась — подробности в окне npm start.");
+}
+
+// /api/sheet-push: правки с сайта → Apps Script → таблица; затем забрать таблицу и пересобрать данные app
+async function pushSheet(req, res) {
+   const json = (status, body) => {
+      res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(JSON.stringify(body));
+   };
+   if (req.method !== "POST") return json(405, { ok: false, error: "Нужен POST" });
+   if (!env.SHEET_SYNC_URL) return json(404, { ok: false, needSetup: true, error: "Нет SHEET_SYNC_URL в .env — подключи Apps Script (lite/tools/sheet-sync.gs) или впиши адрес в базе на сайте." });
+   let body;
+   try {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+   } catch {
+      return json(400, { ok: false, error: "Плохой JSON" });
+   }
+   try {
+      const response = await fetch(env.SHEET_SYNC_URL, {
+         method: "POST",
+         headers: { "Content-Type": "text/plain;charset=utf-8" },
+         body: JSON.stringify({ updates: body.updates || [], appends: body.appends || [], secret: env.SHEET_SYNC_SECRET || "" }),
+         redirect: "follow",
+      });
+      const result = await response.json();
+      if (!result.ok) return json(502, { ok: false, error: result.error || "Таблица не приняла правки" });
+      console.log(`Google Таблица: записал правки с сайта (ячеек: ${result.updated || 0}, новых строк: ${(result.appended || []).length}) — забираю обратно…`);
+      const pulled = (env.SHEET_URL || env.SHEET_CSV_URL) && pullSheet();
+      if (pulled && vite) syncAppData();
+      json(200, { ...result, ok: true, pulled: Boolean(pulled) });
+   } catch (error) {
+      json(502, { ok: false, error: "Apps Script не ответил: " + error.message });
+   }
 }
 
 // app — после пересборки данных в конце. На лимите API (200 запросов в сутки) остановится и продолжит при следующем запуске.

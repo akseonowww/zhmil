@@ -17,8 +17,10 @@
  *   Серии          — «4: 1-3» (сезон: серии) или «1-3»
  *   С, По          — начало и конец куска в записи: 1:23:45 или 23:45
  *   Ещё источники  — ссылки через пробел или с новой строки: нарезки, перезаливы, реакции на YouTube.
- *                    Перед ссылкой можно написать ник: «Маркин https://youtu.be/…» — на сайте будет значок YouTube и «Маркин»
+ *                    Перед ссылкой можно написать ник: «Маркин https://youtu.be/…» — на сайте будет значок YouTube и «Маркин».
+ *                    И метку: «чистая Маркин https://…» — чистая (без донатов и не по теме), полная, нарезка, перезалив
  *   Ж              — оценка Жмиля
+ *   Предупреждения — для заставки перед просмотром: «мат, курение, эротика, иноагент» (через запятую)
  *   Скрыть         — галочка: кусок не показывать
  *   Заметка        — для себя, на сайт не идёт
  *
@@ -132,6 +134,8 @@ window.SheetCatalog = (function () {
    }
 
    // «Маркин https://youtu.be/… https://rutube.ru/…» → [{ url, name: "Маркин" }, { url }]: слова перед ссылкой — её подпись
+   // Метки источника: «чистая Маркин https://…» → { label: "чистая", name: "Маркин", url }
+   const SOURCE_LABELS = ["чистая", "чистый", "полная", "полный", "нарезка", "перезалив", "монтаж", "оригинал"];
    function sources(text) {
       const result = [];
       let words = [];
@@ -140,7 +144,12 @@ window.SheetCatalog = (function () {
          .filter(Boolean)
          .forEach((part) => {
             if (/^https?:\/\//i.test(part)) {
-               result.push(words.length ? { url: part, name: words.join(" ") } : { url: part });
+               const item = { url: part };
+               const label = words.filter((w) => SOURCE_LABELS.includes(w.toLowerCase().replace(/[()[\]:]/g, "")));
+               const name = words.filter((w) => !label.includes(w));
+               if (name.length) item.name = name.join(" ");
+               if (label.length) item.label = label.map((w) => w.toLowerCase().replace(/[()[\]:]/g, "")).join(", ");
+               result.push(item);
                words = [];
             } else if (!/^[|/—–-]+$/.test(part)) words.push(part);
          });
@@ -242,6 +251,8 @@ window.SheetCatalog = (function () {
       if (row.e != null) item.end = row.e;
       if (row.src && row.src.length) item.sources = row.src.map((src) => (typeof src === "string" ? { url: src } : src));
       if (row.r != null) item.rating = row.r;
+      if (row.warn) item.warn = row.warn; // «мат, курение» — для заставки перед просмотром
+      if (row.row) item.row = row.row; // номер строки в таблице — для правок с сайта
       // Тайтл не с Кинопоиска: IMDb / Кинориум и то, что вписано вручную
       if (row.imdb) item.imdb = row.imdb;
       if (row.kin) item.kinorium = row.kin;

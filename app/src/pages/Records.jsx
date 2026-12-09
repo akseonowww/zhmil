@@ -100,7 +100,7 @@ export default function Records({ streamer, data, route, scope = "" }) {
                panel={
                   openId && (
                      <Suspense fallback={<PageLoader sx={{ minHeight: 240 }} />}>
-                        <StreamPanel key={openId} streamId={openId} data={data} scope={scope} onClose={() => setOpenId("")} />
+                        <StreamPanel key={openId} streamId={openId} data={data} scope={scope} streamer={streamer} onClose={() => setOpenId("")} />
                      </Suspense>
                   )
                }

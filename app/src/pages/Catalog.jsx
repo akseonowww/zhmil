@@ -1,28 +1,54 @@
 /*
- * Каталог: в одном ряду КАТАЛОГ · Всё / Моё / Другие · поиск (подсказки под полем, как в Apple TV — Enter ищет всё).
- *   Всё — каталог Жмиля (основного стримера), Моё — закладки и история, Другие — каталоги других стримеров.
- * Ниже — большая карусель последних работ, ряды Кино / Жанры / Аниме / Игры / Плейлисты (квадраты) / Записи стримов.
+ * Каталог — как приложение Кинопоиска:
+ *   шапка с вкладками «Всё · Моё · Другие · 🔍» лежит поверх большого слайдера (components/Hero.jsx),
+ *   под ним — счётчики (сколько видео, тайтлов, кусков, источников) и ряды:
+ *   Продолжить просмотр · Топ-10 за месяц · Новинки · Франшизы · Кино · Хронологии · Аниме · Жанры ·
+ *   Сериалы и мульты · Игры · Плейлисты · Записи стримов.
+ *   Всё — каталог основного стримера, Моё — закладки, плейлисты, свои хронологии и история, Другие — другие стримеры.
  *
  * Адреса (схема — lib/router.js): /app/cat, /app/cat/@Жмиль, …/p/дудь (плейлист), …/g (все игры),
- * фильтры — ?tag=аниме&q=…&type=film&mode=mine. Нажал на обложку или превью — блок открывается прямо
- * под этим рядом (в сетке — под строкой), а адрес меняется на …/707636 (…/g/мафия-2, …/s/<запись>).
- * По такой ссылке блок открывается вверху каталога. Пока блок открыт, список под ним — прежний.
+ * фильтры — ?tag=аниме&q=…&type=film&mode=mine. Нажал на обложку — на компьютере блок открывается прямо
+ * под этим рядом (в сетке — под строкой), на телефоне — листом снизу, как в Android. Адрес меняется на
+ * …/707636 (…/g/мафия-2, …/s/<запись>). По такой ссылке блок открывается вверху каталога.
  */
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { alpha } from "@mui/material/styles";
-import { DisplayTitle, Segmented, Row, PosterTile, StreamTile, GenreTile, PlaylistTile, Btn, Rating, Loader, EmptyState, InlineGrid, StreamerAvatar, LinkIcon, color, font, radius, typeLabel } from "../kit";
-import CatalogSearch from "../components/CatalogSearch.jsx";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { alpha, useTheme } from "@mui/material/styles";
+import {
+   DisplayTitle,
+   Row,
+   PosterTile,
+   StreamTile,
+   GenreTile,
+   PlaylistTile,
+   TopTile,
+   FranchiseTile,
+   ChronoTile,
+   Btn,
+   Loader,
+   EmptyState,
+   InlineGrid,
+   StreamerAvatar,
+   LinkIcon,
+   color,
+   font,
+   radius,
+   typeLabel,
+} from "../kit";
+import Hero, { CatalogStats } from "../components/Hero.jsx";
+import Sheet from "../components/Sheet.jsx";
 import { historyByDay } from "./History.jsx";
-import { useStore, KEYS, MEDIA_STATUSES, listsOf } from "../lib/store.js";
-import { navigate, parseRoute, catHref, titleHref, streamHref, playlistHref, href } from "../lib/router.js";
+import { useStore, KEYS, MEDIA_STATUSES, listsOf, createChrono } from "../lib/store.js";
+import { navigate, parseRoute, catHref, titleHref, streamHref, playlistHref, href, chronoHref, franchiseHref } from "../lib/router.js";
 import CatLinks from "../lib/links.js";
 import { simplify, count, formatDate } from "../lib/format.js";
-import { heroImage, useStreamerData } from "../lib/data.js";
+import { useStreamerData } from "../lib/data.js";
+import { useCatalog, chronologySpan } from "../lib/catalog.js";
 import { gsap, useGSAP, reveal, revealOnScroll, reducedMotion } from "../lib/gsap.js";
-import { RiCloseLine, RiArrowLeftSLine, RiArrowRightSLine } from "../lib/icons.js";
+import { RiCloseLine, RiFlashlightFill, RiAddLine, RiRoadMapLine } from "../lib/icons.js";
 
 const byLastDate = (a, b) => String(b.lastDate || "").localeCompare(String(a.lastDate || ""));
 
@@ -33,15 +59,26 @@ const StreamPanel = lazy(() => import("../components/StreamPanel.jsx"));
 // Обычный клик открывает блок; Ctrl/⌘/Shift-клик и средняя кнопка — ссылка в новой вкладке, как обычно
 const plainClick = (e) => !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0);
 
+// Слайды главного слайдера: свежие фильмы, аниме и сериалы, у которых есть большой кадр
+function heroTitles(titles) {
+   const sorted = titles.filter((t) => t.type !== "game").sort(byLastDate);
+   const withBackdrop = sorted.filter((t) => t.backdrop);
+   const rest = sorted.filter((t) => !t.backdrop && t.watch.some((w) => w.stream.image));
+   return withBackdrop.concat(rest).slice(0, 8);
+}
+
 export default function Catalog({ streamer, streamers, data, route, scope = "", playlists = [] }) {
    const root = useRef(null);
+   const theme = useTheme();
+   const mobile = useMediaQuery(theme.breakpoints.down("md"));
    const statuses = useStore(KEYS.status);
    const history = useStore(KEYS.history);
    const positions = useStore(KEYS.watch);
+   const cat = useCatalog(data, { playlists });
 
    // Адрес блока (фильм, игра, запись) или списка. Пока блок открыт, список берём из прошлого адреса списка
-   const cat = route.cat || { kind: "catalog", slugs: [] };
-   const panelKind = cat.kind === "title" || cat.kind === "game" || cat.kind === "stream";
+   const catRoute = route.cat || { kind: "catalog", slugs: [] };
+   const panelKind = catRoute.kind === "title" || catRoute.kind === "game" || catRoute.kind === "stream";
    const listUrl = useRef(null);
    if (!panelKind) listUrl.current = window.location.pathname + window.location.search;
    const listHref = () => listUrl.current || catHref(scope, { kind: "catalog" });
@@ -77,34 +114,34 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
    const [open, setOpen] = useState(null);
 
    // Адрес → блок: по ссылке — вверху каталога; открытый кликом — остаётся под своим рядом
-   const routeKey = cat.kind + "|" + cat.id + "|" + CatLinks.formatEpisode(cat.episode) + "|" + (cat.time || "");
+   const routeKey = catRoute.kind + "|" + catRoute.id + "|" + CatLinks.formatEpisode(catRoute.episode) + "|" + (catRoute.time || "");
    useEffect(() => {
       if (!data) return;
-      if (cat.kind === "title" || cat.kind === "game") {
-         const title = CatLinks.matchTitle(data.titles, cat.id, cat.kind);
+      if (catRoute.kind === "title" || catRoute.kind === "game") {
+         const title = CatLinks.matchTitle(data.titles, catRoute.id, catRoute.kind);
          if (!title) {
             navigate(listHref(), { replace: true }); // нет такого — просто каталог
             return;
          }
          setOpen((current) =>
-            current && current.kind === "title" && current.key === title.key ? current : { kind: "title", key: title.key, row: "link", episode: cat.episode }
+            current && current.kind === "title" && current.key === title.key ? current : { kind: "title", key: title.key, row: "link", episode: catRoute.episode }
          );
          // Адрес по правилам: имя → id Кинопоиска, S02E24 → s2e24
-         const canonical = titleHref(scope, title, cat.episode);
+         const canonical = titleHref(scope, title, catRoute.episode);
          if (decodeURI(window.location.pathname + window.location.search) !== decodeURI(canonical)) navigate(canonical, { replace: true });
-      } else if (cat.kind === "stream") {
-         setOpen((current) => (current && current.kind === "stream" && current.key === cat.id ? current : { kind: "stream", key: cat.id, row: "link", time: cat.time }));
+      } else if (catRoute.kind === "stream") {
+         setOpen((current) => (current && current.kind === "stream" && current.key === catRoute.id ? current : { kind: "stream", key: catRoute.id, row: "link", time: catRoute.time }));
       } else {
          setOpen(null);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [data, routeKey]);
 
-   // Повторный клик по той же обложке закрывает блок
-   const select = (kind, key, row) => {
+   // Повторный клик по той же обложке закрывает блок. extra.play — открыли «Смотреть»: сразу заставка и видео
+   const select = (kind, key, row, extra = {}) => {
       const same = open && open.kind === kind && open.key === key && open.row === row;
-      if (same) return close();
-      setOpen({ kind, key, row });
+      if (same && !extra.play) return close();
+      setOpen({ kind, key, row, ...extra });
       if (kind === "title") navigate(titleHref(scope, data.titleByKey.get(key) || key), { replace: true });
       else navigate(streamHref(scope, key), { replace: true, state: { view: "catalog" } });
    };
@@ -112,7 +149,6 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
       setOpen(null);
       navigate(listHref(), { replace: true });
    };
-
 
    const filtering = Boolean(q || tag || type || status || playlist);
    const progressOf = useMemo(() => {
@@ -149,10 +185,11 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
    useGSAP(() => data && reveal("[data-reveal]", { y: 16, stagger: 0.04 }), { scope: root, dependencies: [Boolean(data), filtering, mode] });
    useGSAP(() => filtered && revealOnScroll("[data-grid] [data-card]"), { scope: root, dependencies: [filtered] });
 
-   if (!data) return <Loader />;
+   if (!data || !cat) return <Loader />;
 
    const libraryKeys = Object.keys(statuses).filter((k) => k.startsWith("title:") && data.titleByKey.has(k.slice(6)));
    const isOpen = (kind, key, row) => Boolean(open && open.kind === kind && open.key === key && open.row === row);
+   const showHero = !filtering && section === "all" && data.titles.length > 0;
 
    // Обложка тайтла в ряду row
    const poster = (row) => (title) => (
@@ -190,17 +227,21 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
       />
    );
 
-   // Блок под рядом row (или null, если открыт не здесь)
-   const panelFor = (row) => {
-      if (!open || open.row !== row) return null;
-      return (
-         <Suspense fallback={<Loader sx={{ minHeight: 240 }} />}>
+   // hero — карточка на месте главного слайдера (открыли из слайдера или по ссылке)
+   const panelContent = (hero = false) =>
+      open && (
+         <Suspense fallback={<Loader sx={{ minHeight: hero ? "70vh" : 240 }} />}>
             {open.kind === "title" ? (
                <TitlePanel
+                  key={open.key + (open.play ? ":play" : "")}
                   titleKey={open.key}
                   data={data}
+                  cat={cat}
+                  scope={scope}
                   streamer={streamer}
                   streamers={streamers}
+                  hero={hero}
+                  autoPlay={Boolean(open.play)}
                   onClose={close}
                   initialEpisode={open.episode}
                   onEpisode={(episode) => navigate(titleHref(scope, data.titleByKey.get(open.key), episode), { replace: true })}
@@ -211,48 +252,52 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
                   streamId={open.key}
                   start={open.time}
                   data={data}
+                  cat={cat}
                   scope={scope}
+                  streamer={streamer}
                   playlists={playlists}
+                  hero={hero}
                   onClose={close}
-                  onOpenTitle={(key) => select("title", key, row)}
+                  onOpenTitle={(key) => select("title", key, hero ? "featured" : open.row)}
                />
             )}
          </Suspense>
       );
-   };
-   const shelf = { poster, streamTile, panelFor, scope, playlists };
+
+   // Открыли из слайдера или по ссылке — карточка раскрывается прямо на месте слайдера (одним блоком, не вторым ниже)
+   const heroCard = showHero && !mobile && open && (open.row === "featured" || open.row === "link");
+   // Блок под рядом row (или null, если открыт не здесь). На телефоне — всегда лист снизу
+   const panelFor = (row) => (!mobile && open && open.row === row && !(heroCard && (row === "featured" || row === "link")) ? panelContent() : null);
+   const shelf = { poster, streamTile, panelFor, scope, playlists, select, isOpen };
 
    return (
       <Box ref={root} sx={{ pb: 4 }}>
-         {/* ---------- шапка каталога: всё в один ряд ---------- */}
-         <Stack direction={{ xs: "column", md: "row" }} sx={{ px: "var(--page-pad)", pt: { xs: 3, md: 5 }, pb: 2.5, gap: { xs: 1.5, md: 3 }, alignItems: { md: "center" } }}>
-            <Box data-reveal sx={{ flex: "none" }}>
-               <DisplayTitle size={{ xs: 44, md: 48 }}>Каталог</DisplayTitle>
-            </Box>
-            <Segmented
-               value={section}
-               onChange={(value) => {
-                  setOpen(null);
-                  if (value === "all") navigate(catHref(mainId, { kind: "catalog" }));
-                  else if (value === "mine") navigate(catHref(mainId, { kind: "catalog", extra: { mode: "mine" } }));
-                  else navigate(catHref(mainId, { kind: "catalog", extra: { mode: "other" } }));
-               }}
-               options={[
-                  { value: "all", label: "Всё" },
-                  { value: "mine", label: "Моё" },
-                  { value: "other", label: "Другие", disabled: !streamers || streamers.length < 2 },
-               ]}
-            />
-            <CatalogSearch
-               data={data}
-               scope={scope}
-               playlists={playlists}
-               value={q}
-               onSubmit={(word) => updateList({ q: word })}
-               placeholder={`Поиск: ${count(data.streams.length, "запись", "записи", "записей")}, ${count(data.titles.length, "тайтл", "тайтла", "тайтлов")}`}
-               sx={{ flex: 1, maxWidth: { md: 560 }, ml: { md: "auto" } }}
-            />
-         </Stack>
+         {/* ---------- главный слайдер под шапкой ---------- */}
+         {showHero && (
+            <>
+               <HeroSwap swapKey={heroCard ? open.kind + ":" + open.key : "hero"}>
+                  {heroCard ? (
+                     panelContent(true)
+                  ) : (
+                     <Hero
+                        titles={heroTitles(data.titles)}
+                        cat={cat}
+                        streamer={streamer}
+                        scope={scope}
+                        onAbout={(key) => select("title", key, "featured")}
+                        onWatch={(key) => select("title", key, "featured", { play: true })}
+                     />
+                  )}
+               </HeroSwap>
+               <CatalogStats stats={cat.stats} sx={{ mt: heroCard ? { xs: 2, md: 3 } : { xs: -1, md: -4 }, mb: { xs: 3, md: 4 }, position: "relative", zIndex: 2 }} />
+               {panelFor("featured") && <Box sx={{ px: "var(--page-pad)", mb: { xs: 3, md: 4.5 } }}>{panelFor("featured")}</Box>}
+            </>
+         )}
+
+         {/* ---------- заголовок, когда слайдера нет ---------- */}
+         {!showHero && (
+            <PageHead section={section} q={q} filtering={filtering} cat={cat} />
+         )}
 
          {/* Другие: чей каталог открыт */}
          {section === "other" && scope && scope !== mainId && streamers && (
@@ -260,7 +305,7 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
                {streamers
                   .filter((s) => s.id !== mainId)
                   .map((s) => (
-                     <Btn key={s.id} size="sm" tone={scope === s.id ? "accent" : "soft"} href={catHref(s.id, { kind: "catalog" })} aria-current={scope === s.id ? "page" : undefined} startIcon={<StreamerAvatar streamer={s} size={22} />}>
+                     <Btn key={s.id} size="sm" tone={scope === s.id ? "accent" : "soft"} href={catHref(s.id, { kind: "catalog" })} aria-current={scope === s.id ? "page" : undefined} startIcon={<StreamerAvatar streamer={s} size={22} />} sx={{ borderRadius: "6px" }}>
                         {s.name}
                      </Btn>
                   ))}
@@ -275,16 +320,16 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
             <Stack direction="row" data-reveal sx={{ px: "var(--page-pad)", mb: 3, gap: 2, alignItems: "flex-end", flexWrap: "wrap" }}>
                <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography sx={{ color: color.muted, fontSize: 13, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Жанр</Typography>
-                  <DisplayTitle component="h2" size={{ xs: 44, md: 72 }}>
+                  <DisplayTitle component="h2" size={{ xs: 36, md: 48 }}>
                      {tag}
                   </DisplayTitle>
                   {filtered && (
                      <Typography sx={{ color: color.muted, mt: 0.75 }}>
-                        {[filtered.titles.length && count(filtered.titles.length, "тайтл", "тайтла", "тайтлов"), filtered.streams.length && count(filtered.streams.length, "запись", "записи", "записей")].filter(Boolean).join(" · ")}
+                        {[filtered.titles.length && count(filtered.titles.length, "тайтл", "тайтла", "тайтлов"), filtered.streams.length && count(filtered.streams.length, "видео", "видео", "видео")].filter(Boolean).join(" · ")}
                      </Typography>
                   )}
                </Box>
-               <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })}>
+               <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })} sx={{ borderRadius: "6px" }}>
                   ← Каталог
                </Btn>
             </Stack>
@@ -293,14 +338,14 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
          {filtering && !(tag && !q && !playlist && !type && !status) && (
             <Stack direction="row" sx={{ px: "var(--page-pad)", gap: 1, flexWrap: "wrap", mb: 2 }}>
                {(playlist || listCat.kind === "games") && (
-                  <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })}>
+                  <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })} sx={{ borderRadius: "6px" }}>
                      ← Каталог
                   </Btn>
                )}
                {[q && ["q", `«${q}»`], tag && ["tag", tag], type && listCat.kind !== "games" && ["type", typeLabel[type] || type], status && ["status", (MEDIA_STATUSES.find((s) => s.id === status) || {}).label]]
                   .filter(Boolean)
                   .map(([key, label]) => (
-                     <Btn key={key} size="sm" tone="soft" endIcon={<RiCloseLine size={16} />} onClick={() => updateList({ [key]: "" })}>
+                     <Btn key={key} size="sm" tone="soft" endIcon={<RiCloseLine size={16} />} onClick={() => updateList({ [key]: "" })} sx={{ borderRadius: "6px" }}>
                         {label}
                      </Btn>
                   ))}
@@ -308,30 +353,19 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
          )}
 
          {/* ---------- открыто по ссылке ---------- */}
-         {open && open.row === "link" && <Box sx={{ px: "var(--page-pad)", mb: { xs: 3, md: 4.5 } }}>{panelFor("link")}</Box>}
+         {panelFor("link") && <Box sx={{ px: "var(--page-pad)", mb: { xs: 3, md: 4.5 } }}>{panelFor("link")}</Box>}
 
          {/* ---------- у стримера пока пусто ---------- */}
-         {!filtering && mode !== "mine" && mode !== "other" && !data.streams.length && !data.titles.length && (
+         {!filtering && section !== "mine" && mode !== "other" && !data.streams.length && !data.titles.length && (
             <EmptyState title="Записей пока нет">
                Каталог появится, когда записи соберутся: lite/tools/script.js на канале VK Видео → файл из lite/data/streamers.js → npm start (или npm run sync).
             </EmptyState>
          )}
 
          {/* ---------- витрина ---------- */}
-         {!filtering && mode !== "mine" && mode !== "other" && (data.streams.length > 0 || data.titles.length > 0) && (
-            <>
-               <Featured
-                  titles={data.titles.filter((t) => t.type === "anime" || t.type === "film").sort(byLastDate).slice(0, 10)}
-                  streamer={streamer}
-                  scope={scope}
-                  onOpen={(key) => select("title", key, "featured")}
-               />
-               {open && open.row === "featured" && <Box sx={{ px: "var(--page-pad)", mt: { xs: -1, md: -2 }, mb: { xs: 3, md: 4.5 } }}>{panelFor("featured")}</Box>}
-               <Shelves data={data} streamer={streamer} shelf={shelf} history={history} />
-            </>
-         )}
+         {!filtering && section !== "mine" && mode !== "other" && (data.streams.length > 0 || data.titles.length > 0) && <Shelves data={data} cat={cat} streamer={streamer} shelf={shelf} history={history} />}
 
-         {!filtering && mode === "mine" && <Mine data={data} shelf={shelf} libraryKeys={libraryKeys} statuses={statuses} history={history} />}
+         {!filtering && mode === "mine" && <Mine data={data} cat={cat} shelf={shelf} libraryKeys={libraryKeys} statuses={statuses} history={history} />}
 
          {!filtering && mode === "other" && <OtherStreamers streamers={(streamers || []).filter((s) => s.id !== mainId)} />}
 
@@ -343,7 +377,7 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
                      data-grid
                      active={open && open.row === "results" ? filtered.titles.findIndex((t) => t.key === open.key) : -1}
                      panel={panelFor("results")}
-                     sx={{ gridTemplateColumns: { xs: "repeat(auto-fill, minmax(112px, 1fr))", md: "repeat(auto-fill, minmax(196px, 1fr))" }, gap: { xs: 1.5, md: 2 }, mb: 5 }}
+                     sx={{ gridTemplateColumns: { xs: "repeat(auto-fill, minmax(104px, 1fr))", sm: "repeat(auto-fill, minmax(140px, 1fr))", md: "repeat(auto-fill, minmax(180px, 1fr))" }, gap: { xs: 1.25, md: 2 }, mb: 5 }}
                   >
                      {filtered.titles.map((title) => (
                         <Box key={title.key} sx={{ "& > a": { width: "100% !important" } }}>
@@ -355,7 +389,7 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
                {filtered.streams.length > 0 && (
                   <>
                      <Typography component="h2" sx={{ fontSize: 24, fontWeight: 700, mb: 1.5 }}>
-                        Записи стримов <Box component="span" sx={{ color: color.muted, fontSize: 15, fontWeight: 400 }}>{filtered.streams.length}</Box>
+                        Видео <Box component="span" sx={{ color: color.muted, fontSize: 15, fontWeight: 400 }}>{filtered.streams.length}</Box>
                      </Typography>
                      <InlineGrid
                         data-grid
@@ -370,6 +404,289 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
                {!filtered.titles.length && !filtered.streams.length && <EmptyState title="Ничего не нашлось">Попробуй другое слово или сбрось фильтры.</EmptyState>}
             </Box>
          )}
+
+         {/* ---------- телефон: карточка листом снизу ---------- */}
+         {mobile && (
+            <Sheet open={Boolean(open)} onClose={close} label={open ? "Карточка" : ""}>
+               {panelContent()}
+            </Sheet>
+         )}
+      </Box>
+   );
+}
+
+/*
+ * Слайдер ⇄ карточка на его месте: высота плавно перетекает (слайдер высокий, карточка компактная),
+ * новое содержимое проявляется. Заезжает под шапку, как сам слайдер.
+ */
+function HeroSwap({ swapKey, children }) {
+   const box = useRef(null);
+   const last = useRef({ key: swapKey, height: 0 });
+   useLayoutEffect(() => {
+      const el = box.current;
+      if (!el) return;
+      const height = el.offsetHeight;
+      const prev = last.current;
+      last.current = { key: swapKey, height };
+      if (prev.key === swapKey || !prev.height || reducedMotion()) return;
+      gsap.fromTo(el, { height: prev.height }, { height, duration: 0.65, ease: "power3.inOut", clearProps: "height" });
+      if (el.firstElementChild) gsap.fromTo(el.firstElementChild, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.55, ease: "power1.out", clearProps: "opacity,visibility" });
+      if (window.scrollY > 4) window.scrollTo({ top: 0, behavior: "smooth" });
+   });
+   return (
+      <Box ref={box} sx={{ position: "relative", overflow: "hidden", mt: "calc(-1 * var(--header-h))", "& > *": { mt: "0 !important" } }}>
+         {children}
+      </Box>
+   );
+}
+
+// ---------------- заголовок без слайдера: Моё, Другие, поиск — коротко, в одну строку ----------------
+
+function PageHead({ section, q, filtering, cat }) {
+   const heading = q ? `«${q}»` : section === "mine" ? "Моё" : section === "other" ? "Другие" : filtering ? "" : "Каталог";
+   const note =
+      section === "mine"
+         ? "плейлисты, хронологии, закладки и история — в этом браузере"
+         : section === "other"
+           ? "каталоги других стримеров"
+           : q
+             ? "поиск по каталогу"
+             : `${count(cat.stats.videos, "видео", "видео", "видео")} · ${count(cat.stats.titles, "тайтл", "тайтла", "тайтлов")}`;
+   if (!heading) return <Box sx={{ height: { xs: 12, md: 24 } }} />;
+   return (
+      <Stack direction="row" data-reveal sx={{ px: "var(--page-pad)", pt: { xs: 2, md: 3.5 }, pb: 2, gap: 1.5, alignItems: "baseline", flexWrap: "wrap" }}>
+         <Typography component="h1" sx={{ fontSize: { xs: 22, md: 26 }, fontWeight: 800, letterSpacing: "-0.01em", lineHeight: 1.1 }}>
+            {heading}
+         </Typography>
+         <Typography sx={{ color: color.muted, fontSize: 14 }}>{note}</Typography>
+      </Stack>
+   );
+}
+
+// ---------------- ряды витрины ----------------
+
+function Shelves({ data, cat, streamer, shelf, history }) {
+   const { poster, streamTile, panelFor, scope, playlists, select, isOpen } = shelf;
+   const sorted = useMemo(() => data.titles.slice().sort(byLastDate), [data]);
+   const fresh = sorted.filter((t) => t.type !== "game").slice(0, 20);
+   const films = sorted.filter((t) => t.type === "film");
+   const anime = sorted.filter((t) => t.type === "anime");
+   const other = sorted.filter((t) => t.type === "series" || t.type === "cartoon" || t.type === "animated");
+   const games = sorted.filter((t) => t.type === "game");
+   // Плейлисты с записями: квадратные обложки (персоны — тоже плейлисты)
+   const lists = useMemo(
+      () =>
+         playlists
+            .map((p) => ({ playlist: p, count: data.streams.filter((s) => CatLinks.chainHas([p], { tags: s.tags, text: s.text })).length }))
+            .filter((x) => x.count > 0),
+      [playlists, data]
+   );
+   const genres = data.tags.filter((t) => t.group !== "people");
+   // История по дням: «Сегодня», «Вчера», «2 декабря» — подпись перед записями каждого дня
+   const days = useMemo(() => historyByDay(history, data), [history, data]);
+   const top = cat.top;
+   let shown = 0;
+
+   return (
+      <>
+         {days.length > 0 && (
+            <Row title="Продолжить просмотр" count={days.reduce((n, d) => n + d.items.length, 0)} href={href(scope || streamer.id, "history")} panel={panelFor("history")}>
+               {days.flatMap((day) => {
+                  if (shown >= 16) return [];
+                  const items = day.items.slice(0, 16 - shown);
+                  shown += items.length;
+                  return [<DayLabel key={"day:" + day.label}>{day.label}</DayLabel>, ...items.map(({ stream }) => streamTile("history")(stream))];
+               })}
+            </Row>
+         )}
+         {top.titles.length > 2 && (
+            <Row
+               title={
+                  <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
+                     <Box component="span" sx={{ color: "primary.main", display: "inline-flex" }}>
+                        <RiFlashlightFill size={22} />
+                     </Box>
+                     Топ-10
+                  </Box>
+               }
+               count={top.label}
+               gap={2.5}
+               panel={panelFor("top")}
+            >
+               {top.titles.map((t, i) => (
+                  <TopTile
+                     key={t.key}
+                     rank={i + 1}
+                     title={t}
+                     href={titleHref(scope, t)}
+                     active={isOpen("title", t.key, "top")}
+                     onClick={(e) => {
+                        if (!plainClick(e)) return;
+                        e.preventDefault();
+                        select("title", t.key, "top");
+                     }}
+                  />
+               ))}
+            </Row>
+         )}
+         {fresh.length > 0 && (
+            <Row title="Новинки на стримах" panel={panelFor("fresh")}>
+               {fresh.map(poster("fresh"))}
+            </Row>
+         )}
+         {cat.franchises.length > 0 && (
+            <Row title="Франшизы" count={cat.franchises.length} gap={2}>
+               {cat.franchises.map((f) => (
+                  <FranchiseTile key={f.key} franchise={f} href={franchiseHref(f.key)} />
+               ))}
+            </Row>
+         )}
+         {films.length > 0 && (
+            <Row title="Кино" count={films.length} href={catHref(scope, { kind: "catalog", extra: { type: "film" } })} panel={panelFor("films")}>
+               {films.slice(0, 40).map(poster("films"))}
+            </Row>
+         )}
+         {cat.chronologies.length > 0 && (
+            <Row title="Хронологии" count={cat.chronologies.length} gap={2}>
+               {cat.chronologies.map((c) => (
+                  <ChronoTile key={c.id} chrono={c} span={chronologySpan(c)} href={chronoHref(c.id)} />
+               ))}
+            </Row>
+         )}
+         {anime.length > 0 && (
+            <Row title="Аниме" count={anime.length} href={catHref(scope, { kind: "catalog", extra: { type: "anime" } })} panel={panelFor("anime")}>
+               {anime.slice(0, 40).map(poster("anime"))}
+            </Row>
+         )}
+         {genres.length > 0 && (
+            <Row title="Жанры">
+               {genres.map((g, i) => (
+                  <GenreTile
+                     key={g.name}
+                     name={g.name}
+                     count={g.count}
+                     index={i}
+                     onClick={() => {
+                        // Жанр — отдельная страница: наверх и большой заголовок
+                        window.scrollTo({ top: 0, behavior: "instant" });
+                        navigate(catHref(scope, { kind: "catalog", tag: g.name.toLowerCase() }));
+                     }}
+                  />
+               ))}
+            </Row>
+         )}
+         {other.length > 0 && (
+            <Row title="Сериалы и мульты" count={other.length} panel={panelFor("other")}>
+               {other.map(poster("other"))}
+            </Row>
+         )}
+         {games.length > 0 && (
+            <Row title="Игры" count={games.length} href={catHref(scope, { kind: "games" })} panel={panelFor("games")}>
+               {games.map(poster("games"))}
+            </Row>
+         )}
+         {lists.length > 0 && (
+            <Row title="Плейлисты" count={lists.length}>
+               {lists.map(({ playlist, count: n }) => (
+                  <PlaylistTile key={playlist.slug} name={playlist.name} cover={playlist.cover} count={n} href={playlistHref(scope, playlist.slug)} />
+               ))}
+            </Row>
+         )}
+         <Row title="Записи стримов" count={data.streams.length} href={catHref(scope, { kind: "records" })} panel={panelFor("streams")}>
+            {data.streams.slice(0, 24).map((s) => streamTile("streams", { meta: (s.date || "").slice(0, 4) })(s))}
+         </Row>
+      </>
+   );
+}
+
+// ---------------- Моё ----------------
+
+function Mine({ data, cat, shelf, libraryKeys, statuses, history }) {
+   const { poster, streamTile, panelFor } = shelf;
+   const allLists = useStore(KEYS.lists);
+   // Свои плейлисты: «Смотреть позже» и созданные кнопкой «в плейлист» в карточке
+   const lists = listsOf(allLists)
+      .map((list) => ({
+         ...list,
+         entries: list.items
+            .map((item) => (item.startsWith("s:") ? { kind: "s", value: data.streamById.get(item.slice(2)) } : { kind: "t", value: data.titleByKey.get(item.slice(2)) }))
+            .filter((e) => e.value),
+      }))
+      .filter((list) => list.entries.length);
+   const opened = Object.entries(history)
+      .map(([id, v]) => ({ stream: data.streamById.get(id), at: (v && v.openedAt) || 0 }))
+      .filter((x) => x.stream)
+      .sort((a, b) => b.at - a.at);
+   const newChrono = () => navigate(chronoHref("my-" + createChrono("Моя хронология")) + "?edit=1");
+
+   return (
+      <>
+         {/* Свои хронологии: всегда видно, даже пустое — с кнопкой «Новая хронология» */}
+         <Row title="Мои хронологии" count={cat.mine.length || null} gap={2}>
+            <NewChronoTile onClick={newChrono} />
+            {cat.mine.map((c) => (
+               <ChronoTile key={c.id} chrono={c} span={chronologySpan(c)} href={chronoHref(c.id)} />
+            ))}
+         </Row>
+         {lists.map((list) => (
+            <Row key={list.id} title={list.name} count={list.entries.length} panel={panelFor("list-" + list.id)}>
+               {list.entries.map((e) => (e.kind === "s" ? streamTile("list-" + list.id)(e.value) : poster("list-" + list.id)(e.value)))}
+            </Row>
+         ))}
+         {MEDIA_STATUSES.map((s) => {
+            const list = libraryKeys.filter((k) => statuses[k] === s.id).map((k) => data.titleByKey.get(k.slice(6)));
+            return list.length ? (
+               <Row key={s.id} title={s.label} count={list.length} panel={panelFor("mine-" + s.id)}>
+                  {list.map(poster("mine-" + s.id))}
+               </Row>
+            ) : null;
+         })}
+         {opened.length > 0 && (
+            <Row title="Открывал" count={opened.length} href={href(data.streams[0] ? data.streams[0].streamer : "", "history")} panel={panelFor("opened")}>
+               {opened.slice(0, 30).map(({ stream }) => streamTile("opened")(stream))}
+            </Row>
+         )}
+         {!libraryKeys.length && !opened.length && !lists.length && (
+            <EmptyState title="Здесь будет твоё">Открой видео, нажми «в плейлист» или добавь тайтл в библиотеку — кнопки в карточке. Хронологию можно собрать из любых видео.</EmptyState>
+         )}
+      </>
+   );
+}
+
+// Плитка «+ Новая хронология» — как FAB в Android: крупная, с плюсом
+function NewChronoTile({ onClick }) {
+   return (
+      <Box
+         component="button"
+         type="button"
+         onClick={onClick}
+         data-card
+         sx={{
+            width: { xs: 280, md: 340 },
+            flex: "none",
+            aspectRatio: "16 / 10",
+            borderRadius: "8px",
+            border: `1.5px dashed ${alpha("#fff", 0.25)}`,
+            bgcolor: "transparent",
+            color: "#fff",
+            font: "inherit",
+            cursor: "pointer",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 1.25,
+            transition: "border-color .2s, background-color .2s",
+            "&:hover": { borderColor: "primary.main", bgcolor: alpha("#fff", 0.03) },
+         }}
+      >
+         <Box sx={{ width: 56, height: 56, borderRadius: "8px", display: "grid", placeItems: "center", bgcolor: "primary.main", boxShadow: (t) => `0 6px 20px ${alpha(t.palette.primary.main, 0.5)}` }}>
+            <RiAddLine size={30} />
+         </Box>
+         <Typography sx={{ fontWeight: 700, fontSize: 17 }}>Новая хронология</Typography>
+         <Typography sx={{ color: color.muted, fontSize: 13, display: "flex", alignItems: "center", gap: 0.5 }}>
+            <RiRoadMapLine size={14} /> видео по порядку событий
+         </Typography>
       </Box>
    );
 }
@@ -425,91 +742,6 @@ function PlaylistHead({ chain, scope, count: total, data }) {
             )}
          </Box>
       </Stack>
-   );
-}
-
-// ---------------- ряды витрины ----------------
-
-function Shelves({ data, streamer, shelf, history }) {
-   const { poster, streamTile, panelFor, scope, playlists } = shelf;
-   const sorted = useMemo(() => data.titles.slice().sort(byLastDate), [data]);
-   const films = sorted.filter((t) => t.type === "film");
-   const half = Math.ceil(films.length / 2);
-   const anime = sorted.filter((t) => t.type === "anime");
-   const other = sorted.filter((t) => t.type === "series" || t.type === "cartoon" || t.type === "animated");
-   const games = sorted.filter((t) => t.type === "game");
-   // Плейлисты с записями: квадратные обложки (персоны — тоже плейлисты)
-   const lists = useMemo(
-      () =>
-         playlists
-            .map((p) => ({ playlist: p, count: data.streams.filter((s) => CatLinks.chainHas([p], { tags: s.tags, text: s.text })).length }))
-            .filter((x) => x.count > 0),
-      [playlists, data]
-   );
-   const genres = data.tags.filter((t) => t.group !== "people");
-   // История по дням: «Сегодня», «Вчера», «2 декабря» — подпись перед записями каждого дня
-   const days = useMemo(() => historyByDay(history, data), [history, data]);
-   let shown = 0;
-
-   return (
-      <>
-         {days.length > 0 && (
-            <Row title="История просмотров" count={days.reduce((n, d) => n + d.items.length, 0)} href={href(scope || streamer.id, "history")} panel={panelFor("history")}>
-               {days.flatMap((day) => {
-                  if (shown >= 16) return [];
-                  const items = day.items.slice(0, 16 - shown);
-                  shown += items.length;
-                  return [<DayLabel key={"day:" + day.label}>{day.label}</DayLabel>, ...items.map(({ stream }) => streamTile("history")(stream))];
-               })}
-            </Row>
-         )}
-         {films.length > 0 && (
-            <Row title="Кино" href={catHref(scope, { kind: "catalog", extra: { type: "film" } })} panel={panelFor("films")}>
-               {films.slice(0, half).map(poster("films"))}
-            </Row>
-         )}
-         {films.length > 1 && (
-            <Row title="Кино · ещё" panel={panelFor("films-more")}>
-               {films.slice(half).map(poster("films-more"))}
-            </Row>
-         )}
-         {genres.length > 0 && (
-            <Row title="Жанры">
-               {genres.map((g, i) => (
-                  <GenreTile key={g.name} name={g.name} count={g.count} index={i} onClick={() => {
-                     // Жанр — отдельная страница: наверх и большой заголовок
-                     window.scrollTo({ top: 0, behavior: "instant" });
-                     navigate(catHref(scope, { kind: "catalog", tag: g.name.toLowerCase() }));
-                  }} />
-               ))}
-            </Row>
-         )}
-         {anime.length > 0 && (
-            <Row title="Аниме" href={catHref(scope, { kind: "catalog", extra: { type: "anime" } })} panel={panelFor("anime")}>
-               {anime.map(poster("anime"))}
-            </Row>
-         )}
-         {other.length > 0 && (
-            <Row title="Другие обзоры" panel={panelFor("other")}>
-               {other.map(poster("other"))}
-            </Row>
-         )}
-         {games.length > 0 && (
-            <Row title="Игры" count={games.length} href={catHref(scope, { kind: "games" })} panel={panelFor("games")}>
-               {games.map(poster("games"))}
-            </Row>
-         )}
-         {lists.length > 0 && (
-            <Row title="Плейлисты" count={lists.length}>
-               {lists.map(({ playlist, count: n }) => (
-                  <PlaylistTile key={playlist.slug} name={playlist.name} cover={playlist.cover} count={n} href={playlistHref(scope, playlist.slug)} />
-               ))}
-            </Row>
-         )}
-         <Row title="Записи стримов" count={data.streams.length} href={catHref(scope, { kind: "records" })} panel={panelFor("streams")}>
-            {data.streams.slice(0, 24).map((s) => streamTile("streams", { meta: (s.date || "").slice(0, 4) })(s))}
-         </Row>
-      </>
    );
 }
 
@@ -621,193 +853,3 @@ function OtherStreamer({ streamer }) {
    );
 }
 
-function Mine({ data, shelf, libraryKeys, statuses, history }) {
-   const { poster, streamTile, panelFor } = shelf;
-   const allLists = useStore(KEYS.lists);
-   // Свои плейлисты: «Смотреть позже» и созданные кнопкой «в плейлист» в карточке
-   const lists = listsOf(allLists)
-      .map((list) => ({
-         ...list,
-         entries: list.items
-            .map((item) => (item.startsWith("s:") ? { kind: "s", value: data.streamById.get(item.slice(2)) } : { kind: "t", value: data.titleByKey.get(item.slice(2)) }))
-            .filter((e) => e.value),
-      }))
-      .filter((list) => list.entries.length);
-   const opened = Object.entries(history)
-      .map(([id, v]) => ({ stream: data.streamById.get(id), at: (v && v.openedAt) || 0 }))
-      .filter((x) => x.stream)
-      .sort((a, b) => b.at - a.at);
-   if (!libraryKeys.length && !opened.length && !lists.length) {
-      return <EmptyState title="Здесь будет твоё">Открой запись, нажми «в плейлист» или добавь тайтл в библиотеку — кнопки в карточке.</EmptyState>;
-   }
-   return (
-      <>
-         {lists.map((list) => (
-            <Row key={list.id} title={list.name} count={list.entries.length} panel={panelFor("list-" + list.id)}>
-               {list.entries.map((e) => (e.kind === "s" ? streamTile("list-" + list.id)(e.value) : poster("list-" + list.id)(e.value)))}
-            </Row>
-         ))}
-         {MEDIA_STATUSES.map((s) => {
-            const list = libraryKeys.filter((k) => statuses[k] === s.id).map((k) => data.titleByKey.get(k.slice(6)));
-            return list.length ? (
-               <Row key={s.id} title={s.label} count={list.length} panel={panelFor("mine-" + s.id)}>
-                  {list.map(poster("mine-" + s.id))}
-               </Row>
-            ) : null;
-         })}
-         {opened.length > 0 && (
-            <Row title="Открывал" count={opened.length} panel={panelFor("opened")}>
-               {opened.slice(0, 30).map(({ stream }) => streamTile("opened")(stream))}
-            </Row>
-         )}
-      </>
-   );
-}
-
-// ---------------- большая карусель ----------------
-
-/*
- * Последние работы крупно: кадр со стрима (или фон с Кинопоиска), тип и год, название,
- * оценки и кнопка СМОТРЕТЬ. Листается сама раз в 7 секунд, пока не наведёшь мышь.
- */
-function Featured({ titles, streamer, scope, onOpen }) {
-   const track = useRef(null);
-   const [index, setIndex] = useState(0);
-   const paused = useRef(false);
-
-   const go = (next) => {
-      const el = track.current;
-      if (!el || !titles.length) return;
-      const target = (next + titles.length) % titles.length;
-      const slide = el.children[target];
-      if (slide) el.scrollTo({ left: slide.offsetLeft - el.offsetLeft, behavior: reducedMotion() ? "auto" : "smooth" });
-   };
-
-   useEffect(() => {
-      if (reducedMotion() || titles.length < 2) return;
-      const timer = setInterval(() => !paused.current && document.visibilityState === "visible" && go(index + 1), 7000);
-      return () => clearInterval(timer);
-   });
-
-   const onScroll = () => {
-      const el = track.current;
-      if (!el) return;
-      const slides = Array.from(el.children);
-      const center = el.scrollLeft + el.clientWidth / 2;
-      const nearest = slides.reduce((best, s, i) => (Math.abs(s.offsetLeft - el.offsetLeft + s.clientWidth / 2 - center) < Math.abs(slides[best].offsetLeft - el.offsetLeft + slides[best].clientWidth / 2 - center) ? i : best), 0);
-      if (nearest !== index) setIndex(nearest);
-   };
-
-   // Текст активного слайда выезжает заново
-   useGSAP(
-      () => {
-         if (reducedMotion() || !track.current) return;
-         const slide = track.current.children[index];
-         if (slide) gsap.from(slide.querySelectorAll("[data-copy]"), { autoAlpha: 0, y: 18, stagger: 0.06, duration: 0.6 });
-      },
-      { scope: track, dependencies: [index] }
-   );
-
-   if (!titles.length) return null;
-
-   const arrow = (direction) => (
-      <Box
-         component="button"
-         aria-label={direction < 0 ? "Назад" : "Вперёд"}
-         onClick={() => go(index + direction)}
-         sx={{
-            display: { xs: "none", md: "grid" },
-            placeItems: "center",
-            position: "absolute",
-            top: "calc(50% - 18px)",
-            [direction < 0 ? "left" : "right"]: 12,
-            zIndex: 3,
-            width: 36,
-            height: 36,
-            border: 0,
-            borderRadius: "50%",
-            bgcolor: alpha("#1a1a1a", 0.9),
-            color: "#fff",
-            cursor: "pointer",
-            "&:hover": { bgcolor: "#333" },
-         }}
-      >
-         {direction < 0 ? <RiArrowLeftSLine size={22} /> : <RiArrowRightSLine size={22} />}
-      </Box>
-   );
-
-   return (
-      <Box
-         data-reveal
-         sx={{ position: "relative", mb: { xs: 3, md: 5 } }}
-         onMouseEnter={() => (paused.current = true)}
-         onMouseLeave={() => (paused.current = false)}
-         onTouchStart={() => (paused.current = true)}
-      >
-         {arrow(-1)}
-         <Box ref={track} onScroll={onScroll} className="row-scroller" sx={{ gap: { xs: "10px !important", md: "0 !important" }, px: { md: "0 !important" } }}>
-            {titles.map((title) => {
-               const image = heroImage(title);
-               return (
-                  <Box
-                     key={title.key}
-                     component="a"
-                     href={titleHref(scope, title)}
-                     onClick={(e) => {
-                        if (!plainClick(e)) return;
-                        e.preventDefault();
-                        onOpen(title.key);
-                     }}
-                     sx={{
-                        position: "relative",
-                        width: { xs: "84vw", sm: "70vw", md: "100vw" },
-                        height: { xs: "min(118vw, 520px)", md: "min(62vh, 560px)" },
-                        borderRadius: { xs: `${radius.md}px`, md: 0 },
-                        overflow: "hidden",
-                        bgcolor: color.cover,
-                        color: "#fff",
-                        textDecoration: "none",
-                        display: "block",
-                     }}
-                  >
-                     {image ? (
-                        <Box component="img" src={image} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover" }} />
-                     ) : (
-                        <Box sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", fontFamily: font.display, fontSize: 64, color: alpha("#fff", 0.3), textTransform: "uppercase", textAlign: "center", p: 4 }}>{title.title}</Box>
-                     )}
-                     <Box sx={{ position: "absolute", inset: 0, background: { xs: "linear-gradient(0deg, rgba(0,0,0,.92) 10%, rgba(0,0,0,.2) 60%, transparent)", md: "linear-gradient(90deg, rgba(0,0,0,.92) 18%, rgba(0,0,0,.35) 55%, transparent 80%), linear-gradient(0deg, #000 0%, transparent 25%)" } }} />
-                     <Stack sx={{ position: "absolute", left: { xs: 16, md: "var(--page-pad)" }, right: 16, bottom: { xs: 18, md: 48 }, gap: 1.25, maxWidth: 560 }}>
-                        <Typography data-copy sx={{ fontSize: 13, fontWeight: 700, letterSpacing: "2px", textTransform: "uppercase", opacity: 0.8 }}>
-                           {[typeLabel[title.type], title.year].filter(Boolean).join(" · ")}
-                        </Typography>
-                        <DisplayTitle data-copy component="div" size={{ xs: 34, md: 56 }} sx={{ textShadow: "0 4px 30px rgba(0,0,0,.6)" }}>
-                           {title.title}
-                        </DisplayTitle>
-                        <Stack data-copy direction="row" sx={{ gap: 0.75 }}>
-                           <Rating kind={title.ratingFrom || "kp"} value={title.rating} sx={{ fontSize: 15 }} />
-                           <Rating kind="streamer" value={title.zhmilRating} letter={streamer.ratingLetter} sx={{ fontSize: 15 }} />
-                        </Stack>
-                        {(title.slogan || title.genres.length > 0) && (
-                           <Typography data-copy sx={{ color: alpha("#fff", 0.75), fontSize: 15 }} className="clamp-2">
-                              {title.slogan || title.genres.slice(0, 3).join(" · ")}
-                           </Typography>
-                        )}
-                        <Box data-copy>
-                           <Btn tone="accent" size="lg" component="span" sx={{ mt: 0.5, borderRadius: "7px" }}>
-                              Смотреть
-                           </Btn>
-                        </Box>
-                     </Stack>
-                  </Box>
-               );
-            })}
-         </Box>
-         {arrow(1)}
-         <Stack direction="row" sx={{ display: { xs: "none", md: "flex" }, position: "absolute", bottom: 20, right: "var(--page-pad)", gap: 0.75 }}>
-            {titles.map((t, i) => (
-               <Box key={t.key} component="button" aria-label={`Слайд ${i + 1}`} onClick={() => go(i)} sx={{ width: i === index ? 24 : 8, height: 8, p: 0, border: 0, borderRadius: 4, bgcolor: i === index ? "#fff" : alpha("#fff", 0.35), cursor: "pointer", transition: "all .3s" }} />
-            ))}
-         </Stack>
-      </Box>
-   );
-}

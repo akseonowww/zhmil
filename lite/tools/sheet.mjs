@@ -11,6 +11,9 @@
  *                                 открой файл, скопируй строки и вставь в конец таблицы
  *
  * Колонки и что в них писать — lite/js/sheet.js. Порядок колонок не важен, важны названия в первой строке.
+ * Ещё кладёт копию таблицы как есть (колонки и ячейки, без «Заметки») → lite/data/sheet-table.json:
+ * её показывает база на сайте (/app/base) — там можно править ячейки и отправить правки обратно в таблицу
+ * кнопкой «Синхронизировать» (lite/tools/sheet-sync.gs).
  * Номер КП из таблицы главнее поиска: «не тот фильм» правится номером, обложка перекачивается
  * (нужен KP_TOKEN в .env; без него номер запомнится, а обложка появится, когда ключ будет).
  */
@@ -72,7 +75,9 @@ async function importSheet() {
    }
 
    const table = parseCsv(text);
+   const titles = (table[0] || []).map((t) => String(t || "").trim());
    const header = (table.shift() || []).map(columnOf);
+   writeTable(titles, header, table);
    if (!header.includes("rec") || !header.includes("name")) {
       console.warn("! В первой строке таблицы нет колонок «Запись» и «Что смотрели» — не трогаю lite/data/sheet.js.");
       return;
@@ -123,9 +128,12 @@ async function importSheet() {
             t,
             e,
             // «Ник ссылка» → { url, name }, просто ссылка → строка
-            src: Sheet.sources(raw.src).map((x) => (x.name ? { url: x.url, name: x.name } : x.url)),
+            src: Sheet.sources(raw.src).map((x) => (x.name || x.label ? x : x.url)),
             r: Number.isFinite(rating) && rating > 0 ? Math.min(10, rating) : null,
             hide: /^(true|истина|1|да|x|х|\+|yes)$/i.test(raw.hide || "") || null,
+            // Предупреждения для заставки перед просмотром: «мат, курение, эротика, иноагент»
+            warn: raw.warn || null,
+            row: line,
          })
       );
    });
@@ -147,6 +155,20 @@ async function importSheet() {
    if (problems.length > 20) console.warn(`  … и ещё ${problems.length - 20}`);
 
    await fixPosters(rows);
+}
+
+// Копия таблицы для базы на сайте: колонки как в таблице, строки с номерами (без «Заметки» — она только для себя)
+function writeTable(titles, header, table) {
+   const keep = titles.map((t, i) => (header[i] !== "note" && t ? i : -1)).filter((i) => i >= 0);
+   const rows = [];
+   table.forEach((cells, index) => {
+      const values = keep.map((i) => String(cells[i] == null ? "" : cells[i]));
+      if (values.some((v) => v.trim())) rows.push({ row: index + 2, cells: values });
+   });
+   fs.writeFileSync(
+      path.join(ROOT, "data", "sheet-table.json"),
+      JSON.stringify({ updated: new Date().toISOString(), columns: keep.map((i) => titles[i]), keys: keep.map((i) => header[i] || ""), rows })
+   );
 }
 
 // Постеры, вписанные вручную (IMDb, Кинориум…), — к себе: lite/assets/posters/u-<хеш>.<jpg|webp|png>.
@@ -253,6 +275,7 @@ function columnOf(title) {
    if (t === "ж" || t === "оценка" || t === "оценка жмиля") return "rating";
    if (t === "скрыть") return "hide";
    if (t === "заметка") return "note";
+   if (t === "предупреждения" || t === "метки" || t === "варнинги") return "warn";
    return "";
 }
 

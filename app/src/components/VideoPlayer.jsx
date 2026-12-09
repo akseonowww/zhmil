@@ -1,14 +1,15 @@
 /*
  * Плеер записи: VK Видео (iframe + VK VideoPlayer API) или YouTube (iframe API через postMessage).
  *
- * Снаружи управляется через ref: seek(секунды), mute(), unmute(), fullscreen().
- * onTime(секунды) — раз в несколько секунд, чтобы сохранить место просмотра.
+ * Снаружи управляется через ref: seek(секунды), play(), pause(), mute(), unmute(), fullscreen().
+ * onTime(секунды) — раз в несколько секунд, чтобы сохранить место просмотра; onPlaying() — видео пошло (первый кадр).
+ * clean — без обвеса плеера (для карточек: у YouTube без кнопок, вместо заставки-отсчёта — прозрачный фон).
+ * autoplay={false} + ref.play() позже — так включается видео после заставки «ЖМИЛЕВСКИЙ.РФ представляет».
  *
  * VK пишет «Видео недоступно», если открыть сайт файлом (file://) — запускай через npm run dev.
  */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
-import CircularProgress from "@mui/material/CircularProgress";
 
 const VK = "https://vk.ru";
 let vkApiPromise = null;
@@ -34,7 +35,7 @@ function ensureVkApi() {
 // 3723 → "1h2m3s" — формат параметра t у VK
 const vkTime = (s) => `${Math.floor(s / 3600)}h${Math.floor((s % 3600) / 60)}m${Math.floor(s % 60)}s`;
 
-export function embedUrl(stream, { start = 0, autoplay = true, muted = false } = {}) {
+export function embedUrl(stream, { start = 0, autoplay = true, muted = false, clean = false } = {}) {
    if (String(stream.id).startsWith("yt:")) {
       const params = new URLSearchParams({
          autoplay: autoplay ? "1" : "0",
@@ -44,6 +45,8 @@ export function embedUrl(stream, { start = 0, autoplay = true, muted = false } =
          playsinline: "1",
          rel: "0",
          origin: window.location.origin,
+         // Чистый кадр: без кнопок, подсказок и логотипа (управление — нашими кнопками)
+         ...(clean ? { controls: "0", modestbranding: "1", iv_load_policy: "3", disablekb: "1", fs: "0" } : {}),
       });
       return `https://www.youtube-nocookie.com/embed/${stream.id.slice(3)}?${params}`;
    }
@@ -60,28 +63,45 @@ export function embedUrl(stream, { start = 0, autoplay = true, muted = false } =
 export const watchUrl = (stream) =>
    String(stream.id).startsWith("yt:") ? `https://www.youtube.com/watch?v=${stream.id.slice(3)}` : `https://vkvideo.ru/video${stream.id}`;
 
-const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autoplay = true, muted = false, onTime, onEnded, sx }, ref) {
+const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autoplay = true, muted = false, clean = false, onTime, onEnded, onPlaying, sx }, ref) {
    const box = useRef(null);
    const frame = useRef(null);
    const vkPlayer = useRef(null);
    const [loading, setLoading] = useState(true);
    const youtube = String(stream.id).startsWith("yt:");
+   const started = useRef(false);
+   const wantPlay = useRef(null); // play() до того, как плеер готов: пробуем, пока не пойдёт
 
    // Колбэки в ref — чтобы не пересоздавать плеер при каждом рендере родителя
-   const callbacks = useRef({ onTime, onEnded });
-   callbacks.current = { onTime, onEnded };
+   const callbacks = useRef({ onTime, onEnded, onPlaying });
+   callbacks.current = {
+      onTime: (t) => {
+         if (!started.current) {
+            started.current = true;
+            if (wantPlay.current) clearInterval(wantPlay.current);
+            wantPlay.current = null;
+            if (callbacks.current.onPlaying) callbacks.current.onPlaying();
+         }
+         if (onTime) onTime(t);
+      },
+      onEnded,
+      onPlaying,
+   };
 
    // Адрес меняется только при смене записи; переход по таймкодам — через seek
    const startRef = useRef(start);
    startRef.current = start;
    const src = useMemo(
-      () => embedUrl(stream, { start: startRef.current, autoplay, muted }),
+      () => embedUrl(stream, { start: startRef.current, autoplay, muted, clean }),
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [stream.id, stream.hash]
    );
 
+   useEffect(() => () => wantPlay.current && clearInterval(wantPlay.current), []);
+
    useEffect(() => {
       setLoading(true);
+      started.current = false;
       if (youtube) return listenYoutube(frame, callbacks);
       let cancelled = false;
       ensureVkApi()
@@ -116,6 +136,33 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
                vkPlayer.current.play();
             }
          },
+         play() {
+            const tryPlay = () => {
+               if (youtube) ytCommand(frame, "playVideo");
+               else if (vkPlayer.current) {
+                  try {
+                     vkPlayer.current.play();
+                  } catch {
+                     // плеер ещё не готов — следующая попытка
+                  }
+               }
+            };
+            tryPlay();
+            if (started.current || wantPlay.current) return;
+            let tries = 0;
+            wantPlay.current = setInterval(() => {
+               if (started.current || ++tries > 20) {
+                  clearInterval(wantPlay.current);
+                  wantPlay.current = null;
+                  return;
+               }
+               tryPlay();
+            }, 600);
+         },
+         pause() {
+            if (youtube) ytCommand(frame, "pauseVideo");
+            else if (vkPlayer.current) vkPlayer.current.pause();
+         },
          mute() {
             if (youtube) ytCommand(frame, "mute");
             else if (vkPlayer.current) vkPlayer.current.mute();
@@ -128,7 +175,7 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
             const el = box.current;
             if (!el) return;
             if (document.fullscreenElement) document.exitFullscreen();
-            else if (el.requestFullscreen) el.requestFullscreen();
+            else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
             else if (frame.current && frame.current.webkitEnterFullscreen) frame.current.webkitEnterFullscreen();
          },
       }),
@@ -136,12 +183,8 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
    );
 
    return (
-      <Box ref={box} sx={{ position: "relative", bgcolor: "#000", overflow: "hidden", ...sx }}>
-         {loading && (
-            <Box sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
-               <CircularProgress size={32} />
-            </Box>
-         )}
+      <Box ref={box} sx={{ position: "relative", bgcolor: clean ? "transparent" : "#000", overflow: "hidden", ...sx }}>
+         {loading && !clean && <FilmLeader />}
          <Box
             component="iframe"
             ref={frame}
@@ -161,6 +204,50 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
 
 export default VideoPlayer;
 
+/*
+ * Пока плеер грузится — отсчёт как в начале киноплёнки: круг, бегущий сектор и цифры 3 · 2 · 1.
+ */
+function FilmLeader() {
+   const [n, setN] = useState(3);
+   useEffect(() => {
+      const timer = setInterval(() => setN((x) => (x <= 1 ? 3 : x - 1)), 1000);
+      return () => clearInterval(timer);
+   }, []);
+   return (
+      <Box aria-label="Загружаю" role="status" sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", bgcolor: "#0b0b0b", overflow: "hidden" }}>
+         {/* Перекрестие */}
+         <Box aria-hidden sx={{ position: "absolute", left: 0, right: 0, top: "50%", height: "1px", bgcolor: "rgba(255,255,255,.12)" }} />
+         <Box aria-hidden sx={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: "1px", bgcolor: "rgba(255,255,255,.12)" }} />
+         <Box
+            sx={{
+               position: "relative",
+               width: "min(34%, 180px)",
+               aspectRatio: "1",
+               borderRadius: "50%",
+               border: "2px solid rgba(255,255,255,.55)",
+               boxShadow: "inset 0 0 0 10px #0b0b0b, inset 0 0 0 12px rgba(255,255,255,.35)",
+               display: "grid",
+               placeItems: "center",
+               overflow: "hidden",
+               // Бегущий луч: светлый сектор, который крутится раз в секунду
+               "&::before": {
+                  content: '""',
+                  position: "absolute",
+                  inset: 0,
+                  background: "conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.22) 300deg, rgba(255,255,255,.5) 359deg, rgba(255,255,255,0) 360deg)",
+                  animation: "leader-sweep 1s linear infinite",
+               },
+               "@keyframes leader-sweep": { to: { transform: "rotate(360deg)" } },
+            }}
+         >
+            <Box component="span" key={n} sx={{ position: "relative", fontFamily: '"Sexsmith", serif', fontSize: "clamp(40px, 9vw, 96px)", lineHeight: 1, color: "#fff", animation: "leader-n .3s ease both", "@keyframes leader-n": { from: { opacity: 0, transform: "scale(1.3)" } } }}>
+               {n}
+            </Box>
+         </Box>
+      </Box>
+   );
+}
+
 // ---------- YouTube iframe API без загрузки их скрипта ----------
 
 function ytCommand(frame, func, args, isEvent) {
@@ -171,6 +258,7 @@ function ytCommand(frame, func, args, isEvent) {
 }
 
 function listenYoutube(frame, callbacks) {
+   let last = null; // время идёт вперёд — значит, играет (первое сообщение приходит и на паузе)
    const onMessage = (event) => {
       if (!frame.current || event.source !== frame.current.contentWindow) return;
       let data = event.data;
@@ -180,7 +268,11 @@ function listenYoutube(frame, callbacks) {
          return;
       }
       if (data && data.event === "infoDelivery" && data.info) {
-         if (typeof data.info.currentTime === "number" && callbacks.current.onTime) callbacks.current.onTime(data.info.currentTime);
+         const t = data.info.currentTime;
+         if (typeof t === "number") {
+            if (last !== null && t > last && callbacks.current.onTime) callbacks.current.onTime(t);
+            last = t;
+         }
          if (data.info.playerState === 0 && callbacks.current.onEnded) callbacks.current.onEnded();
       }
    };

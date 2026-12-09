@@ -3,6 +3,7 @@
  *
  *   /app/                                главная (первый стример), /app/@2txt — главная другого стримера
  *   /app/auction, /app/kit               помойный аукцион, UI-кит
+ *   /app/chrono/<id>                     хронология (видео по порядку), /app/franchise/<slug> — франшиза
  *   /app/cat                             каталог всех стримеров, /app/cat/@Жмиль — одного (@zhmil → @Жмиль)
  *   /app/cat/@Жмиль/707636?e=s2e24       фильм/сериал (блок вверху каталога; по клику — под рядом)
  *   /app/cat/@Жмиль/g/мафия-2?e=7        игра, 7-я часть
@@ -57,7 +58,7 @@ function safeDecode(text) {
 
 /*
  * { page, streamer, all, nick, unknown, param, query, cat }
- *   page     — home | catalog | records | watch | auction | kit
+ *   page     — home | catalog | records | watch | auction | kit | base (база — таблица каталога, pages/Base.jsx)
  *   streamer — id стримера ("" — все стримеры в каталоге)
  *   cat      — маршрут каталога (CatLinks.parse) или null
  */
@@ -143,7 +144,8 @@ export function href(streamer, page = "home", param = "", query = {}) {
    const nick = nickFor(streamer);
    const { t, s, at, tag, q, ...rest } = cleanQuery(query);
    if (!page || page === "home") return APP + "/" + (!streamer || (DEFAULT() && DEFAULT().id === streamer) ? "" : "@" + nick);
-   if (page === "auction" || page === "kit" || page === "history") return APP + "/" + page;
+   if (page === "auction" || page === "kit" || page === "history" || page === "base") return APP + "/" + page;
+   if (page === "chrono" || page === "franchise") return APP + "/" + page + (param ? "/" + encodeURIComponent(param) : "");
    if (page === "watch") return catHref(streamer, { kind: "stream", id: param, time: CatLinks.parseTime(at) });
    if (page === "records") return catHref(streamer, { kind: "records", tag: tag ? String(tag).toLowerCase() : "", q, extra: rest });
    if (page === "catalog") {
@@ -169,6 +171,14 @@ export function titleHref(streamer, title, episode) {
 }
 
 export const streamHref = (streamer, id, time) => catHref(streamer, { kind: "stream", id, time: time || null });
+
+// Страница видео (кинотеатр + лента): list — очередь «chrono:<id>», которую лента играет по порядку
+export function watchHref(streamer, id, { time = null, list = "" } = {}) {
+   const url = streamHref(streamer, id, time);
+   return list ? url + (url.includes("?") ? "&" : "?") + "list=" + encodeURIComponent(list) : url;
+}
+export const chronoHref = (id) => APP + "/chrono/" + encodeURIComponent(id);
+export const franchiseHref = (key) => APP + "/franchise/" + encodeURIComponent(key);
 export const playlistHref = (streamer, slugs) => catHref(streamer, { kind: "playlist", slugs: [].concat(slugs) });
 
 // ---------------- переходы ----------------

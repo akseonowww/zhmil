@@ -16,6 +16,7 @@ import { useRoute, href, navigate, setStreamers, APP } from "./lib/router.js";
 import { useStreamers, useScopeData, usePlaylists, useJson } from "./lib/data.js";
 import CatLinks from "./lib/links.js";
 import Header, { LEGACY_URL } from "./components/Header.jsx";
+import OverlayScrollbar from "./components/OverlayScrollbar.jsx";
 import { Loader as PageLoader, EmptyState, StreamerAvatar, color } from "./kit";
 import { gsap, ScrollTrigger, reducedMotion, setMotion } from "./lib/gsap.js";
 
@@ -27,11 +28,14 @@ const Watch = lazy(() => import("./pages/Watch.jsx"));
 const Auction = lazy(() => import("./pages/Auction.jsx"));
 const Kit = lazy(() => import("./pages/Kit.jsx"));
 const History = lazy(() => import("./pages/History.jsx"));
+const Chronology = lazy(() => import("./pages/Chronology.jsx"));
+const Franchise = lazy(() => import("./pages/Franchise.jsx"));
+const Base = lazy(() => import("./pages/Base.jsx"));
 const SearchDialog = lazy(() => import("./components/SearchDialog.jsx"));
 
-const PAGES = { home: Home, catalog: Catalog, records: Records, watch: Watch, auction: Auction, kit: Kit, history: History };
+const PAGES = { home: Home, catalog: Catalog, records: Records, watch: Watch, auction: Auction, kit: Kit, history: History, chrono: Chronology, franchise: Franchise, base: Base };
 // Страницы, которым для первого показа нужны записи и каталог — заставка ждёт и их
-const NEEDS_DATA = new Set(["catalog", "records", "watch", "history"]);
+const NEEDS_DATA = new Set(["catalog", "records", "watch", "history", "chrono", "franchise"]);
 
 /*
  * Заставка из index.html держится, пока первая страница не готова: код страницы, данные, шрифты
@@ -154,8 +158,9 @@ export default function App() {
       return () => document.removeEventListener("click", onClick);
    }, []);
 
-   // Новая страница — наверх (блоки и фильтры в каталоге — нет)
-   const pageKey = `${route.streamer}/${route.all}/${route.page}/${route.param}`;
+   // Новая страница — наверх (блоки и фильтры в каталоге — нет: запись, открытая блоком, тоже не новая страница,
+   // иначе каталог пересоздаётся и пропадает плавное раскрытие карточки)
+   const pageKey = `${route.streamer}/${route.all}/${route.page}/${route.page === "catalog" ? "" : route.param}`;
    useEffect(() => {
       window.scrollTo({ top: 0, behavior: "instant" });
       requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -179,7 +184,8 @@ export default function App() {
    return (
       <ThemeProvider theme={theme}>
          <CssBaseline />
-         <Header streamer={streamer} streamers={streamers} route={route} onSearch={() => setSearchOpen(true)} />
+         <OverlayScrollbar />
+         <Header streamer={streamer} streamers={streamers} route={route} data={data} playlists={playlists} onSearch={() => setSearchOpen(true)} />
 
          {/* Подвал всегда внизу: main — колонка на всю высоту, страница растягивается, подвал прижат к низу */}
          <Box component="main" sx={{ pt: "var(--header-h)", pb: "var(--bottom-nav-h)", minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
@@ -190,7 +196,8 @@ export default function App() {
             {streamers && route.unknown && <Ready when />}
             {streamer && (
                <Suspense fallback={<PageLoader />}>
-                  <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", "& > *": { flexShrink: 0 } }}>
+                  {/* Каждая новая страница появляется мягко (класс page-in в styles.css) */}
+                  <Box key={pageKey} className="page-in" sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", "& > *": { flexShrink: 0 } }}>
                      {Page ? (
                         <Page key={pageKey} streamer={streamer} streamers={streamers} data={data} route={route} scope={route.cat && route.all ? "" : streamer.id} playlists={playlists} />
                      ) : (
