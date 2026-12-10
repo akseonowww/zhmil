@@ -11,8 +11,9 @@
  * под этим рядом (в сетке — под строкой), на телефоне — листом снизу, как в Android. Адрес меняется на
  * …/707636 (…/g/мафия-2, …/s/<запись>). По такой ссылке блок открывается вверху каталога.
  */
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -30,6 +31,7 @@ import {
    Btn,
    Loader,
    EmptyState,
+   Segmented,
    InlineGrid,
    StreamerAvatar,
    LinkIcon,
@@ -38,22 +40,28 @@ import {
    radius,
    typeLabel,
 } from "../kit";
-import Hero, { CatalogStats } from "../components/Hero.jsx";
+import Hero, { CatalogStats, Crossfade, HeroCards } from "../components/Hero.jsx";
 import Sheet from "../components/Sheet.jsx";
 import { historyByDay } from "./History.jsx";
-import { useStore, KEYS, MEDIA_STATUSES, listsOf, createChrono } from "../lib/store.js";
+import { useStore, KEYS, MEDIA_STATUSES, listsOf, createChrono, createList, updateList, setPref } from "../lib/store.js";
+import { CollectionDialog, CollectionHead } from "../components/CoverEdit.jsx";
 import { navigate, parseRoute, catHref, titleHref, streamHref, playlistHref, href, chronoHref, franchiseHref } from "../lib/router.js";
 import CatLinks from "../lib/links.js";
 import { simplify, count, formatDate } from "../lib/format.js";
 import { useStreamerData } from "../lib/data.js";
 import { useCatalog, chronologySpan } from "../lib/catalog.js";
-import { gsap, useGSAP, reveal, revealOnScroll, reducedMotion } from "../lib/gsap.js";
+import { useGSAP, reveal, revealOnScroll } from "../lib/gsap.js";
 import { RiCloseLine, RiFlashlightFill, RiAddLine, RiRoadMapLine } from "../lib/icons.js";
 
 const byLastDate = (a, b) => String(b.lastDate || "").localeCompare(String(a.lastDate || ""));
 
 // Блоки грузятся отдельным файлом — только когда что-то открыли
 const TitlePanel = lazy(() => import("../components/TitlePanel.jsx"));
+// Карточки подгружаем заранее, пока страница стоит: открытие обложки без задержки и без прыжка «загрузка → блок»
+const preloadPanels = () => {
+   import("../components/TitlePanel.jsx");
+   import("../components/StreamPanel.jsx");
+};
 const StreamPanel = lazy(() => import("../components/StreamPanel.jsx"));
 
 // Обычный клик открывает блок; Ctrl/⌘/Shift-клик и средняя кнопка — ссылка в новой вкладке, как обычно
@@ -92,6 +100,16 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
    const mode = list.query.get("mode") || "all";
    const chain = listCat.kind === "playlist" ? CatLinks.findPlaylist(playlists, listCat.slugs) : [];
    const playlist = chain[chain.length - 1] || null;
+   // Открыл плейлист (или другой в нём) — сразу его начало: каталог не новая страница и сам наверх не прокручивается,
+   // поэтому плейлист, открытый снизу каталога, раньше показывался с конца
+   const playlistKey = listCat.kind === "playlist" ? listCat.slugs.join("/") : "";
+   useEffect(() => {
+      if (playlistKey) window.scrollTo({ top: 0, behavior: "instant" });
+   }, [playlistKey]);
+   // Порядок плейлиста: по умолчанию с начала (старые записи первыми), «Сначала новые» — по кнопке, запоминается
+   const prefs = useStore(KEYS.prefs);
+   const playlistOrder = (prefs.playlistOrder || {})[playlistKey] || "old";
+   const setPlaylistOrder = (order) => setPref("playlistOrder", { ...(prefs.playlistOrder || {}), [playlistKey]: order });
    // ?tag=аниме → тег «Аниме» (регистр в адресе не важен)
    const tag = (data && tagParam && (data.tags.find((t) => simplify(t.name) === simplify(tagParam)) || {}).name) || tagParam;
    // Всё — основной стример (Жмиль), Другие — любой другой стример
@@ -115,6 +133,11 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
 
    // Адрес → блок: по ссылке — вверху каталога; открытый кликом — остаётся под своим рядом
    const routeKey = catRoute.kind + "|" + catRoute.id + "|" + CatLinks.formatEpisode(catRoute.episode) + "|" + (catRoute.time || "");
+   useEffect(() => {
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
+      idle(preloadPanels);
+   }, []);
+
    useEffect(() => {
       if (!data) return;
       if (catRoute.kind === "title" || catRoute.kind === "game") {
@@ -177,10 +200,10 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
          const ids = new Set(titles.flatMap((t) => t.watch.map((w) => w.stream.id)));
          streams = type === "game" ? streams.filter((s) => ids.has(s.id)) : [];
       }
-      if (playlist && playlist.order === "old") streams = streams.slice().reverse();
+      if (playlist && playlistOrder === "old") streams = streams.slice().reverse();
       return { titles, streams: playlist ? streams : streams.slice(0, 60) };
       // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [data, filtering, q, tag, type, status, statuses, playlist]);
+   }, [data, filtering, q, tag, type, status, statuses, playlist, playlistOrder]);
 
    useGSAP(() => data && reveal("[data-reveal]", { y: 16, stagger: 0.04 }), { scope: root, dependencies: [Boolean(data), filtering, mode] });
    useGSAP(() => filtered && revealOnScroll("[data-grid] [data-card]"), { scope: root, dependencies: [filtered] });
@@ -197,6 +220,7 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
          key={title.key}
          title={title}
          letter={streamer.ratingLetter}
+         owner={streamer.id}
          progress={progressOf(title)}
          status={statuses["title:" + title.key]}
          active={isOpen("title", title.key, row)}
@@ -230,7 +254,7 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
    // hero — карточка на месте главного слайдера (открыли из слайдера или по ссылке)
    const panelContent = (hero = false) =>
       open && (
-         <Suspense fallback={<Loader sx={{ minHeight: hero ? "70vh" : 240 }} />}>
+         <Suspense fallback={hero ? <Loader sx={{ minHeight: "70vh" }} /> : null}>
             {open.kind === "title" ? (
                <TitlePanel
                   key={open.key + (open.play ? ":play" : "")}
@@ -264,7 +288,8 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
          </Suspense>
       );
 
-   // Открыли из слайдера или по ссылке — карточка раскрывается прямо на месте слайдера (одним блоком, не вторым ниже)
+   const featured = useMemo(() => (data ? heroTitles(data.titles) : []), [data]);
+   // Открыли по ссылке (или из слайдера на телефоне) — карточка раскрывается прямо на месте слайдера
    const heroCard = showHero && !mobile && open && (open.row === "featured" || open.row === "link");
    // Блок под рядом row (или null, если открыт не здесь). На телефоне — всегда лист снизу
    const panelFor = (row) => (!mobile && open && open.row === row && !(heroCard && (row === "featured" || row === "link")) ? panelContent() : null);
@@ -278,18 +303,28 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
                <HeroSwap swapKey={heroCard ? open.kind + ":" + open.key : "hero"}>
                   {heroCard ? (
                      panelContent(true)
-                  ) : (
+                  ) : mobile ? (
                      <Hero
-                        titles={heroTitles(data.titles)}
-                        cat={cat}
+                        titles={featured}
                         streamer={streamer}
                         scope={scope}
+                        mobile
                         onAbout={(key) => select("title", key, "featured")}
                         onWatch={(key) => select("title", key, "featured", { play: true })}
                      />
+                  ) : (
+                     // Компьютер: слайдер сразу из карточек — каждый слайд это открытая карточка фильма
+                     <HeroCards
+                        titles={featured}
+                        renderCard={(title, nav) => (
+                           <Suspense fallback={<Loader sx={{ minHeight: "70vh" }} />}>
+                              <TitlePanel key={"slide:" + title.key} titleKey={title.key} data={data} cat={cat} scope={scope} streamer={streamer} streamers={streamers} hero slider={nav} />
+                           </Suspense>
+                        )}
+                     />
                   )}
                </HeroSwap>
-               <CatalogStats stats={cat.stats} sx={{ mt: heroCard ? { xs: 2, md: 3 } : { xs: -1, md: -4 }, mb: { xs: 3, md: 4 }, position: "relative", zIndex: 2 }} />
+               <CatalogStats stats={cat.stats} sx={{ mt: { xs: 0.5, md: 1.5 }, mb: { xs: 2.5, md: 3.5 } }} />
                {panelFor("featured") && <Box sx={{ px: "var(--page-pad)", mb: { xs: 3, md: 4.5 } }}>{panelFor("featured")}</Box>}
             </>
          )}
@@ -305,7 +340,7 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
                {streamers
                   .filter((s) => s.id !== mainId)
                   .map((s) => (
-                     <Btn key={s.id} size="sm" tone={scope === s.id ? "accent" : "soft"} href={catHref(s.id, { kind: "catalog" })} aria-current={scope === s.id ? "page" : undefined} startIcon={<StreamerAvatar streamer={s} size={22} />} sx={{ borderRadius: "6px" }}>
+                     <Btn key={s.id} size="sm" tone={scope === s.id ? "accent" : "soft"} href={catHref(s.id, { kind: "catalog" })} aria-current={scope === s.id ? "page" : undefined} startIcon={<StreamerAvatar streamer={s} size={22} />} sx={{ borderRadius: "var(--r-sm)" }}>
                         {s.name}
                      </Btn>
                   ))}
@@ -313,7 +348,7 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
          )}
 
          {/* ---------- плейлист: квадратная обложка, название, вложенные ---------- */}
-         {playlist && <PlaylistHead chain={chain} scope={scope} count={filtered ? filtered.streams.length : 0} data={data} />}
+         {playlist && <PlaylistHead chain={chain} scope={scope} count={filtered ? filtered.streams.length : 0} data={data} order={playlistOrder} onOrder={setPlaylistOrder} />}
 
          {/* ---------- страница жанра: большой заголовок ---------- */}
          {tag && !q && !playlist && !type && !status && (
@@ -329,7 +364,7 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
                      </Typography>
                   )}
                </Box>
-               <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })} sx={{ borderRadius: "6px" }}>
+               <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })} sx={{ borderRadius: "var(--r-sm)" }}>
                   ← Каталог
                </Btn>
             </Stack>
@@ -338,14 +373,14 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
          {filtering && !(tag && !q && !playlist && !type && !status) && (
             <Stack direction="row" sx={{ px: "var(--page-pad)", gap: 1, flexWrap: "wrap", mb: 2 }}>
                {(playlist || listCat.kind === "games") && (
-                  <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })} sx={{ borderRadius: "6px" }}>
+                  <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })} sx={{ borderRadius: "var(--r-sm)" }}>
                      ← Каталог
                   </Btn>
                )}
                {[q && ["q", `«${q}»`], tag && ["tag", tag], type && listCat.kind !== "games" && ["type", typeLabel[type] || type], status && ["status", (MEDIA_STATUSES.find((s) => s.id === status) || {}).label]]
                   .filter(Boolean)
                   .map(([key, label]) => (
-                     <Btn key={key} size="sm" tone="soft" endIcon={<RiCloseLine size={16} />} onClick={() => updateList({ [key]: "" })} sx={{ borderRadius: "6px" }}>
+                     <Btn key={key} size="sm" tone="soft" endIcon={<RiCloseLine size={16} />} onClick={() => updateList({ [key]: "" })} sx={{ borderRadius: "var(--r-sm)" }}>
                         {label}
                      </Btn>
                   ))}
@@ -416,27 +451,15 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
 }
 
 /*
- * Слайдер ⇄ карточка на его месте: высота плавно перетекает (слайдер высокий, карточка компактная),
- * новое содержимое проявляется. Заезжает под шапку, как сам слайдер.
+ * Слайдер ⇄ карточка на его месте. Высота у них одна (слайдер собран в геометрии карточки), поэтому ничего
+ * не двигается: новое лежит под старым, а старое полсекунды тает сверху и исчезает. Кадр справа — тот же,
+ * так что меняется только текст слева. Заезжает под шапку, как сам слайдер.
  */
 function HeroSwap({ swapKey, children }) {
-   const box = useRef(null);
-   const last = useRef({ key: swapKey, height: 0 });
-   useLayoutEffect(() => {
-      const el = box.current;
-      if (!el) return;
-      const height = el.offsetHeight;
-      const prev = last.current;
-      last.current = { key: swapKey, height };
-      if (prev.key === swapKey || !prev.height || reducedMotion()) return;
-      gsap.fromTo(el, { height: prev.height }, { height, duration: 0.65, ease: "power3.inOut", clearProps: "height" });
-      if (el.firstElementChild) gsap.fromTo(el.firstElementChild, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.55, ease: "power1.out", clearProps: "opacity,visibility" });
-      if (window.scrollY > 4) window.scrollTo({ top: 0, behavior: "smooth" });
-   });
    return (
-      <Box ref={box} sx={{ position: "relative", overflow: "hidden", mt: "calc(-1 * var(--header-h))", "& > *": { mt: "0 !important" } }}>
+      <Crossfade swapKey={swapKey} toTop sx={{ mt: "calc(-1 * var(--header-h))" }}>
          {children}
-      </Box>
+      </Crossfade>
    );
 }
 
@@ -604,7 +627,9 @@ function Shelves({ data, cat, streamer, shelf, history }) {
 function Mine({ data, cat, shelf, libraryKeys, statuses, history }) {
    const { poster, streamTile, panelFor } = shelf;
    const allLists = useStore(KEYS.lists);
-   // Свои плейлисты: «Смотреть позже» и созданные кнопкой «в плейлист» в карточке
+   const [editList, setEditList] = useState(null); // id подборки в окне правки
+   // Свои подборки: «Смотреть позже», плейлисты и франшизы (созданные здесь или кнопкой «в плейлист» в карточке).
+   // Сначала франшизы, потом плейлисты; пустые свои — тоже видно (с подсказкой)
    const lists = listsOf(allLists)
       .map((list) => ({
          ...list,
@@ -612,7 +637,14 @@ function Mine({ data, cat, shelf, libraryKeys, statuses, history }) {
             .map((item) => (item.startsWith("s:") ? { kind: "s", value: data.streamById.get(item.slice(2)) } : { kind: "t", value: data.titleByKey.get(item.slice(2)) }))
             .filter((e) => e.value),
       }))
-      .filter((list) => list.entries.length);
+      .filter((list) => list.entries.length || list.id !== "later")
+      .sort((a, b) => (b.kind === "franchise") - (a.kind === "franchise"));
+   const editing = editList && listsOf(allLists).find((l) => l.id === editList);
+   const newCollection = (kind) => {
+      const id = createList(kind === "franchise" ? "Моя франшиза" : "Мой плейлист");
+      if (kind === "franchise") updateList(id, (l) => ({ ...l, kind }));
+      setEditList(id);
+   };
    const opened = Object.entries(history)
       .map(([id, v]) => ({ stream: data.streamById.get(id), at: (v && v.openedAt) || 0 }))
       .filter((x) => x.stream)
@@ -628,11 +660,26 @@ function Mine({ data, cat, shelf, libraryKeys, statuses, history }) {
                <ChronoTile key={c.id} chrono={c} span={chronologySpan(c)} href={chronoHref(c.id)} />
             ))}
          </Row>
+         {/* Свои франшизы и плейлисты: шапка с обложкой и фоном (✎ — поменять), ниже — ряд */}
+         <Stack direction="row" sx={{ px: "var(--page-pad)", gap: 1, mb: 2, flexWrap: "wrap" }}>
+            <Button startIcon={<RiAddLine size={18} />} onClick={() => newCollection("playlist")} sx={{ color: "#fff", bgcolor: alpha("#fff", 0.08), "&:hover": { bgcolor: alpha("#fff", 0.14) } }}>
+               Новый плейлист
+            </Button>
+            <Button startIcon={<RiAddLine size={18} />} onClick={() => newCollection("franchise")} sx={{ color: "#fff", bgcolor: alpha("#fff", 0.08), "&:hover": { bgcolor: alpha("#fff", 0.14) } }}>
+               Новая франшиза
+            </Button>
+         </Stack>
          {lists.map((list) => (
-            <Row key={list.id} title={list.name} count={list.entries.length} panel={panelFor("list-" + list.id)}>
-               {list.entries.map((e) => (e.kind === "s" ? streamTile("list-" + list.id)(e.value) : poster("list-" + list.id)(e.value)))}
-            </Row>
+            <Box key={list.id} sx={{ mb: { xs: 3, md: 4.5 } }}>
+               <CollectionHead list={list} count={list.entries.length} onEdit={() => setEditList(list.id)} />
+               {list.entries.length ? (
+                  <Row panel={panelFor("list-" + list.id)}>{list.entries.map((e) => (e.kind === "s" ? streamTile("list-" + list.id)(e.value) : poster("list-" + list.id)(e.value)))}</Row>
+               ) : (
+                  <Typography sx={{ px: "var(--page-pad)", color: color.muted, fontSize: 14 }}>Пусто — добавляй фильмы и записи кнопкой ≡+ в карточке.</Typography>
+               )}
+            </Box>
          ))}
+         {editing && <CollectionDialog key={editing.id} list={editing} onClose={() => setEditList(null)} />}
          {MEDIA_STATUSES.map((s) => {
             const list = libraryKeys.filter((k) => statuses[k] === s.id).map((k) => data.titleByKey.get(k.slice(6)));
             return list.length ? (
@@ -665,7 +712,7 @@ function NewChronoTile({ onClick }) {
             width: { xs: 280, md: 340 },
             flex: "none",
             aspectRatio: "16 / 10",
-            borderRadius: "8px",
+            borderRadius: "var(--r-md)",
             border: `1.5px dashed ${alpha("#fff", 0.25)}`,
             bgcolor: "transparent",
             color: "#fff",
@@ -680,7 +727,7 @@ function NewChronoTile({ onClick }) {
             "&:hover": { borderColor: "primary.main", bgcolor: alpha("#fff", 0.03) },
          }}
       >
-         <Box sx={{ width: 56, height: 56, borderRadius: "8px", display: "grid", placeItems: "center", bgcolor: "primary.main", boxShadow: (t) => `0 6px 20px ${alpha(t.palette.primary.main, 0.5)}` }}>
+         <Box sx={{ width: 56, height: 56, borderRadius: "var(--r-md)", display: "grid", placeItems: "center", bgcolor: "primary.main", color: "primary.contrastText", boxShadow: (t) => `0 6px 20px ${alpha(t.palette.primary.main, 0.5)}` }}>
             <RiAddLine size={30} />
          </Box>
          <Typography sx={{ fontWeight: 700, fontSize: 17 }}>Новая хронология</Typography>
@@ -694,7 +741,7 @@ function NewChronoTile({ onClick }) {
 // ---------------- шапка плейлиста ----------------
 
 // Квадратная обложка 1:1, название (с родителем), сколько записей и вложенные плейлисты
-function PlaylistHead({ chain, scope, count: total, data }) {
+function PlaylistHead({ chain, scope, count: total, data, order, onOrder }) {
    const playlist = chain[chain.length - 1];
    const slugs = chain.map((p) => p.slug);
    const children = data
@@ -710,7 +757,7 @@ function PlaylistHead({ chain, scope, count: total, data }) {
                flex: "none",
                width: { xs: 96, md: 140 },
                aspectRatio: "1 / 1",
-               borderRadius: `${radius.lg}px`,
+               borderRadius: `${radius.lg}`,
                overflow: "hidden",
                bgcolor: color.surface,
                display: "grid",
@@ -730,7 +777,18 @@ function PlaylistHead({ chain, scope, count: total, data }) {
             <Typography component="h2" sx={{ fontSize: { xs: 26, md: 38 }, fontWeight: 600, lineHeight: 1.1 }}>
                {chain.map((p) => p.name).join(" · ")}
             </Typography>
-            <Typography sx={{ color: color.muted, mt: 0.5 }}>{count(total, "запись", "записи", "записей")}{playlist.order === "old" ? " · по порядку" : ""}</Typography>
+            <Stack direction="row" sx={{ alignItems: "center", gap: 1.5, mt: 1, flexWrap: "wrap" }}>
+               <Typography sx={{ color: color.muted }}>{count(total, "запись", "записи", "записей")}</Typography>
+               <Segmented
+                  size="sm"
+                  value={order}
+                  onChange={onOrder}
+                  options={[
+                     { value: "old", label: "С начала" },
+                     { value: "new", label: "Сначала новые" },
+                  ]}
+               />
+            </Stack>
             {children.length > 0 && (
                <Stack direction="row" sx={{ gap: 1, mt: 1.5, flexWrap: "wrap" }}>
                   {children.map(({ child, n }) => (
@@ -801,7 +859,7 @@ function OtherStreamers({ streamers }) {
 function SoonStreamer({ streamer }) {
    const channels = (streamer.links || []).flatMap((g) => g.items || []);
    return (
-      <Stack direction="row" sx={{ gap: 1.5, alignItems: "center", p: 1.5, borderRadius: `${radius.md}px`, bgcolor: "rgba(255,255,255,.04)", minWidth: 0 }}>
+      <Stack direction="row" sx={{ gap: 1.5, alignItems: "center", p: 1.5, borderRadius: `${radius.md}`, bgcolor: "rgba(255,255,255,.04)", minWidth: 0 }}>
          <Box component="a" href={catHref(streamer.id, { kind: "catalog" })} sx={{ display: "flex", gap: 1.5, alignItems: "center", color: "inherit", textDecoration: "none", minWidth: 0, flex: 1 }}>
             <StreamerAvatar streamer={streamer} size={40} />
             <Typography noWrap sx={{ fontSize: 16, fontWeight: 600 }}>
@@ -809,7 +867,7 @@ function SoonStreamer({ streamer }) {
             </Typography>
          </Box>
          {channels.map((link) => (
-            <Box key={link.url} component="a" href={link.url} target="_blank" rel="noopener" title={link.name} aria-label={link.name} sx={{ display: "grid", placeItems: "center", width: 32, height: 32, borderRadius: `${radius.sm}px`, flex: "none", "&:hover": { bgcolor: "rgba(255,255,255,.08)" } }}>
+            <Box key={link.url} component="a" href={link.url} target="_blank" rel="noopener" title={link.name} aria-label={link.name} sx={{ display: "grid", placeItems: "center", width: 32, height: 32, borderRadius: `${radius.sm}`, flex: "none", "&:hover": { bgcolor: "rgba(255,255,255,.08)" } }}>
                <LinkIcon icon={link.icon} size={18} />
             </Box>
          ))}
@@ -845,7 +903,7 @@ function OtherStreamer({ streamer }) {
          {titles.length > 0 && (
             <Row>
                {titles.map((t) => (
-                  <PosterTile key={t.key} title={t} letter={streamer.ratingLetter} href={titleHref(streamer.id, t)} />
+                  <PosterTile key={t.key} title={t} letter={streamer.ratingLetter} owner={streamer.id} href={titleHref(streamer.id, t)} />
                ))}
             </Row>
          )}

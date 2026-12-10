@@ -9,17 +9,17 @@ import Typography from "@mui/material/Typography";
 import { DisplayTitle, StreamTile, Btn, Loader, EmptyState, color } from "../kit";
 import { useStore, updateStore, KEYS } from "../lib/store.js";
 import { streamHref, catHref } from "../lib/router.js";
-import { count } from "../lib/format.js";
+import { count, formatDate, isoDay } from "../lib/format.js";
 import { useGSAP, reveal } from "../lib/gsap.js";
 
-// «Сегодня», «Вчера», «2 декабря», «2 декабря 2025»
+// «Сегодня», «Вчера», «2026 (2 декабря)»
 export function dayLabel(time, now = new Date()) {
    const day = new Date(time);
    const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
    const diff = Math.round((start(now) - start(day)) / 86400000);
    if (diff === 0) return "Сегодня";
    if (diff === 1) return "Вчера";
-   return day.toLocaleDateString("ru-RU", { day: "numeric", month: "long", ...(day.getFullYear() !== now.getFullYear() && { year: "numeric" }) });
+   return formatDate(isoDay(day), { long: true });
 }
 
 // [{ label, items: [{ stream, at }] }] — по дням, свежие сверху

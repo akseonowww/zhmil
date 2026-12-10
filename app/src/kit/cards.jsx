@@ -27,6 +27,10 @@ const coverHover = {
 // ---------------- Топ-10 ----------------
 
 export const TopTile = memo(function TopTile({ rank, title, href, onClick, active = false }) {
+   // Цифра «врезана» в обложку: большая, с чёрной обводкой цвета фона — край постера будто вырезан под неё.
+   // Плитка компактная: цифра заходит на постер почти наполовину
+   const two = rank >= 10;
+   const vw = two ? 132 : 74; // ширина цифры в единицах рисунка (высота — 100)
    return (
       <ButtonBase
          component="a"
@@ -35,40 +39,25 @@ export const TopTile = memo(function TopTile({ rank, title, href, onClick, activ
          data-card
          aria-label={`${rank} место: ${title.title}`}
          aria-expanded={onClick ? active : undefined}
-         sx={{ position: "relative", flex: "none", display: "flex", alignItems: "flex-end", color: "inherit", ...coverHover }}
+         sx={{
+            position: "relative",
+            flex: "none",
+            display: "block",
+            // место слева под ту часть цифры, что не на постере
+            pl: { xs: `${Math.round(88 * (vw / 100) * 0.6)}px`, md: `${Math.round(124 * (vw / 100) * 0.6)}px` },
+            color: "inherit",
+            ...coverHover,
+         }}
       >
-         <Box
-            component="span"
-            aria-hidden
-            sx={{
-               fontFamily: font.body,
-               fontWeight: 900,
-               fontSize: { xs: 128, md: 188 },
-               lineHeight: 0.74,
-               letterSpacing: rank >= 10 ? "-0.12em" : "-0.04em",
-               color: "transparent",
-               backgroundImage: "linear-gradient(180deg, #f4f4f4 0%, #9a9a9a 55%, #3c3c3c 100%)",
-               WebkitBackgroundClip: "text",
-               backgroundClip: "text",
-               WebkitTextStroke: "1px rgba(255,255,255,.25)",
-               mr: { xs: -1.25, md: -2 },
-               pb: { xs: 0.5, md: 1 },
-               userSelect: "none",
-               fontVariantNumeric: "tabular-nums",
-            }}
-         >
-            {rank}
-         </Box>
          <Box
             className="cover"
             sx={{
                position: "relative",
                width: { xs: 104, md: 150 },
                aspectRatio: "2 / 3",
-               borderRadius: `${radius.md}px`,
+               borderRadius: `${radius.md}`,
                overflow: "hidden",
                bgcolor: color.cover,
-               boxShadow: "-12px 0 24px rgba(0,0,0,.55)",
                transition: "transform .35s cubic-bezier(.2,.8,.2,1)",
                outline: active ? "3px solid" : "none",
                outlineColor: "primary.main",
@@ -84,6 +73,36 @@ export const TopTile = memo(function TopTile({ rank, title, href, onClick, activ
                   {title.title}
                </Box>
             )}
+         </Box>
+         {/* Цифра поверх края постера: светлая заливка, толстая обводка цвета фона = «вырез» */}
+         <Box
+            component="svg"
+            aria-hidden
+            viewBox={`0 0 ${vw} 100`}
+            sx={{ position: "absolute", left: 0, bottom: -2, zIndex: 1, height: { xs: 88, md: 124 }, width: "auto", overflow: "visible", pointerEvents: "none" }}
+         >
+            <defs>
+               <linearGradient id={`top-fill-${rank}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#f6f6f6" />
+                  <stop offset="1" stopColor="#8c8c8c" />
+               </linearGradient>
+            </defs>
+            <text
+               x={vw / 2}
+               y="96"
+               textAnchor="middle"
+               fontFamily="Golos Text, system-ui, sans-serif"
+               fontWeight="900"
+               fontSize="124"
+               letterSpacing={two ? -8 : 0}
+               fill={`url(#top-fill-${rank})`}
+               stroke="var(--md-sys-color-background)"
+               strokeWidth="9"
+               strokeLinejoin="round"
+               paintOrder="stroke"
+            >
+               {rank}
+            </text>
          </Box>
       </ButtonBase>
    );
@@ -104,15 +123,15 @@ export const FranchiseTile = memo(function FranchiseTile({ franchise, href, widt
    const fan = posters.length === 3 ? FAN : posters.length === 2 ? [FAN[0], { rotate: 6, x: 30, z: 2 }] : [FAN[2]];
    const films = franchise.titles.length;
    return (
-      <ButtonBase component="a" href={href} data-card sx={{ width, flex: "none", display: "block", textAlign: "left", color: "inherit", borderRadius: "8px", ...coverHover }}>
+      <ButtonBase component="a" href={href} data-card sx={{ width, flex: "none", display: "block", textAlign: "left", color: "inherit", borderRadius: "var(--r-md)", ...coverHover }}>
          <Box
             className="cover"
             sx={{
                position: "relative",
                aspectRatio: "16 / 10",
-               borderRadius: "8px",
+               borderRadius: "var(--r-md)",
                overflow: "hidden",
-               bgcolor: "#141416",
+               bgcolor: color.elevated,
                background: (t) => `radial-gradient(120% 90% at 50% 110%, ${alpha(t.palette.primary.main, 0.45)} 0%, #141416 62%)`,
                border: `1px solid ${color.border}`,
                transition: "transform .35s cubic-bezier(.2,.8,.2,1)",
@@ -133,7 +152,7 @@ export const FranchiseTile = memo(function FranchiseTile({ franchise, href, widt
                      width: "34%",
                      aspectRatio: "2 / 3",
                      objectFit: "cover",
-                     borderRadius: `${radius.md}px`,
+                     borderRadius: `${radius.md}`,
                      boxShadow: "0 10px 30px rgba(0,0,0,.6)",
                      zIndex: fan[i].z,
                      transform: `translateX(calc(-50% + ${fan[i].x}%)) rotate(${fan[i].rotate}deg)`,
@@ -143,7 +162,7 @@ export const FranchiseTile = memo(function FranchiseTile({ franchise, href, widt
                   }}
                />
             ))}
-            <Stack direction="row" sx={{ position: "absolute", top: 10, left: 10, gap: 0.5, alignItems: "center", px: 1, py: 0.25, borderRadius: "6px", bgcolor: alpha("#000", 0.55), backdropFilter: "blur(6px)", fontSize: 12, fontWeight: 600 }}>
+            <Stack direction="row" sx={{ position: "absolute", top: 10, left: 10, gap: 0.5, alignItems: "center", px: 1, py: 0.25, borderRadius: "var(--r-sm)", bgcolor: alpha("#000", 0.55), backdropFilter: "blur(6px)", fontSize: 12, fontWeight: 600 }}>
                <RiStackFill size={13} /> {films}
             </Stack>
          </Box>
@@ -166,22 +185,26 @@ export const ChronoTile = memo(function ChronoTile({ chrono, href, span = "", wi
    const image = (items.find((i) => i.stream.image) || {}).stream;
    const dots = Math.min(items.length, 8);
    return (
-      <ButtonBase component="a" href={href} data-card sx={{ width, flex: "none", display: "block", textAlign: "left", color: "inherit", borderRadius: "8px", ...coverHover }}>
+      <ButtonBase component="a" href={href} data-card sx={{ width, flex: "none", display: "block", textAlign: "left", color: "inherit", borderRadius: "var(--r-md)", ...coverHover }}>
          <Box
             className="cover"
             sx={{
                position: "relative",
                aspectRatio: "16 / 10",
-               borderRadius: "8px",
+               borderRadius: "var(--r-md)",
                overflow: "hidden",
-               bgcolor: "#141416",
+               bgcolor: color.elevated,
                border: `1px solid ${color.border}`,
                transition: "transform .35s cubic-bezier(.2,.8,.2,1)",
             }}
          >
-            {image && image.image && <Box component="img" src={image.image} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", opacity: 0.55 }} />}
+            {chrono.raw && (chrono.raw.banner || chrono.raw.cover) ? (
+               <Box component="img" src={chrono.raw.banner || chrono.raw.cover} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", opacity: 0.8 }} />
+            ) : (
+               image && image.image && <Box component="img" src={image.image} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", opacity: 0.55 }} />
+            )}
             <Box sx={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(0,0,0,.92) 8%, rgba(0,0,0,.25) 70%)" }} />
-            <Stack direction="row" sx={{ position: "absolute", top: 10, left: 10, gap: 0.5, alignItems: "center", px: 1, py: 0.25, borderRadius: "6px", bgcolor: (t) => alpha(t.palette.primary.main, 0.85), fontSize: 12, fontWeight: 700 }}>
+            <Stack direction="row" sx={{ position: "absolute", top: 10, left: 10, gap: 0.5, alignItems: "center", px: 1, py: 0.25, borderRadius: "var(--r-sm)", bgcolor: (t) => alpha(t.palette.primary.main, 0.85), fontSize: 12, fontWeight: 700 }}>
                <RiRoadMapLine size={13} /> {KIND_LABEL[chrono.kind] || "Хронология"}
             </Stack>
             {/* Линия времени: точки — видео по порядку */}
@@ -240,7 +263,7 @@ export function SourceChips({ sources, max = 8, size = "md", sx }) {
                   height: size === "sm" ? 30 : 34,
                   pl: 0.5,
                   pr: 1.25,
-                  borderRadius: "6px",
+                  borderRadius: "var(--r-sm)",
                   bgcolor: alpha("#fff", 0.08),
                   color: "inherit",
                   textDecoration: "none",

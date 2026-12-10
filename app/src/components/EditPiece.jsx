@@ -23,6 +23,7 @@ import { reloadData } from "../lib/data.js";
 import { WARNINGS } from "../data/warnings.js";
 import { formatDate, formatTime, TYPE_LABELS } from "../lib/format.js";
 import { APP } from "../lib/router.js";
+import { color, StarRating } from "../kit";
 import { RiCloseLine, RiTimerLine, RiUploadCloud2Line, RiArrowGoBackLine, RiDatabase2Line } from "../lib/icons.js";
 
 const HINTS = {
@@ -45,7 +46,7 @@ export default function EditPiece({ open, onClose, pieces, index = 0, streamer, 
          onClose={onClose}
          fullWidth
          maxWidth="sm"
-         slotProps={{ paper: { sx: { bgcolor: "#111114", backgroundImage: "none", border: `1px solid ${alpha("#fff", 0.1)}`, borderRadius: "8px" } } }}
+         slotProps={{ paper: { sx: { bgcolor: color.elevated, backgroundImage: "none", border: `1px solid ${alpha("#fff", 0.1)}`, borderRadius: "var(--r-md)" } } }}
       >
          {piece && <Form key={current + ":" + piece.w.stream.id} piece={piece} pieces={pieces} current={current} onPick={setCurrent} streamer={streamer} now={now} onClose={onClose} />}
       </Dialog>
@@ -117,7 +118,7 @@ function Form({ piece, pieces, current, onPick, streamer, now, onClose }) {
                   {[TYPE_LABELS[title.type], formatDate(w.stream.date), w.stream.shortTitle].filter(Boolean).join(" · ")}
                </Typography>
             </Box>
-            <IconButton aria-label="Закрыть" onClick={onClose} sx={{ borderRadius: "6px", mt: -0.5 }}>
+            <IconButton aria-label="Закрыть" onClick={onClose} sx={{ borderRadius: "var(--r-sm)", mt: -0.5 }}>
                <RiCloseLine size={24} />
             </IconButton>
          </Stack>
@@ -130,7 +131,7 @@ function Form({ piece, pieces, current, onPick, streamer, now, onClose }) {
                      key={i}
                      ref={i === current ? (el) => el && el.scrollIntoView({ block: "nearest", inline: "center" }) : undefined}
                      onClick={() => onPick(i)}
-                     sx={{ flex: "none", height: 32, px: 1.25, borderRadius: "4px", fontSize: 13, fontWeight: 600, bgcolor: i === current ? "primary.main" : alpha("#fff", 0.08), "&:hover": { bgcolor: i === current ? "primary.main" : alpha("#fff", 0.14) } }}
+                     sx={{ flex: "none", height: 32, px: 1.25, borderRadius: "var(--r-xs)", fontSize: 13, fontWeight: 600, color: i === current ? "primary.contrastText" : "#fff", bgcolor: i === current ? "primary.main" : alpha("#fff", 0.08), "&:hover": { bgcolor: i === current ? "primary.main" : alpha("#fff", 0.14) } }}
                   >
                      {pieceLabel(p, new Set(pieces.map((x) => x.title.key)).size > 1)}
                   </ButtonBase>
@@ -142,7 +143,12 @@ function Form({ piece, pieces, current, onPick, streamer, now, onClose }) {
             <Field label={COLUMNS.start} value={values.start} onChange={(v) => set("start", v)} hint={HINTS.start} changed={changed.includes("start")} action={fromPlayer && { label: "Время из плеера", onClick: () => set("start", fromPlayer()) }} />
             <Field label={COLUMNS.end} value={values.end} onChange={(v) => set("end", v)} hint={HINTS.end} changed={changed.includes("end")} action={fromPlayer && { label: "Время из плеера", onClick: () => set("end", fromPlayer()) }} />
             {series && <Field label={COLUMNS.eps} value={values.eps} onChange={(v) => set("eps", v)} hint={HINTS.eps} changed={changed.includes("eps")} />}
-            <Field label={`${COLUMNS.rating} — оценка ${streamer ? streamer.name : ""}`} value={values.rating} onChange={(v) => set("rating", v)} hint={HINTS.rating} changed={changed.includes("rating")} />
+            {/* Оценка — на всю ширину окна: десять звёзд делят её поровну и не обрезаются */}
+            <Box sx={{ gridColumn: "1 / -1" }}>
+               <Label changed={changed.includes("rating")}>{`${COLUMNS.rating} — оценка ${streamer ? streamer.name : ""}`}</Label>
+               {/* Только целые: звёзды 1–10 (нажал ту же — снять оценку) */}
+               <StarRating value={values.rating} onChange={(v) => set("rating", v)} size={34} fill sx={{ mt: 0.5 }} />
+            </Box>
             <Field label={COLUMNS.kp} value={values.kp} onChange={(v) => set("kp", v)} hint={HINTS.kp} changed={changed.includes("kp")} />
             <Box sx={{ gridColumn: "1 / -1" }}>
                <Field label={`${COLUMNS.src} — ник, ссылка; метка: чистая, полная, нарезка`} value={values.src} onChange={(v) => set("src", v)} hint={HINTS.src} multiline changed={changed.includes("src")} />
@@ -153,7 +159,7 @@ function Form({ piece, pieces, current, onPick, streamer, now, onClose }) {
                   {WARNINGS.map((x) => {
                      const on = x.words.some((word) => warnWords.includes(word));
                      return (
-                        <ButtonBase key={x.id} aria-pressed={on} onClick={() => toggleWarn(x.id)} sx={{ height: 30, px: 1.25, borderRadius: "4px", fontSize: 13, fontWeight: 600, border: "1px solid", borderColor: on ? "primary.main" : alpha("#fff", 0.14), bgcolor: on ? alpha("#8653ff", 0.25) : "transparent" }}>
+                        <ButtonBase key={x.id} aria-pressed={on} onClick={() => toggleWarn(x.id)} sx={{ height: 30, px: 1.25, borderRadius: "var(--r-xs)", fontSize: 13, fontWeight: 600, border: "1px solid", borderColor: on ? "primary.main" : alpha("#fff", 0.14), bgcolor: on ? (t) => alpha(t.palette.primary.main, 0.25) : "transparent" }}>
                            {x.id}
                         </ButtonBase>
                      );
@@ -166,7 +172,7 @@ function Form({ piece, pieces, current, onPick, streamer, now, onClose }) {
             <ButtonBase
                aria-pressed={hidden}
                onClick={() => set("hide", hidden ? "" : "да")}
-               sx={{ gridColumn: "1 / -1", justifyContent: "flex-start", gap: 1, height: 40, px: 1.5, borderRadius: "4px", fontSize: 14, border: "1px solid", borderColor: hidden ? "#ff5a5a" : alpha("#fff", 0.12), color: hidden ? "#ff8080" : "text.secondary" }}
+               sx={{ gridColumn: "1 / -1", justifyContent: "flex-start", gap: 1, height: 40, px: 1.5, borderRadius: "var(--r-xs)", fontSize: 14, border: "1px solid", borderColor: hidden ? "#ff5a5a" : alpha("#fff", 0.12), color: hidden ? "#ff8080" : "text.secondary" }}
             >
                {hidden ? "Кусок скрыт — на сайте его не будет" : "Скрыть кусок (ошибка, дубль)"}
             </ButtonBase>
@@ -180,7 +186,7 @@ function Form({ piece, pieces, current, onPick, streamer, now, onClose }) {
          )}
 
          <Stack direction="row" sx={{ mt: 3, gap: 1, alignItems: "center", flexWrap: "wrap" }}>
-            <Button href={APP + "/base"} onClick={onClose} startIcon={<RiDatabase2Line size={18} />} sx={{ color: "text.secondary", borderRadius: "6px" }}>
+            <Button href={APP + "/base"} onClick={onClose} startIcon={<RiDatabase2Line size={18} />} sx={{ color: "text.secondary", borderRadius: "var(--r-sm)" }}>
                Вся база
             </Button>
             {edit && (
@@ -191,7 +197,7 @@ function Form({ piece, pieces, current, onPick, streamer, now, onClose }) {
                         onClose();
                      }}
                      startIcon={<RiArrowGoBackLine size={18} />}
-                     sx={{ color: "text.secondary", borderRadius: "6px" }}
+                     sx={{ color: "text.secondary", borderRadius: "var(--r-sm)" }}
                   >
                      Отменить правку
                   </Button>
@@ -204,11 +210,11 @@ function Form({ piece, pieces, current, onPick, streamer, now, onClose }) {
                   save();
                   onClose();
                }}
-               sx={{ height: 44, px: 2, borderRadius: "6px", bgcolor: alpha("#fff", 0.1), color: "#fff", "&:hover": { bgcolor: alpha("#fff", 0.18) } }}
+               sx={{ height: 44, px: 2, borderRadius: "var(--r-sm)", bgcolor: alpha("#fff", 0.1), color: "#fff", "&:hover": { bgcolor: alpha("#fff", 0.18) } }}
             >
                Сохранить
             </Button>
-            <Button variant="contained" disabled={!changed.length && !(edit && !edit.sentAt)} onClick={saveAndSend} startIcon={<RiUploadCloud2Line size={20} />} sx={{ height: 44, px: 2, borderRadius: "6px" }}>
+            <Button variant="contained" disabled={!changed.length && !(edit && !edit.sentAt)} onClick={saveAndSend} startIcon={<RiUploadCloud2Line size={20} />} sx={{ height: 44, px: 2, borderRadius: "var(--r-sm)" }}>
                Сохранить и отправить
             </Button>
          </Stack>
@@ -248,7 +254,7 @@ export function Field({ label, value, onChange, hint, multiline = false, changed
                   py: multiline ? 1 : 0,
                   minHeight: 40,
                   fontSize: 15,
-                  borderRadius: "4px",
+                  borderRadius: "var(--r-xs)",
                   bgcolor: alpha("#fff", 0.05),
                   border: "1px solid",
                   borderColor: changed ? alpha("#ffc24d", 0.6) : alpha("#fff", 0.12),
@@ -259,7 +265,7 @@ export function Field({ label, value, onChange, hint, multiline = false, changed
             />
             {action && (
                <Tooltip title={action.label}>
-                  <IconButton aria-label={action.label} onClick={action.onClick} sx={{ width: 40, height: 40, borderRadius: "4px", bgcolor: alpha("#fff", 0.06) }}>
+                  <IconButton aria-label={action.label} onClick={action.onClick} sx={{ width: 40, height: 40, borderRadius: "var(--r-xs)", bgcolor: alpha("#fff", 0.06) }}>
                      <RiTimerLine size={18} />
                   </IconButton>
                </Tooltip>

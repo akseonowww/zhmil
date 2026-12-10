@@ -105,7 +105,7 @@ export default function IntroReel({ info, onDone }) {
                   {info.kind} «{info.title}»
                </Typography>
             )}
-            <Stack data-i direction="row" sx={{ mt: "4cqh", gap: 1.25, alignItems: "center", px: 1.5, py: 0.75, border: `1px solid ${alpha("#fff", 0.25)}`, borderRadius: "4px" }}>
+            <Stack data-i direction="row" sx={{ mt: "4cqh", gap: 1.25, alignItems: "center", px: 1.5, py: 0.75, border: `1px solid ${alpha("#fff", 0.25)}`, borderRadius: "var(--r-xs)" }}>
                <LinkIcon icon={info.source.icon} size={22} />
                <Typography sx={{ fontSize: "clamp(13px, 1.4cqw, 17px)", fontWeight: 600 }}>
                   {[info.source.name, info.source.who, info.date].filter(Boolean).join(" · ")}
@@ -122,7 +122,7 @@ export default function IntroReel({ info, onDone }) {
          <Box data-slide="3" sx={{ ...slide, alignItems: "stretch", textAlign: "left", px: "8cqw" }}>
             <Stack direction="row" sx={{ gap: "4cqw", alignItems: "center", justifyContent: "center" }}>
                {info.age != null && (
-                  <Box data-i sx={{ flex: "none", display: "grid", placeItems: "center", width: "clamp(72px, 13cqw, 160px)", aspectRatio: "1", border: "3px solid #fff", borderRadius: "6px", fontFamily: font.display, fontSize: "clamp(32px, 6cqw, 76px)", lineHeight: 1 }}>
+                  <Box data-i sx={{ flex: "none", display: "grid", placeItems: "center", width: "clamp(72px, 13cqw, 160px)", aspectRatio: "1", border: "3px solid #fff", borderRadius: "var(--r-sm)", fontFamily: font.display, fontSize: "clamp(32px, 6cqw, 76px)", lineHeight: 1 }}>
                      {info.age}+
                   </Box>
                )}
@@ -158,7 +158,7 @@ export default function IntroReel({ info, onDone }) {
                   setPref("intro", false);
                   finish();
                }}
-               sx={{ fontSize: 13, color: alpha("#fff", 0.5), px: 1, py: 0.5, borderRadius: "4px", "&:hover": { color: "#fff" } }}
+               sx={{ fontSize: 13, color: alpha("#fff", 0.5), px: 1, py: 0.5, borderRadius: "var(--r-xs)", "&:hover": { color: "#fff" } }}
             >
                Не показывать заставку
             </ButtonBase>
@@ -167,7 +167,7 @@ export default function IntroReel({ info, onDone }) {
                   e.stopPropagation();
                   finish();
                }}
-               sx={{ ml: "auto", gap: 0.75, fontSize: 15, fontWeight: 600, px: 1.75, height: 40, borderRadius: "6px", bgcolor: alpha("#fff", 0.12), "&:hover": { bgcolor: alpha("#fff", 0.2) } }}
+               sx={{ ml: "auto", gap: 0.75, fontSize: 15, fontWeight: 600, px: 1.75, height: 40, borderRadius: "var(--r-sm)", bgcolor: alpha("#fff", 0.12), "&:hover": { bgcolor: alpha("#fff", 0.2) } }}
             >
                Пропустить <RiSkipForwardLine size={18} />
             </ButtonBase>

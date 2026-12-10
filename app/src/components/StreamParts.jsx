@@ -53,7 +53,7 @@ export default function StreamParts({ stream, data, scope = "", playlists = [], 
                            else if (part.time !== null && onSeek) onSeek(part.time);
                         }}
                         title={[part.label, kind].filter(Boolean).join(" · ")}
-                        sx={{ flex: "none", maxWidth: 1, gap: 0.75, height: 32, px: 1, borderRadius: "4px", fontSize: 13, fontWeight: 600, bgcolor: alpha("#fff", 0.1), "&:hover": { bgcolor: alpha("#fff", 0.18) } }}
+                        sx={{ flex: "none", maxWidth: 1, gap: 0.75, height: 32, px: 1, borderRadius: "var(--r-xs)", fontSize: 13, fontWeight: 600, bgcolor: alpha("#fff", 0.1), "&:hover": { bgcolor: alpha("#fff", 0.18) } }}
                      >
                         {part.time !== null && (
                            <Box
@@ -99,7 +99,7 @@ export default function StreamParts({ stream, data, scope = "", playlists = [], 
                      key={i}
                      component="li"
                      direction="row"
-                     sx={{ alignItems: "baseline", gap: 1.25, px: 0.75, py: 0.6, borderRadius: `${radius.sm}px`, "&:hover": { bgcolor: alpha("#fff", 0.05) } }}
+                     sx={{ alignItems: "baseline", gap: 1.25, px: 0.75, py: 0.6, borderRadius: `${radius.sm}`, "&:hover": { bgcolor: alpha("#fff", 0.05) } }}
                   >
                      {part.time !== null ? (
                         <ButtonBase onClick={() => onSeek && onSeek(part.time)} sx={{ flex: "none", minWidth: 64, justifyContent: "flex-start", fontFamily: font.mono, fontSize: 14, color: "primary.main" }}>

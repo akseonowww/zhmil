@@ -90,7 +90,7 @@ export default function Franchise({ streamer, streamers, data, route, playlists 
                               width: { xs: 118, md: 140 },
                               aspectRatio: "2 / 3",
                               objectFit: "cover",
-                              borderRadius: "6px",
+                              borderRadius: "var(--r-sm)",
                               boxShadow: "0 14px 36px rgba(0,0,0,.6)",
                               transformOrigin: "50% 110%",
                               transform: `translateX(-50%) rotate(${d * 10}deg) translateY(${Math.abs(d) * 6}px)`,
@@ -116,7 +116,7 @@ export default function Franchise({ streamer, streamers, data, route, playlists 
                      <ButtonBase
                         onClick={playAll}
                         disabled={!first}
-                        sx={{ height: 52, px: 3.5, gap: 1, borderRadius: "6px", font: "inherit", fontSize: 17, fontWeight: 700, color: "#fff", bgcolor: "primary.main", boxShadow: (t) => `0 8px 24px ${alpha(t.palette.primary.main, 0.45)}`, "&.Mui-disabled": { opacity: 0.5 } }}
+                        sx={{ height: 52, px: 3.5, gap: 1, borderRadius: "var(--r-btn)", font: "inherit", fontSize: 17, fontWeight: 700, color: "primary.contrastText", bgcolor: "primary.main", boxShadow: (t) => `0 8px 24px ${alpha(t.palette.primary.main, 0.45)}`, "&.Mui-disabled": { opacity: 0.5 } }}
                      >
                         <RiPlayFill size={22} /> Смотреть по порядку
                      </ButtonBase>
@@ -140,6 +140,7 @@ export default function Franchise({ streamer, streamers, data, route, playlists 
                      <PosterTile
                         title={t}
                         letter={streamer.ratingLetter}
+                        owner={streamer.id}
                         status={statuses["title:" + t.key]}
                         active={open === t.key}
                         href={titleHref(scope, t)}

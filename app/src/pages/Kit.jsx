@@ -3,6 +3,7 @@
  * Удобно проверять вид и собирать новые экраны: всё берётся из src/kit.
  */
 import { useState } from "react";
+import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -10,6 +11,7 @@ import {
    Btn,
    IconBtn,
    Segmented,
+   Switch,
    SectionLabel,
    DisplayTitle,
    Surface,
@@ -50,6 +52,8 @@ const SAMPLE_TITLES = [
 export default function Kit({ streamer, data }) {
    const [segment, setSegment] = useState("all");
    const [search, setSearch] = useState("");
+   const [toggle, setToggle] = useState(true);
+   const roles = useTheme().m3 || {};
    const stream = data && data.streams.find((s) => s.image && /х\/ф|аниме/i.test(s.title));
    const groups = streamer.links || [];
 
@@ -57,20 +61,34 @@ export default function Kit({ streamer, data }) {
       <Box sx={{ px: "var(--page-pad)", py: { xs: 3, md: 5 }, maxWidth: 1200, mx: "auto" }}>
          <DisplayTitle size={{ xs: 40, md: 56 }}>UI-кит</DisplayTitle>
          <Typography sx={{ color: color.muted, mt: 1, maxWidth: 640 }}>
-            Из этих деталей собраны все экраны. Токены — <code>src/kit/tokens.js</code>, компоненты — <code>src/kit/base.jsx</code> и <code>src/kit/media.jsx</code>, тема MUI — <code>src/theme.js</code>.
+            Из этих деталей собраны все экраны. Основа — Material 3 Expressive (Android 16): цвета считает библиотека Google <code>@material/material-color-utilities</code> (<code>src/lib/m3.js</code>), токены — <code>src/kit/tokens.js</code>, компоненты — <code>src/kit/base.jsx</code> и <code>src/kit/media.jsx</code>, тема MUI — <code>src/theme.js</code>. Цвет, палитра и формы меняются в настройках.
          </Typography>
 
-         <Block title="Цвета">
+         <Block title="Цвета Material 3">
+            <Typography sx={{ color: color.muted, fontSize: 14, mb: 2 }}>
+               Исходный цвет — {streamer.color} ({streamer.name}). В стилях: <code>var(--md-sys-color-primary)</code> или <code>md.primary</code> из кита.
+            </Typography>
             <Stack direction="row" sx={{ gap: 1.5, flexWrap: "wrap" }}>
-               {Object.entries(color).map(([name, value]) => (
+               {Object.entries(roles).map(([name, value]) => (
                   <Swatch key={name} name={name} value={value} />
                ))}
-               <Swatch name="primary (цвет стримера)" value={streamer.color} />
             </Stack>
             <SectionLabel>Типы контента</SectionLabel>
             <Stack direction="row" sx={{ gap: 1.5, flexWrap: "wrap" }}>
                {Object.entries(typeColor).map(([type, value]) => (
                   <Swatch key={type} name={typeLabel[type]} value={value} />
+               ))}
+            </Stack>
+         </Block>
+
+         <Block title="Формы">
+            <Stack direction="row" sx={{ gap: 2, flexWrap: "wrap", alignItems: "flex-end" }}>
+               {Object.entries(radius).map(([name, value]) => (
+                  <Box key={name} sx={{ width: 96 }}>
+                     <Box sx={{ height: 64, borderRadius: value, bgcolor: "var(--md-sys-color-secondary-container)" }} />
+                     <Typography sx={{ fontSize: 13, fontWeight: 600, mt: 0.75 }}>radius.{name}</Typography>
+                     <Typography sx={{ fontSize: 12, color: color.muted }}>{value}</Typography>
+                  </Box>
                ))}
             </Stack>
          </Block>
@@ -82,7 +100,7 @@ export default function Kit({ streamer, data }) {
          </Block>
 
          <Block title="Кнопки — Btn, IconBtn">
-            {["accent", "red", "soft", "ghost", "danger"].map((tone) => (
+            {["accent", "tonal", "red", "soft", "ghost", "danger"].map((tone) => (
                <Stack key={tone} direction="row" sx={{ gap: 1, alignItems: "center", flexWrap: "wrap", mb: 1 }}>
                   <Typography sx={{ width: 72, color: color.muted, fontSize: 13 }}>{tone}</Typography>
                   <Btn tone={tone} size="sm">
@@ -110,8 +128,13 @@ export default function Kit({ streamer, data }) {
             </Stack>
          </Block>
 
-         <Block title="Переключатель, поиск, поля, меню">
+         <Block title="Переключатели, поиск, поля, меню">
             <Stack sx={{ gap: 2, maxWidth: 520 }}>
+               <Stack direction="row" sx={{ gap: 2, alignItems: "center" }}>
+                  <Switch checked={toggle} onChange={setToggle} aria-label="Пример" />
+                  <Switch checked={!toggle} onChange={(v) => setToggle(!v)} aria-label="Пример" />
+                  <Switch checked disabled aria-label="Пример" />
+               </Stack>
                <Segmented
                   value={segment}
                   onChange={setSegment}
@@ -146,7 +169,7 @@ export default function Kit({ streamer, data }) {
             </Stack>
             <Stack direction="row" sx={{ gap: 1, mt: 2, flexWrap: "wrap" }}>
                {Object.keys(typeColor).map((type) => (
-                  <Box key={type} sx={{ position: "relative", width: 120, height: 24, borderRadius: `${radius.xs}px`, overflow: "hidden" }}>
+                  <Box key={type} sx={{ position: "relative", width: 120, height: 24, borderRadius: `${radius.xs}`, overflow: "hidden" }}>
                      <TypeRibbon type={type} />
                   </Box>
                ))}
@@ -246,7 +269,7 @@ function Block({ title, children, flush }) {
 function Swatch({ name, value }) {
    return (
       <Box sx={{ width: 120 }}>
-         <Box sx={{ height: 56, borderRadius: `${radius.md}px`, bgcolor: value, border: `1px solid ${color.border}` }} />
+         <Box sx={{ height: 56, borderRadius: `${radius.md}`, bgcolor: value, border: `1px solid ${color.border}` }} />
          <Typography sx={{ fontSize: 13, fontWeight: 600, mt: 0.75 }}>{name}</Typography>
          <Typography sx={{ fontSize: 12, color: color.muted }}>{value}</Typography>
       </Box>

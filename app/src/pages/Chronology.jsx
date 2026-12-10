@@ -11,6 +11,7 @@
  * Конструктор (только своя): добавить видео поиском, дата события, подпись, заметка, начало и конец куска,
  * порядок «по датам» или «как расставил» (стрелки ↑↓), «Код для сайта» — блок для src/data/chronologies.js.
  */
+import { CoverFields } from "../components/CoverEdit.jsx";
 import { useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -76,6 +77,9 @@ export default function Chronology({ streamer, data, route, playlists = [] }) {
    const list = "chrono:" + chrono.id;
    const first = chrono.items[0];
    const image = (chrono.items.find((i) => i.stream.image) || {}).stream;
+   // Своя хронология: обложка и фоновая шапка (ставятся в «Править»)
+   const banner = chrono.raw && chrono.raw.banner;
+   const cover = chrono.raw && chrono.raw.cover;
    const span = chronologySpan(chrono);
    const mine = chrono.kind === "mine";
    const raw = mine ? chrono.raw : null;
@@ -98,11 +102,15 @@ export default function Chronology({ streamer, data, route, playlists = [] }) {
       <Box ref={root} sx={{ pb: 8 }}>
          {/* ---------- шапка: кадр, название, кнопки ---------- */}
          <Box sx={{ position: "relative", mt: "calc(-1 * var(--header-h))", pt: "calc(var(--header-h) + 32px)", pb: { xs: 3, md: 5 }, overflow: "hidden" }}>
-            {image && image.image && (
+            {banner ? (
+               <Box aria-hidden component="img" src={banner} alt="" referrerPolicy="no-referrer" sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", opacity: 0.8 }} />
+            ) : image && image.image && (
                <Box aria-hidden component="img" src={image.image} alt="" referrerPolicy="no-referrer" sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", filter: "blur(28px) saturate(1.3)", opacity: 0.45, transform: "scale(1.15)" }} />
             )}
             <Box aria-hidden sx={{ position: "absolute", inset: 0, background: (t) => `linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.6) 50%, #000 100%), radial-gradient(60% 80% at 15% 30%, ${alpha(t.palette.primary.main, 0.35)}, transparent 70%)` }} />
-            <Stack sx={{ position: "relative", px: "var(--page-pad)", gap: 1.5, maxWidth: 900 }}>
+            <Stack direction="row" sx={{ position: "relative", px: "var(--page-pad)", gap: 3, alignItems: "flex-end" }}>
+            {cover && <Box component="img" src={cover} alt="" referrerPolicy="no-referrer" sx={{ display: { xs: "none", sm: "block" }, width: { sm: 150, md: 200 }, aspectRatio: "2 / 3", objectFit: "cover", borderRadius: "var(--r-sm)", boxShadow: "0 12px 32px rgba(0,0,0,.55)", flex: "none" }} />}
+            <Stack sx={{ position: "relative", gap: 1.5, maxWidth: 900, minWidth: 0, flex: 1 }}>
                <Stack data-reveal direction="row" sx={{ alignItems: "center", gap: 0.75, color: "primary.light", fontWeight: 700, fontSize: 14 }}>
                   <RiRoadMapLine size={18} /> {KIND[chrono.kind] || "Хронология"}
                </Stack>
@@ -130,7 +138,7 @@ export default function Chronology({ streamer, data, route, playlists = [] }) {
                      defaultValue={raw.note || ""}
                      placeholder="О чём хронология (необязательно)"
                      onBlur={(e) => updateChrono(chrono.ownId, (c) => ({ ...c, note: e.target.value }))}
-                     sx={{ color: alpha("#fff", 0.85), fontSize: 16, maxWidth: 640, px: 1.5, py: 1, borderRadius: "6px", bgcolor: alpha("#fff", 0.08) }}
+                     sx={{ color: alpha("#fff", 0.85), fontSize: 16, maxWidth: 640, px: 1.5, py: 1, borderRadius: "var(--r-sm)", bgcolor: alpha("#fff", 0.08) }}
                   />
                ) : (
                   mine && chrono.note && <Typography sx={{ color: alpha("#fff", 0.85), maxWidth: 640 }}>{chrono.note}</Typography>
@@ -139,32 +147,36 @@ export default function Chronology({ streamer, data, route, playlists = [] }) {
                   <ButtonBase
                      onClick={playAll}
                      disabled={!first}
-                     sx={{ height: 52, px: 3.5, gap: 1, borderRadius: "6px", font: "inherit", fontSize: 17, fontWeight: 700, color: "#fff", bgcolor: "primary.main", boxShadow: (t) => `0 8px 24px ${alpha(t.palette.primary.main, 0.45)}`, "&.Mui-disabled": { opacity: 0.5 } }}
+                     sx={{ height: 52, px: 3.5, gap: 1, borderRadius: "var(--r-btn)", font: "inherit", fontSize: 17, fontWeight: 700, color: "primary.contrastText", bgcolor: "primary.main", boxShadow: (t) => `0 8px 24px ${alpha(t.palette.primary.main, 0.45)}`, "&.Mui-disabled": { opacity: 0.5 } }}
                   >
                      <RiPlayFill size={22} /> Смотреть подряд
                   </ButtonBase>
                   {mine && (
-                     <ButtonBase onClick={() => setQuery({ edit: editing ? "" : "1" }, { replace: true })} sx={{ ...pill, height: 52, borderRadius: "6px", px: 2.5, bgcolor: editing ? (t) => alpha(t.palette.primary.main, 0.35) : pill.bgcolor }}>
+                     <ButtonBase onClick={() => setQuery({ edit: editing ? "" : "1" }, { replace: true })} sx={{ ...pill, height: 52, borderRadius: "var(--r-sm)", px: 2.5, bgcolor: editing ? (t) => alpha(t.palette.primary.main, 0.35) : pill.bgcolor }}>
                         {editing ? <RiCheckLine size={20} /> : <RiEditLine size={20} />} {editing ? "Готово" : "Править"}
                      </ButtonBase>
                   )}
                   {mine && chrono.items.length > 0 && (
-                     <ButtonBase onClick={exportCode} sx={{ ...pill, height: 52, borderRadius: "6px", px: 2.5 }}>
+                     <ButtonBase onClick={exportCode} sx={{ ...pill, height: 52, borderRadius: "var(--r-sm)", px: 2.5 }}>
                         <RiCodeSSlashLine size={20} /> Код для сайта
                      </ButtonBase>
                   )}
                   {!mine && (
-                     <ButtonBase onClick={share} sx={{ ...pill, height: 52, borderRadius: "6px", px: 2.5 }}>
+                     <ButtonBase onClick={share} sx={{ ...pill, height: 52, borderRadius: "var(--r-sm)", px: 2.5 }}>
                         <RiShareLine size={20} /> Поделиться
                      </ButtonBase>
                   )}
                </Stack>
+            </Stack>
             </Stack>
          </Box>
 
          {/* ---------- конструктор: порядок и добавление ---------- */}
          {editing && (
             <Box sx={{ px: "var(--page-pad)", maxWidth: 980, mb: 3 }}>
+               <Box sx={{ maxWidth: 520, mb: 3 }}>
+                  <CoverFields cover={raw.cover} banner={raw.banner} onChange={(change) => updateChrono(chrono.ownId, (c) => ({ ...c, ...change }))} />
+               </Box>
                <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap", alignItems: "center", mb: 2 }}>
                   <Typography sx={{ color: color.muted, fontSize: 14, mr: 1 }}>Порядок:</Typography>
                   {[
@@ -239,7 +251,7 @@ export default function Chronology({ streamer, data, route, playlists = [] }) {
          )}
 
          {/* Код для src/data/chronologies.js */}
-         <Dialog open={Boolean(code)} onClose={() => setCode("")} maxWidth="md" fullWidth slotProps={{ paper: { sx: { bgcolor: "#141416", borderRadius: "8px", p: { xs: 2, md: 3 } } } }}>
+         <Dialog open={Boolean(code)} onClose={() => setCode("")} maxWidth="md" fullWidth slotProps={{ paper: { sx: { bgcolor: color.elevated, borderRadius: "var(--r-md)", p: { xs: 2, md: 3 } } } }}>
             <Stack direction="row" sx={{ alignItems: "center", mb: 1.5 }}>
                <Typography sx={{ fontWeight: 700, fontSize: 20, flex: 1 }}>Код для сайта</Typography>
                <IconButton aria-label="Закрыть" onClick={() => setCode("")}>
@@ -249,7 +261,7 @@ export default function Chronology({ streamer, data, route, playlists = [] }) {
             <Typography sx={{ color: color.muted, fontSize: 14, mb: 1.5 }}>
                Вставь этот блок в <code>app/src/data/chronologies.js</code> внутрь <code>export default [ … ]</code> и запушь — хронология появится у всех во «Всё» → «Хронологии».
             </Typography>
-            <Box component="pre" sx={{ m: 0, p: 2, borderRadius: "6px", bgcolor: "#000", overflow: "auto", maxHeight: "50vh", fontSize: 13, lineHeight: 1.5, fontFamily: "ui-monospace, Consolas, monospace" }}>
+            <Box component="pre" sx={{ m: 0, p: 2, borderRadius: "var(--r-sm)", bgcolor: "#000", overflow: "auto", maxHeight: "50vh", fontSize: 13, lineHeight: 1.5, fontFamily: "ui-monospace, Consolas, monospace" }}>
                {code}
             </Box>
             <ButtonBase
@@ -261,7 +273,7 @@ export default function Chronology({ streamer, data, route, playlists = [] }) {
                      setToast("Выдели текст и скопируй вручную");
                   }
                }}
-               sx={{ ...pill, mt: 2, alignSelf: "flex-start", bgcolor: "primary.main" }}
+               sx={{ ...pill, mt: 2, alignSelf: "flex-start", bgcolor: "primary.main", color: "primary.contrastText" }}
             >
                <RiCodeSSlashLine size={18} /> Скопировать
             </ButtonBase>
@@ -278,16 +290,16 @@ function ChronoItem({ item, n, href, position, editing, canMove, onChange, onRem
    const progress = position && s.duration ? Math.min(100, Math.round((position / s.duration) * 100)) : 0;
    const range = item.start || item.end ? `${formatTime(item.start || 0)}${item.end ? "–" + formatTime(item.end) : ""}` : "";
    return (
-      <Stack direction={{ xs: "column", sm: "row" }} sx={{ gap: { xs: 1.25, sm: 2 }, p: { xs: 1.25, md: 1.5 }, borderRadius: "8px", bgcolor: alpha("#fff", 0.05), border: `1px solid ${color.border}`, transition: "background-color .2s", "&:hover": { bgcolor: alpha("#fff", 0.08) } }}>
-         <Box component="a" href={href} data-page aria-label={item.label || s.shortTitle} sx={{ position: "relative", width: { xs: 1, sm: 240, md: 280 }, flex: "none", aspectRatio: "16 / 9", borderRadius: "6px", overflow: "hidden", bgcolor: color.cover, display: "block", color: "#fff" }}>
+      <Stack direction={{ xs: "column", sm: "row" }} sx={{ gap: { xs: 1.25, sm: 2 }, p: { xs: 1.25, md: 1.5 }, borderRadius: "var(--r-md)", bgcolor: alpha("#fff", 0.05), border: `1px solid ${color.border}`, transition: "background-color .2s", "&:hover": { bgcolor: alpha("#fff", 0.08) } }}>
+         <Box component="a" href={href} data-page aria-label={item.label || s.shortTitle} sx={{ position: "relative", width: { xs: 1, sm: 240, md: 280 }, flex: "none", aspectRatio: "16 / 9", borderRadius: "var(--r-sm)", overflow: "hidden", bgcolor: color.cover, display: "block", color: "#fff" }}>
             {s.image && <Box component="img" src={s.image} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover" }} />}
             <Box sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", bgcolor: alpha("#000", 0.15), opacity: 0.9, transition: "opacity .2s" }}>
                <Box sx={{ width: 52, height: 52, borderRadius: "50%", display: "grid", placeItems: "center", bgcolor: alpha("#000", 0.55), backdropFilter: "blur(6px)" }}>
                   <RiPlayFill size={28} />
                </Box>
             </Box>
-            <Box sx={{ position: "absolute", left: 8, top: 8, px: 1, borderRadius: "6px", bgcolor: alpha("#000", 0.7), fontSize: 12, fontWeight: 700 }}>#{n}</Box>
-            {range && <Box sx={{ position: "absolute", right: 8, bottom: progress ? 10 : 8, px: 0.75, borderRadius: "6px", bgcolor: alpha("#000", 0.8), fontSize: 12, fontWeight: 600, fontFamily: font.mono }}>{range}</Box>}
+            <Box sx={{ position: "absolute", left: 8, top: 8, px: 1, borderRadius: "var(--r-sm)", bgcolor: alpha("#000", 0.7), fontSize: 12, fontWeight: 700 }}>#{n}</Box>
+            {range && <Box sx={{ position: "absolute", right: 8, bottom: progress ? 10 : 8, px: 0.75, borderRadius: "var(--r-sm)", bgcolor: alpha("#000", 0.8), fontSize: 12, fontWeight: 600, fontFamily: font.mono }}>{range}</Box>}
             {progress > 0 && (
                <Box sx={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 3, bgcolor: alpha("#fff", 0.25) }}>
                   <Box sx={{ width: `${progress}%`, height: 1, bgcolor: "primary.main" }} />
@@ -352,7 +364,7 @@ function EditField({ label, value, onChange, placeholder, type = "text", width }
             defaultValue={value || ""}
             placeholder={placeholder}
             onBlur={(e) => e.target.value !== (value || "") && onChange(e.target.value)}
-            sx={{ height: 38, px: 1.25, borderRadius: "6px", bgcolor: alpha("#fff", 0.08), color: "#fff", fontSize: 14, colorScheme: "dark" }}
+            sx={{ height: 38, px: 1.25, borderRadius: "var(--r-sm)", bgcolor: alpha("#fff", 0.08), color: "#fff", fontSize: 14, colorScheme: "dark" }}
          />
       </Box>
    );
@@ -367,16 +379,16 @@ function AddVideo({ data, onAdd }) {
       return data.streams.filter((s) => words.every((w) => s.search.includes(w))).slice(0, 8);
    }, [data, text]);
    return (
-      <Box sx={{ p: 1.5, borderRadius: "8px", border: `1.5px dashed ${alpha("#fff", 0.2)}` }}>
-         <Stack direction="row" sx={{ alignItems: "center", gap: 1, px: 1, height: 44, borderRadius: "6px", bgcolor: alpha("#fff", 0.08) }}>
+      <Box sx={{ p: 1.5, borderRadius: "var(--r-md)", border: `1.5px dashed ${alpha("#fff", 0.2)}` }}>
+         <Stack direction="row" sx={{ alignItems: "center", gap: 1, px: 1, height: 44, borderRadius: "var(--r-sm)", bgcolor: alpha("#fff", 0.08) }}>
             <RiSearchLine size={18} style={{ opacity: 0.6 }} />
             <InputBase value={text} onChange={(e) => setText(e.target.value)} placeholder="Добавить видео: название, гость, дата…" sx={{ flex: 1, fontSize: 15, color: "#fff" }} inputProps={{ "aria-label": "Найти видео" }} />
          </Stack>
          {found.length > 0 && (
             <Stack sx={{ mt: 1, gap: 0.5 }}>
                {found.map((s) => (
-                  <Stack key={s.id} direction="row" sx={{ alignItems: "center", gap: 1.25, p: 0.75, borderRadius: "6px", "&:hover": { bgcolor: alpha("#fff", 0.06) } }}>
-                     <Box sx={{ width: 96, flex: "none", aspectRatio: "16 / 9", borderRadius: "8px", overflow: "hidden", bgcolor: color.cover }}>
+                  <Stack key={s.id} direction="row" sx={{ alignItems: "center", gap: 1.25, p: 0.75, borderRadius: "var(--r-sm)", "&:hover": { bgcolor: alpha("#fff", 0.06) } }}>
+                     <Box sx={{ width: 96, flex: "none", aspectRatio: "16 / 9", borderRadius: "var(--r-md)", overflow: "hidden", bgcolor: color.cover }}>
                         {s.image && <Box component="img" src={s.image} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover" }} />}
                      </Box>
                      <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -390,7 +402,7 @@ function AddVideo({ data, onAdd }) {
                            onAdd(s);
                            setText("");
                         }}
-                        sx={{ ...pill, height: 36, bgcolor: "primary.main" }}
+                        sx={{ ...pill, height: 36, bgcolor: "primary.main", color: "primary.contrastText" }}
                      >
                         <RiAddLine size={18} /> Добавить
                      </ButtonBase>

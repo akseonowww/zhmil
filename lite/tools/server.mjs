@@ -16,7 +16,7 @@
  *                                   потом забирает таблицу обратно и пересобирает данные app
  *
  * Что делает при запуске:
- *   — в первый раз сам ставит пакеты для app (npm install в папке app, нужен интернет);
+ *   — сам ставит пакеты для app, если их нет или добавились новые (npm install в папке app, нужен интернет);
  *   — если lite/data поменялись (новые записи, постеры), пересобирает данные app без интернета
  *     (npm run sync:offline) — app показывает то же, что lite;
  *   — если в .env есть SHEET_URL, скачивает каталог из Google Таблицы (как npm run sheet);
@@ -349,9 +349,12 @@ function fetchPosters() {
 // Пакеты → данные → Vite. Если что-то не вышло — вернём null, и /app/ возьмётся из app/dist
 async function startApp(httpServer) {
    const vitePackage = path.join(APP, "node_modules", "vite", "package.json");
+   // Ставим, если нет хоть одного пакета из app/package.json (например, после git pull добавился новый)
+   const wanted = JSON.parse(readFileSync(path.join(APP, "package.json"), "utf8"));
+   const missing = Object.keys({ ...wanted.dependencies, ...wanted.devDependencies }).filter((name) => !existsSync(path.join(APP, "node_modules", name, "package.json")));
 
-   if (!existsSync(vitePackage)) {
-      console.log("Ставлю пакеты для app — один раз, пару минут (нужен интернет)…");
+   if (missing.length) {
+      console.log(existsSync(vitePackage) ? `Ставлю новые пакеты для app: ${missing.join(", ")} (нужен интернет)…` : "Ставлю пакеты для app — один раз, пару минут (нужен интернет)…");
       // Одной строкой через оболочку: на Windows npm — это npm.cmd
       const install = spawnSync("npm install --no-audit --no-fund", { cwd: APP, stdio: "inherit", shell: true });
       if (install.status !== 0 || !existsSync(vitePackage)) {

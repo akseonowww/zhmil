@@ -98,7 +98,7 @@ function Suggestions({ id, found, text, scope, onPick, onAll }) {
             maxHeight: "min(72vh, 720px)",
             overflowY: "auto",
             p: { xs: 1.5, md: 2.5 },
-            borderRadius: `${radius.md}px`,
+            borderRadius: `${radius.md}`,
             bgcolor: alpha("#161618", 0.97),
             backdropFilter: "blur(18px)",
             border: `1px solid ${color.border}`,
@@ -118,7 +118,7 @@ function Suggestions({ id, found, text, scope, onPick, onAll }) {
                            className="cover"
                            sx={{
                               aspectRatio: "2 / 3",
-                              borderRadius: `${radius.md}px`,
+                              borderRadius: `${radius.md}`,
                               overflow: "hidden",
                               bgcolor: color.cover,
                               display: "grid",
@@ -171,9 +171,9 @@ function Suggestions({ id, found, text, scope, onPick, onAll }) {
                         component="a"
                         href={streamHref(scope, s.id)}
                         onClick={onPick}
-                        sx={{ gap: 1.5, alignItems: "center", p: 0.75, borderRadius: `${radius.md}px`, color: "inherit", textDecoration: "none", "&:hover": { bgcolor: alpha("#fff", 0.07) } }}
+                        sx={{ gap: 1.5, alignItems: "center", p: 0.75, borderRadius: `${radius.md}`, color: "inherit", textDecoration: "none", "&:hover": { bgcolor: alpha("#fff", 0.07) } }}
                      >
-                        <Box sx={{ width: 112, flex: "none", aspectRatio: "16 / 9", borderRadius: `${radius.sm}px`, overflow: "hidden", bgcolor: color.cover }}>
+                        <Box sx={{ width: 112, flex: "none", aspectRatio: "16 / 9", borderRadius: `${radius.sm}`, overflow: "hidden", bgcolor: color.cover }}>
                            {s.image && <Box component="img" src={s.image} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover" }} />}
                         </Box>
                         <Box sx={{ minWidth: 0 }}>
@@ -193,7 +193,7 @@ function Suggestions({ id, found, text, scope, onPick, onAll }) {
                component="button"
                type="button"
                onClick={onAll}
-               sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: 1, mt: 1, px: 1.5, height: 44, border: 0, borderRadius: `${radius.md}px`, bgcolor: alpha("#fff", 0.06), color: color.text, font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer", "&:hover": { bgcolor: alpha("#fff", 0.12) } }}
+               sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: 1, mt: 1, px: 1.5, height: 44, border: 0, borderRadius: `${radius.md}`, bgcolor: alpha("#fff", 0.06), color: color.text, font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer", "&:hover": { bgcolor: alpha("#fff", 0.12) } }}
             >
                <span>
                   Все результаты по «{text}» · {total}
@@ -224,10 +224,10 @@ function Chip({ href, onClick, cover, letter, children }) {
          component="a"
          href={href}
          onClick={onClick}
-         sx={{ alignItems: "center", gap: 1, pl: letter !== undefined ? 0.5 : 1.5, pr: 1.5, height: 40, borderRadius: `${radius.md}px`, bgcolor: alpha("#fff", 0.07), color: "inherit", textDecoration: "none", fontSize: 14, fontWeight: 600, "&:hover": { bgcolor: alpha("#fff", 0.14) } }}
+         sx={{ alignItems: "center", gap: 1, pl: letter !== undefined ? 0.5 : 1.5, pr: 1.5, height: 40, borderRadius: `${radius.md}`, bgcolor: alpha("#fff", 0.07), color: "inherit", textDecoration: "none", fontSize: 14, fontWeight: 600, "&:hover": { bgcolor: alpha("#fff", 0.14) } }}
       >
          {letter !== undefined && (
-            <Box sx={{ position: "relative", width: 32, height: 32, borderRadius: `${radius.sm}px`, overflow: "hidden", bgcolor: color.surface, display: "grid", placeItems: "center", fontFamily: font.display, color: alpha("#fff", 0.6) }}>
+            <Box sx={{ position: "relative", width: 32, height: 32, borderRadius: `${radius.sm}`, overflow: "hidden", bgcolor: color.surface, display: "grid", placeItems: "center", fontFamily: font.display, color: alpha("#fff", 0.6) }}>
                {letter}
                {cover && <Box component="img" src={cover} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover" }} />}
             </Box>

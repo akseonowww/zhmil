@@ -39,7 +39,7 @@ export default function StreamPanel({ streamId, start: startAt = null, data, sco
             overflow: "hidden",
             // Компьютер: на всю ширину экрана, от края до края, без скруглений
             ...(mobile
-               ? { border: `1px solid ${alpha("#fff", 0.08)}`, borderRadius: "8px" }
+               ? { border: `1px solid ${alpha("#fff", 0.08)}`, borderRadius: "var(--r-md)" }
                : { mx: bleed ? "calc(-1 * var(--page-pad))" : 0, borderTop: `1px solid ${alpha("#fff", 0.1)}`, borderBottom: `1px solid ${alpha("#fff", 0.1)}`, borderRadius: bleed ? 0 : "8px" }),
          }}
       >
@@ -115,7 +115,7 @@ function StreamView({ stream, startAt, data, scope, mobile, hero = false, onClos
                   setTab("about");
                   seek(c.seconds);
                }}
-               sx={{ width: 1, breakInside: "avoid", justifyContent: "flex-start", gap: 1.5, px: 1, py: 0.75, borderRadius: `${radius.sm}px`, textAlign: "left", "&:hover": { bgcolor: alpha("#fff", 0.06) } }}
+               sx={{ width: 1, breakInside: "avoid", justifyContent: "flex-start", gap: 1.5, px: 1, py: 0.75, borderRadius: `${radius.sm}`, textAlign: "left", "&:hover": { bgcolor: alpha("#fff", 0.06) } }}
             >
                <Box component="span" sx={{ color: "primary.light", fontSize: 15, fontWeight: 600, fontVariantNumeric: "tabular-nums", flex: "none", minWidth: 64 }}>
                   {formatTime(c.seconds)}

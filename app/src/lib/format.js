@@ -36,13 +36,52 @@ export function formatDuration(seconds) {
 const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 const SHORT_MONTHS = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
 
-// "2026-11-19" → "19 ноября 2026"
-export function formatDate(date, { short = false, year = true } = {}) {
+// Даты на сайте одним видом: сначала год, день в скобках — "2026-01-06" → "2026 (6 янв)".
+// { year: false } — без года: "6 янв"; { long: true } — месяц словом: "6 января" (для фраз вроде «Стрим 6 января»)
+export function formatDate(date, { year = true, long = false } = {}) {
    const m = String(date || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
    if (!m) return "";
-   const month = (short ? SHORT_MONTHS : MONTHS)[Number(m[2]) - 1];
-   return `${Number(m[3])} ${month}${year ? " " + m[1] : ""}`;
+   const day = `${Number(m[3])} ${(long ? MONTHS : SHORT_MONTHS)[Number(m[2]) - 1]}`;
+   return year ? `${m[1]} (${day})` : day;
 }
+
+/*
+ * Тема записи про тайтл: «Жмиль общается с Световым, сериал Пацаны (4: 4-8), шоу Мама в 16» и «Пацаны» →
+ * ["сериал Пацаны (4: 4-8)", "Жмиль общается с Световым, шоу Мама в 16"] — кусок целиком, с категорией
+ * (сериал, м/ф, шоу…) и сезоном/сериями. Запятые в скобках кусок не делят. Тайтла в названии нет — null
+ */
+export function splitTopic(text, name) {
+   const parts = [];
+   let depth = 0;
+   let current = "";
+   for (const ch of String(text || "")) {
+      if (ch === "(" || ch === "[") depth++;
+      if ((ch === ")" || ch === "]") && depth) depth--;
+      if (ch === "," && !depth) {
+         parts.push(current.trim());
+         current = "";
+      } else current += ch;
+   }
+   if (current.trim()) parts.push(current.trim());
+   const q = simplify(name);
+   if (!q || !parts.length) return null;
+   // Сначала кусок, где название — целиком отдельными словами, потом любой, где оно есть
+   const words = (part) => ` ${simplify(part)} `;
+   let at = parts.findIndex((part) => words(part).includes(` ${q} `));
+   if (at < 0) at = parts.findIndex((part) => simplify(part).includes(q));
+   if (at < 0) return null;
+   return [parts[at], parts.filter((_, i) => i !== at).filter(Boolean).join(", ")];
+}
+
+// Месяц и год тем же видом: "2026-11" → "2026 (ноябрь)"
+const MONTH_NAMES = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+export function formatMonth(date) {
+   const m = String(date || "").match(/^(\d{4})-(\d{2})/);
+   return m ? `${m[1]} (${MONTH_NAMES[Number(m[2]) - 1]})` : "";
+}
+
+// Дата в местном времени → "2026-12-09" (для formatDate)
+export const isoDay = (date) => new Date(date).toLocaleDateString("sv-SE");
 
 export function plural(n, one, few, many) {
    const mod10 = n % 10;

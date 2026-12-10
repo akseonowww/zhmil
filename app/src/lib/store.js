@@ -7,13 +7,15 @@
  *   zhmil.media-status  { "title:<ключ>" | "stream:<id>": статус }
  *   zhmil.marks         { id записи: [{ t, label }] } — свои таймкоды
  *   zhmil.seen          { "<ключ тайтла>": ["1:5", "1:6"] } — серии, отмеченные как просмотренные
- *   zhmil.lists         { "<id>": { name, items: ["s:<id записи>" | "t:<ключ тайтла>"], createdAt } } —
+ *   zhmil.lists         { "<id>": { name, items: ["s:<id записи>" | "t:<ключ тайтла>"], createdAt, kind?: "playlist" | "franchise",
+ *                         cover?, banner? (ссылка или картинка с компьютера) } } —
  *                       свои плейлисты как на YouTube; «Смотреть позже» (id later) есть всегда
  *   zhmil.chrono        { "<id>": { name, note, order, items: [{ s, t, e, date, label, note }], createdAt } } —
  *                       свои хронологии (конструктор во «Моё»; s — id записи, t/e — секунды, date — дата события)
  *   zhmil.edits         { stamp, items: { … } } — правки каталога для Google Таблицы (lib/edits.js)
  *   zhmil.sync          { url, secret } — куда отправлять правки (Apps Script), если сайт не на своём компьютере
- *   zhmil.prefs         { intro: false, details: "cards" } — настройки интерфейса (заставка, вид «Деталей»)
+ *   zhmil.prefs         настройки (/app/settings): { seed: "#6750a4", palette: "tonal", contrast: 0, surface: "black",
+ *                       shape: "android", slides, autoplay, intro, hideHeader, overlayScroll (false — выключено), details: "cards" }
  */
 import { useSyncExternalStore } from "react";
 
@@ -92,29 +94,42 @@ export const setPref = (name, value) => updateStore(KEYS.prefs, (all) => ({ ...a
 
 export const LATER = "later";
 
+// Плейлист идёт с начала: первое добавленное — первым, новое — в конец. Раньше новое вставлялось в начало, и плейлист
+// открывался «с конца»; такие старые списки (без ordered) читаются задом наперёд и при первой правке переворачиваются
+const inOrder = (list) => (list.ordered ? list.items || [] : (list.items || []).slice().reverse());
+
 // [{ id, name, items }] — «Смотреть позже» первым, остальные по времени создания
 export function listsOf(all) {
-   const later = all[LATER] || { name: "Смотреть позже", items: [] };
+   const later = all[LATER] || { name: "Смотреть позже", items: [], ordered: true };
    const rest = Object.entries(all)
       .filter(([id]) => id !== LATER)
-      .map(([id, l]) => ({ id, ...l }))
+      .map(([id, l]) => ({ id, ...l, items: inOrder(l) }))
       .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-   return [{ id: LATER, ...later, name: "Смотреть позже" }, ...rest];
+   return [{ id: LATER, ...later, items: inOrder(later), name: "Смотреть позже" }, ...rest];
 }
 
 export function toggleInList(listId, item) {
    updateStore(KEYS.lists, (all) => {
-      const list = all[listId] || { name: listId === LATER ? "Смотреть позже" : "Плейлист", items: [], createdAt: Date.now() };
-      const items = list.items.includes(item) ? list.items.filter((x) => x !== item) : [item, ...list.items];
-      return { ...all, [listId]: { ...list, items } };
+      const list = all[listId] || { name: listId === LATER ? "Смотреть позже" : "Плейлист", items: [], createdAt: Date.now(), ordered: true };
+      const current = inOrder(list);
+      const items = current.includes(item) ? current.filter((x) => x !== item) : [...current, item];
+      return { ...all, [listId]: { ...list, items, ordered: true } };
    });
 }
 
 // Новый плейлист (сразу с первым элементом, если есть) — возвращает id
 export function createList(name, item = null) {
    const id = "l" + Date.now().toString(36);
-   updateStore(KEYS.lists, (all) => ({ ...all, [id]: { name: name.trim() || "Плейлист", items: item ? [item] : [], createdAt: Date.now() } }));
+   updateStore(KEYS.lists, (all) => ({ ...all, [id]: { name: name.trim() || "Плейлист", items: item ? [item] : [], createdAt: Date.now(), ordered: true } }));
    return id;
+}
+
+// Поменять плейлист: имя, вид (плейлист / франшиза), обложку, шапку
+export function updateList(listId, change) {
+   updateStore(KEYS.lists, (all) => {
+      const list = all[listId] || { name: "Смотреть позже", items: [], createdAt: Date.now() };
+      return { ...all, [listId]: change({ ...list }) };
+   });
 }
 
 export function removeList(listId) {

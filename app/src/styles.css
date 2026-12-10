@@ -44,14 +44,17 @@ html.overlay-scroll::-webkit-scrollbar {
    display: flex;
    gap: 12px;
    overflow-x: auto;
+   /* По вертикали ряд не крутится и не дёргается (колесо и тачпад листают страницу) */
+   overflow-y: hidden;
    overscroll-behavior-x: contain;
    scroll-snap-type: x mandatory;
    scroll-padding-inline: var(--page-pad);
    padding-inline: var(--page-pad);
    /* Сверху и снизу запас: карточка при наведении увеличивается, у выбранной — рамка и треугольник снизу.
       Без запаса прокручиваемый ряд их обрезает */
-   padding-block: 12px 26px;
-   margin-block: -8px -10px;
+   padding-block: 12px 18px;
+   /* Снизу ряд не заходит за свою секцию: у .lazy-section content-visibility — всё, что торчит за её край, обрезается */
+   margin-block: -8px 0;
    scrollbar-width: none;
 }
 .row-scroller::-webkit-scrollbar {
@@ -129,6 +132,21 @@ html.overlay-scroll::-webkit-scrollbar {
    flex: none;
 }
 
+/* Чёрно-белая тема (lib/mono.js): точка «в эфире» — без красного */
+:root[data-mono] .live-dot {
+   background: #e6e6e6;
+   animation-name: live-pulse-mono;
+}
+@keyframes live-pulse-mono {
+   0% {
+      box-shadow: 0 0 0 0 rgba(230, 230, 230, 0.6);
+   }
+   70%,
+   100% {
+      box-shadow: 0 0 0 8px rgba(230, 230, 230, 0);
+   }
+}
+
 /* ---------- катящиеся цифры (lib/roll.js) ---------- */
 .roll-slot,
 .roll-sep {
@@ -178,17 +196,17 @@ html.overlay-scroll::-webkit-scrollbar {
 }
 
 /* ---------- шапка и нижняя панель ---------- */
+/* Шапка компактная: 52px, без больших полей по бокам */
 :root {
-   --header-h: 64px;
+   --header-h: 52px;
 }
 @media (max-width: 899.95px) {
    :root {
-      --header-h: 56px;
       --bottom-nav-h: calc(72px + env(safe-area-inset-bottom));
    }
    /* В каталоге на телефоне под шапкой строка «Всё · Моё · Другие» */
    html.with-tabs {
-      --header-h: 100px;
+      --header-h: 96px;
    }
 }
 

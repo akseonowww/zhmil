@@ -6,6 +6,7 @@
  */
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { ThemeProvider } from "@mui/material/styles";
+import { CacheProvider } from "@emotion/react";
 import CssBaseline from "@mui/material/CssBaseline";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -15,10 +16,14 @@ import { createAppTheme } from "./theme.js";
 import { useRoute, href, navigate, setStreamers, APP } from "./lib/router.js";
 import { useStreamers, useScopeData, usePlaylists, useJson } from "./lib/data.js";
 import CatLinks from "./lib/links.js";
+import { formatDate, isoDay } from "./lib/format.js";
+import { loadReactions } from "./lib/reactions.js";
+import { setMono, monoEmotionCache, normalEmotionCache } from "./lib/mono.js";
 import Header, { LEGACY_URL } from "./components/Header.jsx";
 import OverlayScrollbar from "./components/OverlayScrollbar.jsx";
 import { Loader as PageLoader, EmptyState, StreamerAvatar, color } from "./kit";
-import { gsap, ScrollTrigger, reducedMotion, setMotion } from "./lib/gsap.js";
+import { gsap, ScrollTrigger, reducedMotion } from "./lib/gsap.js";
+import { useStore, KEYS } from "./lib/store.js";
 
 // Каждая страница — отдельный файл сборки: на главной не грузится код каталога и плеера
 const Home = lazy(() => import("./pages/Home.jsx"));
@@ -31,9 +36,10 @@ const History = lazy(() => import("./pages/History.jsx"));
 const Chronology = lazy(() => import("./pages/Chronology.jsx"));
 const Franchise = lazy(() => import("./pages/Franchise.jsx"));
 const Base = lazy(() => import("./pages/Base.jsx"));
+const Settings = lazy(() => import("./pages/Settings.jsx"));
 const SearchDialog = lazy(() => import("./components/SearchDialog.jsx"));
 
-const PAGES = { home: Home, catalog: Catalog, records: Records, watch: Watch, auction: Auction, kit: Kit, history: History, chrono: Chronology, franchise: Franchise, base: Base };
+const PAGES = { home: Home, catalog: Catalog, records: Records, watch: Watch, auction: Auction, kit: Kit, history: History, chrono: Chronology, franchise: Franchise, base: Base, settings: Settings };
 // Страницы, которым для первого показа нужны записи и каталог — заставка ждёт и их
 const NEEDS_DATA = new Set(["catalog", "records", "watch", "history", "chrono", "franchise"]);
 
@@ -110,6 +116,14 @@ export default function App() {
    const { data: streamers, error } = useStreamers();
    // Роутер узнаёт ники стримеров (@Жмиль → zhmil) до первого разбора адреса
    if (streamers) setStreamers(streamers);
+   // Кто на что реагировал (аватары на обложках) — каталоги всех стримеров, когда браузер свободен
+   useEffect(() => {
+      if (!streamers) return;
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
+      const cancel = window.cancelIdleCallback || clearTimeout;
+      const id = idle(() => loadReactions(streamers));
+      return () => cancel(id);
+   }, [streamers]);
    const route = useRoute();
    const { playlists } = usePlaylists();
    const { data: playlistsFile } = useJson("playlists.json");
@@ -119,7 +133,14 @@ export default function App() {
    const streamer = streamers ? streamers.find((s) => s.id === route.streamer) || (route.unknown ? null : fallback) || null : null;
    const scopeIds = !streamers ? [] : route.cat && route.all ? streamers.map((s) => s.id) : streamer ? [streamer.id] : [];
    const { data } = useScopeData(scopeIds);
-   const theme = useMemo(() => createAppTheme(streamer && streamer.color), [streamer && streamer.color]);
+   // Тема Material 3: цвет стримера (или свой из настроек) → все цвета, формы и движение (lib/m3.js)
+   const prefs = useStore(KEYS.prefs);
+   const themeKey = [streamer && streamer.color, prefs.seed, prefs.palette, prefs.contrast, prefs.surface, prefs.shape].join("|");
+   // eslint-disable-next-line react-hooks/exhaustive-deps
+   const theme = useMemo(() => createAppTheme(streamer && streamer.color, prefs), [themeKey]);
+   // Чёрно-белая палитра: стили всех компонентов идут через кэш, который делает цвета серыми (lib/mono.js)
+   const mono = prefs.palette === "mono";
+   setMono(mono);
    const [searchOpen, setSearchOpen] = useState(false);
 
    // Старые адреса #/zhmil/catalog?tag=Дудь, #/zhmil/watch/<id>?at=90 → новые (когда известны стримеры и плейлисты)
@@ -182,9 +203,10 @@ export default function App() {
    const Page = PAGES[route.page];
 
    return (
+      <CacheProvider value={mono ? monoEmotionCache() : normalEmotionCache()}>
       <ThemeProvider theme={theme}>
          <CssBaseline />
-         <OverlayScrollbar />
+         {prefs.overlayScroll !== false && <OverlayScrollbar />}
          <Header streamer={streamer} streamers={streamers} route={route} data={data} playlists={playlists} onSearch={() => setSearchOpen(true)} />
 
          {/* Подвал всегда внизу: main — колонка на всю высоту, страница растягивается, подвал прижат к низу */}
@@ -216,6 +238,7 @@ export default function App() {
             </Suspense>
          )}
       </ThemeProvider>
+      </CacheProvider>
    );
 }
 
@@ -251,27 +274,11 @@ function Footer({ streamer }) {
             <Box component="a" href={href(streamer.id, "kit")} sx={{ color: "inherit" }}>
                UI-кит
             </Box>
-            {streamer.updatedAt && <span>данные от {new Date(streamer.updatedAt).toLocaleDateString("ru-RU")}</span>}
-            <MotionToggle />
+            <Box component="a" href={href(streamer.id, "settings")} sx={{ color: "inherit" }}>
+               Настройки
+            </Box>
+            {streamer.updatedAt && <span>данные от {formatDate(isoDay(streamer.updatedAt))}</span>}
          </Stack>
-      </Box>
-   );
-}
-
-// «Анимации: вкл/выкл» — для тех, кому движение мешает (по умолчанию включены)
-function MotionToggle() {
-   const [on, setOn] = useState(() => !reducedMotion());
-   return (
-      <Box
-         component="button"
-         type="button"
-         onClick={() => {
-            setMotion(!on);
-            setOn(!on);
-         }}
-         sx={{ p: 0, border: 0, bgcolor: "transparent", color: "inherit", font: "inherit", textDecoration: "underline", cursor: "pointer" }}
-      >
-         Анимации: {on ? "вкл" : "выкл"}
       </Box>
    );
 }

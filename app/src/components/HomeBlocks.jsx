@@ -10,7 +10,8 @@ import { alpha } from "@mui/material/styles";
 import { Row, LinkIcon } from "../kit";
 import { useJson } from "../lib/data.js";
 import { gsap, useGSAP, reducedMotion } from "../lib/gsap.js";
-import { RiTelegramFill, RiEyeLine, RiBarChart2Line } from "../lib/icons.js";
+import { RiEyeLine, RiBarChart2Line } from "../lib/icons.js";
+import { BrandIcon } from "../kit/brand.jsx";
 
 export function TelegramFeed({ streamer }) {
    const { data } = useJson(streamer.has && streamer.has.telegram ? `${streamer.id}/telegram.json` : null);
@@ -19,7 +20,7 @@ export function TelegramFeed({ streamer }) {
       <Row
          title={
             <Stack direction="row" component="span" sx={{ alignItems: "center", gap: 1 }}>
-               <RiTelegramFill color="#2AABEE" /> {data.title || "Telegram"}
+               <BrandIcon name="tg" size={22} /> {data.title || "Telegram"}
             </Stack>
          }
          href={`https://t.me/${data.channel}`}
@@ -34,7 +35,7 @@ export function TelegramFeed({ streamer }) {
                data-card
                sx={{
                   width: { xs: 260, md: 300 },
-                  borderRadius: "16px",
+                  borderRadius: "var(--r-xl)",
                   overflow: "hidden",
                   bgcolor: alpha("#fff", 0.05),
                   color: "inherit",
@@ -108,7 +109,7 @@ export function VoteCard({ streamer }) {
                maxWidth: 760,
                mx: "auto",
                p: { xs: 2.5, md: 4 },
-               borderRadius: "6px",
+               borderRadius: "var(--r-sm)",
                bgcolor: "#f6f3ea",
                color: "#111",
                boxShadow: `0 30px 80px ${alpha("#000", 0.6)}`,
@@ -143,7 +144,7 @@ export function VoteCard({ streamer }) {
                   <RiBarChart2Line size={16} />
                   {results ? `Проголосовало ${total.toLocaleString("ru-RU")}` : "Голосование идёт в Telegram — один голос с аккаунта"}
                </Typography>
-               <Button variant="contained" href={data.telegramPost || data.channel} target="_blank" rel="noopener" startIcon={<RiTelegramFill />} sx={{ bgcolor: "#2AABEE", "&:hover": { bgcolor: "#1d96d3" } }}>
+               <Button variant="contained" href={data.telegramPost || data.channel} target="_blank" rel="noopener" startIcon={<BrandIcon name="tg" size={18} />}>
                   Голосовать в Telegram
                </Button>
             </Stack>
@@ -160,7 +161,7 @@ export function LinkGroups({ streamer }) {
          </Typography>
          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "repeat(4, 1fr)" }, gap: 2 }}>
             {(streamer.links || []).map((group) => (
-               <Box key={group.title} sx={{ p: 2, borderRadius: "16px", bgcolor: alpha("#fff", 0.04) }}>
+               <Box key={group.title} sx={{ p: 2, borderRadius: "var(--r-xl)", bgcolor: alpha("#fff", 0.04) }}>
                   <Typography variant="overline" sx={{ color: "text.secondary", fontWeight: 700 }}>
                      {group.title}
                   </Typography>

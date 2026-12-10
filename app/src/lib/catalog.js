@@ -15,7 +15,7 @@
 import { useMemo } from "react";
 import CatLinks from "./links.js";
 import SheetCatalog from "./sheet.js";
-import { simplify } from "./format.js";
+import { simplify, formatMonth, isoDay } from "./format.js";
 import { useStore, KEYS } from "./store.js";
 import FRANCHISES from "../data/franchises.js";
 import SITE_CHRONOLOGIES from "../data/chronologies.js";
@@ -196,7 +196,7 @@ export function topOfMonth(data, n = 10) {
       }
       if (scored.length >= Math.min(n, 6) || days === 365) {
          scored.sort((a, b) => b.score - a.score || (b.title.rating || 0) - (a.title.rating || 0));
-         const month = new Date(end).toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+         const month = formatMonth(isoDay(end));
          return { titles: scored.slice(0, n).map((x) => x.title), days, label: days <= 30 ? `за месяц · ${month}` : `за ${days} дней` };
       }
    }

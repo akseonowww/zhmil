@@ -10,7 +10,8 @@ import ButtonBase from "@mui/material/ButtonBase";
 import { alpha } from "@mui/material/styles";
 import { Btn, DisplayTitle, color, radius } from "../kit";
 import { shared } from "../lib/shared.js";
-import { RiArrowLeftSLine, RiArrowRightSLine, RiYoutubeFill } from "../lib/icons.js";
+import { RiArrowLeftSLine, RiArrowRightSLine } from "../lib/icons.js";
+import { BrandIcon } from "../kit/brand.jsx";
 
 export default function BooksCarousel({ books }) {
    const track = useRef(null);
@@ -61,7 +62,7 @@ export default function BooksCarousel({ books }) {
                   sx={{ flex: "0 0 100%", scrollSnapAlign: "start", gap: 3, px: { xs: "var(--page-pad)", md: "20vw" }, pt: 4, pb: 6 }}
                >
                   <Stack sx={{ gap: 1.5, alignItems: { xs: "stretch", sm: "flex-start" }, flex: "none" }}>
-                     <Box sx={{ position: "relative", width: { xs: 1, sm: 240 }, aspectRatio: "1", borderRadius: `${radius.md}px`, overflow: "hidden", bgcolor: color.cover }}>
+                     <Box sx={{ position: "relative", width: { xs: 1, sm: 240 }, aspectRatio: "1", borderRadius: `${radius.md}`, overflow: "hidden", bgcolor: color.cover }}>
                         <Box component="img" src={shared(book.cover)} alt={`Обложка книги «${book.title}»`} loading="lazy" sx={{ width: 1, height: 1, objectFit: "cover" }} />
                         {book.isNew && (
                            <Box sx={{ position: "absolute", left: 0, right: 0, bottom: 0, py: "3px", bgcolor: color.red, textAlign: "center", fontSize: 10, fontWeight: 700, letterSpacing: "2px", textTransform: "uppercase" }}>
@@ -70,7 +71,7 @@ export default function BooksCarousel({ books }) {
                         )}
                      </Box>
                      {book.url && (
-                        <Btn tone="soft" href={book.url} target="_blank" rel="noopener" startIcon={<RiYoutubeFill color="#FF0033" />} sx={{ width: { xs: 1, sm: 240 } }}>
+                        <Btn tone="soft" href={book.url} target="_blank" rel="noopener" startIcon={<BrandIcon name="yt" size={18} />} sx={{ width: { xs: 1, sm: 240 } }}>
                            Слушать
                         </Btn>
                      )}

@@ -8,11 +8,12 @@ import Typography from "@mui/material/Typography";
 import Dialog from "@mui/material/Dialog";
 import { alpha } from "@mui/material/styles";
 import { upcomingStreams, splitDuration, formatIn, formatClock } from "../lib/schedule.js";
+import { formatDate } from "../lib/format.js";
 import { streamHref } from "../lib/router.js";
 import { IconBtn } from "../kit/base.jsx";
 import { gsap, useGSAP, reducedMotion } from "../lib/gsap.js";
-import { RiBroadcastLine, RiCalendarLine, RiArrowLeftSLine, RiArrowRightSLine, RiCloseLine } from "../lib/icons.js";
-import { color, radius } from "../kit/tokens.js";
+import { RiBroadcastLine, RiArrowLeftSLine, RiArrowRightSLine, RiCloseLine } from "../lib/icons.js";
+import { color, radius, font } from "../kit/tokens.js";
 import { createRoller } from "../lib/roll.js";
 
 // Текущее время, обновляется раз в interval мс (и сразу при возвращении на вкладку)
@@ -91,7 +92,6 @@ const MONTHS_SHORT = ["янв", "фев", "мар", "апр", "мая", "июн"
 const MONTHS_OF = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 const WEEKDAYS = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
 const WEEKDAYS_FULL = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"];
-const PAST_DAYS = 45; // сколько последних дней со стримами в ленте (остальные — в календаре)
 
 // Записи по дням: Map(«2026-11-19» → [записи]); у записей без даты дня нет
 function useStreamDays(streams) {
@@ -106,84 +106,105 @@ function useStreamDays(streams) {
    }, [streams]);
 }
 
+/*
+ * Лента дней как печатный календарь, одной полосой: сверху месяц пиксельным шрифтом и отсчёт до стрима,
+ * ниже — дни подряд. Над каждым днём — чёрная плашка с названием дня недели (выходные — красным).
+ * День со стримом — тёмно-красный с белой цифрой, выходной — розовый, по расписанию — красная рамка и время,
+ * сегодня — чёрная рамка. Листается мышью, свайпом и стрелками; месяц сверху меняется вместе с лентой.
+ * Нажал на год — откроется календарь на месяц.
+ */
+const STRIP_BEFORE = 35; // дней назад
+const STRIP_AFTER = 21; // дней вперёд
+
 function StreamStrip({ schedule, streamer, streams, now, next, tz, onCalendar }) {
    const scroller = useRef(null);
+   const frame = useRef(0);
    const days = useStreamDays(streams);
    const today = dayKey(now, tz);
    const upcoming = useMemo(() => upcomingStreams(schedule, now, 14), [schedule, today]); // eslint-disable-line react-hooks/exhaustive-deps
+   const [shown, setShown] = useState(null); // месяц и год у левого края ленты
 
    const items = useMemo(() => {
-      const map = new Map();
-      const past = [...days.keys()].filter((k) => k <= today).sort().slice(-PAST_DAYS);
-      for (const key of past) map.set(key, { key, streams: days.get(key), plan: null });
-      upcoming.forEach((plan, i) => {
-         const key = dayKey(plan.start, tz);
-         const item = map.get(key) || { key, streams: [], plan: null };
-         item.plan = { ...plan, first: i === 0 };
-         map.set(key, item);
+      const plans = new Map();
+      upcoming.forEach((plan, i) => plans.set(dayKey(plan.start, tz), { ...plan, first: i === 0 }));
+      const base = keyToDate(today);
+      return Array.from({ length: STRIP_BEFORE + STRIP_AFTER + 1 }, (_, i) => {
+         const date = new Date(base.getFullYear(), base.getMonth(), base.getDate() - STRIP_BEFORE + i, 12);
+         const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+         return { key, date, streams: days.get(key) || [], plan: plans.get(key) || null };
       });
-      if (!map.has(today)) map.set(today, { key: today, streams: [], plan: null });
-      return [...map.values()].sort((a, b) => a.key.localeCompare(b.key));
    }, [days, upcoming, today, tz]);
 
-   // Ближайший стрим — по центру ленты
+   // Какой месяц у левого края — его название сверху
+   const updateMonth = () => {
+      cancelAnimationFrame(frame.current);
+      frame.current = requestAnimationFrame(() => {
+         const el = scroller.current;
+         if (!el) return;
+         const left = el.getBoundingClientRect().left + 48;
+         const cell = [...el.querySelectorAll("[data-strip-day]")].find((c) => c.getBoundingClientRect().right > left);
+         const date = keyToDate(cell ? cell.dataset.key : today);
+         setShown((old) => (old && old.month === date.getMonth() && old.year === date.getFullYear() ? old : { month: date.getMonth(), year: date.getFullYear() }));
+      });
+   };
+
+   // Сегодня — в левой трети ленты: видно и прошлое, и ближайшие стримы
    useLayoutEffect(() => {
       const el = scroller.current;
-      const mark = el && el.querySelector("[data-next]");
-      if (mark) el.scrollLeft = mark.offsetLeft + mark.offsetWidth / 2 - el.clientWidth / 2;
-   }, [items.length]);
+      const mark = el && el.querySelector("[data-today]");
+      if (mark) el.scrollLeft = Math.max(0, mark.offsetLeft - el.clientWidth / 3);
+      updateMonth();
+   }, [items.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
    useGSAP(
       () => {
          if (reducedMotion()) return;
-         gsap.from("[data-strip-day]", { autoAlpha: 0, y: 12, stagger: { each: 0.012, from: "center" }, duration: 0.45, delay: 0.1 });
+         gsap.fromTo("[data-strip-day]", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, stagger: 0.01, duration: 0.4, delay: 0.05, clearProps: "opacity,visibility,transform" });
       },
       { scope: scroller }
    );
 
    const scrollBy = (dir) => {
       const el = scroller.current;
-      if (el) el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: reducedMotion() ? "auto" : "smooth" });
+      if (el) el.scrollBy({ left: dir * el.clientWidth * 0.75, behavior: reducedMotion() ? "auto" : "smooth" });
    };
 
-   let month = null;
+   const head = shown || { month: keyToDate(today).getMonth(), year: keyToDate(today).getFullYear() };
    return (
       <Box sx={{ position: "relative", "&:hover [data-strip-arrow]": { opacity: 1 } }}>
-         <Stack
+         {/* Шапка: месяц, отсчёт, год — пиксельным шрифтом на чёрных плашках */}
+         <Stack direction="row" sx={{ alignItems: "flex-end", gap: 1, px: "var(--page-pad)", mb: 1 }}>
+            <Typography component="h2" sx={{ ...pixelPlate, fontSize: { xs: 24, md: 36 } }}>
+               {MONTHS[head.month]}
+            </Typography>
+            <Box sx={{ flex: 1 }} />
+            <NextCountdown next={next} now={now} tz={tz} streamer={streamer} />
+            <Box component="button" type="button" onClick={() => onCalendar(today)} title="Календарь стримов на месяц" sx={{ ...pixelPlate, fontSize: { xs: 20, md: 28 }, cursor: "pointer", border: 0, "&:hover": { color: "#ff5a5f" } }}>
+               {head.year}
+            </Box>
+         </Stack>
+
+         <Box
             ref={scroller}
-            direction="row"
             role="list"
             aria-label="Стримы по дням"
+            onScroll={updateMonth}
             sx={{
-               gap: 0.75,
-               alignItems: "stretch",
+               display: "flex",
                overflowX: "auto",
+               overscrollBehaviorX: "contain",
+               scrollSnapType: "x proximity",
+               scrollPaddingInline: "var(--page-pad)",
                px: "var(--page-pad)",
-               py: 1,
                scrollbarWidth: "none",
                "&::-webkit-scrollbar": { display: "none" },
-               maskImage: "linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent)",
             }}
          >
-            <Box
-               component="button"
-               type="button"
-               onClick={() => onCalendar(today)}
-               aria-label="Открыть календарь стримов"
-               title="Календарь стримов"
-               sx={{ flex: "none", width: 72, display: "grid", placeItems: "center", alignContent: "center", gap: 0.5, border: `1px solid ${color.border}`, borderRadius: `${radius.md}px`, bgcolor: "transparent", color: "text.primary", font: "inherit", fontSize: 11, fontWeight: 600, cursor: "pointer", "&:hover": { bgcolor: alpha("#fff", 0.08) } }}
-            >
-               <RiCalendarLine size={22} />
-               Календарь
-            </Box>
-            {items.map((item) => {
-               const date = keyToDate(item.key);
-               const newMonth = month !== date.getMonth();
-               month = date.getMonth();
-               if (item.plan && item.plan.first) return <NextDay key={item.key} next={next} now={now} tz={tz} date={date} streamer={streamer} />;
-               return <StripDay key={item.key} item={item} date={date} showMonth={newMonth} isToday={item.key === today} streamer={streamer} tz={tz} onCalendar={onCalendar} />;
-            })}
-         </Stack>
+            {items.map((item, i) => (
+               <StripDay key={item.key} item={item} first={i === 0} isToday={item.key === today} todayKey={today} streamer={streamer} tz={tz} onCalendar={onCalendar} />
+            ))}
+         </Box>
+
          {[-1, 1].map((dir) => (
             <IconBtn
                key={dir}
@@ -192,7 +213,7 @@ function StreamStrip({ schedule, streamer, streams, now, next, tz, onCalendar })
                size="sm"
                aria-label={dir < 0 ? "Раньше" : "Позже"}
                onClick={() => scrollBy(dir)}
-               sx={{ display: { xs: "none", md: "inline-flex" }, position: "absolute", top: "50%", [dir < 0 ? "left" : "right"]: 8, transform: "translateY(-50%)", opacity: 0, transition: "opacity .2s", zIndex: 1 }}
+               sx={{ display: { xs: "none", md: "inline-flex" }, position: "absolute", bottom: 36, [dir < 0 ? "left" : "right"]: 8, opacity: 0, transition: "opacity .2s", zIndex: 1 }}
             >
                {dir < 0 ? <RiArrowLeftSLine size={20} /> : <RiArrowRightSLine size={20} />}
             </IconBtn>
@@ -201,12 +222,16 @@ function StreamStrip({ schedule, streamer, streams, now, next, tz, onCalendar })
    );
 }
 
-// Ближайший стрим: широкий блок цвета стримера с отсчётом внутри (или «в эфире»)
-function NextDay({ next, now, tz, date, streamer }) {
+// Чёрная плашка с белыми пиксельными буквами — как «ЯНВАРЬ» и «2025» на печатном календаре
+const pixelPlate = { m: 0, display: "inline-block", fontFamily: font.mono, fontWeight: 400, lineHeight: 1, textTransform: "uppercase", color: "#fff", bgcolor: "#000", px: 1, pt: 0.75, pb: 0.5, letterSpacing: "0.02em" };
+
+// До стрима ЧЧ:ММ:СС (цифры прокручиваются) или «В эфире»
+function NextCountdown({ next, now, tz, streamer }) {
    const clock = useRef(null);
    const roller = useRef(null);
    const parts = splitDuration(next.start - now);
    const text = (parts.days > 0 ? parts.days + "д " : "") + [parts.hours, parts.minutes, parts.seconds].map((n) => String(n).padStart(2, "0")).join(":");
+   const date = new Date(next.start);
 
    useLayoutEffect(() => {
       if (!clock.current) return;
@@ -215,98 +240,76 @@ function NextDay({ next, now, tz, date, streamer }) {
    }, [text]);
 
    const live = streamer.links && streamer.links.find((g) => g.title === "Стрим");
+   if (next.live) {
+      return (
+         <Box component={live ? "a" : "span"} href={live ? live.items[0].url : undefined} target="_blank" rel="noopener" sx={{ ...pixelPlate, fontSize: { xs: 18, md: 24 }, display: "inline-flex", alignItems: "center", gap: 1, bgcolor: PAPER.red, textDecoration: "none" }}>
+            <span className="live-dot" /> В эфире
+         </Box>
+      );
+   }
    return (
-      <Box
-         role="listitem"
-         data-strip-day
-         data-next
-         component={next.live && live ? "a" : "div"}
-         href={next.live && live ? live.items[0].url : undefined}
-         target="_blank"
-         rel="noopener"
-         sx={{
-            flex: "none",
-            width: { xs: 236, md: 280 },
-            px: 2,
-            py: 1.25,
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "center",
-            gap: 0.5,
-            borderRadius: `${radius.md}px`,
-            bgcolor: "primary.main",
-            color: "#fff",
-            textDecoration: "none",
-            boxShadow: (t) => `0 10px 30px ${alpha(t.palette.primary.main, 0.35)}`,
-         }}
-      >
-         <Typography component="span" sx={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.9 }}>
-            {next.live ? "Сейчас в эфире" : `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${MONTHS_OF[date.getMonth()]} · ${formatClock(next.start, tz)} МСК`}
+      <Stack sx={{ alignItems: "flex-end", mr: 1, minWidth: 0 }}>
+         <Typography component="span" sx={{ fontSize: { xs: 9, md: 11 }, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: color.muted, whiteSpace: "nowrap" }}>
+            Стрим {WEEKDAYS[date.getDay()]}, {date.getDate()} {MONTHS_OF[date.getMonth()]} · {formatClock(next.start, tz)} МСК
          </Typography>
-         {next.live ? (
-            <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
-               <span className="live-dot" style={{ width: 12, height: 12 }} />
-               <Typography component="span" sx={{ fontSize: 30, fontWeight: 600, lineHeight: 1 }}>
-                  {streamer.name} в эфире
-               </Typography>
-            </Stack>
-         ) : (
-            <Box ref={clock} aria-label={`До стрима ${formatIn(next.start, now)}`} sx={{ fontSize: { xs: 34, md: 40 }, fontWeight: 600, lineHeight: 1, "--roll-w": "0.6em", "--roll-sep-w": "0.28em" }} />
-         )}
-      </Box>
+         <Box ref={clock} aria-label={`До стрима ${formatIn(next.start - now)}`} sx={{ fontFamily: font.mono, fontSize: { xs: 20, md: 30 }, lineHeight: 1.1, color: "#fff", overflow: "hidden", "--roll-w": "0.62em", "--roll-sep-w": "0.34em" }} />
+      </Stack>
    );
 }
 
-function StripDay({ item, date, showMonth, isToday, streamer, tz, onCalendar }) {
-   const { streams, plan } = item;
-   const past = streams.length > 0 && !plan;
+// Один день ленты: полоса дня недели сверху и клетка «бумажного» календаря
+function StripDay({ item, first, isToday, todayKey, streamer, tz, onCalendar }) {
+   const { streams, plan, date } = item;
+   const weekday = (date.getDay() + 6) % 7; // 0 — понедельник
+   const weekend = weekday > 4;
+   const has = streams.length > 0;
    const single = streams.length === 1 ? streams[0] : null;
    const hours = streams.reduce((sum, s) => sum + (s.duration || 0), 0) / 3600;
-   const note = plan ? formatClock(plan.start, tz) : streams.length > 1 ? `${streams.length} записи` : streams.length ? (hours >= 1 ? `${Math.round(hours)} ч` : "запись") : isToday ? "сегодня" : "";
+   const note = plan ? formatClock(plan.start, tz) : streams.length > 1 ? `${streams.length} записи` : has ? (hours >= 1 ? `${Math.round(hours)} ч` : "запись") : isToday ? "сегодня" : "";
+   const monthStart = date.getDate() === 1 || first;
    const linkProps = single && !plan ? { component: "a", href: streamHref(streamer.id, single.id), title: single.shortTitle || single.title } : { component: "button", type: "button", onClick: () => onCalendar(item.key), title: "Открыть в календаре" };
 
    return (
-      <Box
-         role="listitem"
-         data-strip-day
-         {...linkProps}
-         sx={{
-            flex: "none",
-            width: 64,
-            py: 1,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 0.25,
-            border: plan ? `1px dashed ${alpha("#fff", 0.3)}` : "1px solid transparent",
-            borderRadius: `${radius.md}px`,
-            // Что было — темнее
-            bgcolor: past ? alpha("#fff", 0.045) : "transparent",
-            color: plan ? "text.primary" : past ? alpha("#fff", 0.55) : "text.disabled",
-            outline: isToday ? `2px solid ${alpha("#fff", 0.5)}` : "none",
-            outlineOffset: -2,
-            font: "inherit",
-            textDecoration: "none",
-            cursor: "pointer",
-            transition: "background-color .15s, color .15s, transform .15s",
-            "&:hover": { bgcolor: alpha("#fff", 0.14), color: "#fff", transform: "translateY(-2px)" },
-         }}
-      >
-         <Typography component="span" sx={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", opacity: 0.8 }}>
-            {WEEKDAYS[date.getDay()]}
-         </Typography>
-         <Typography component="span" sx={{ fontSize: 22, fontWeight: 600, lineHeight: 1 }}>
-            {date.getDate()}
-         </Typography>
-         <Typography component="span" sx={{ fontSize: 11, fontWeight: 500, opacity: showMonth ? 0.95 : 0.6 }}>
-            {MONTHS_SHORT[date.getMonth()]}
-         </Typography>
-         {note && (
-            <Typography component="span" sx={{ fontSize: 10, fontWeight: 600, opacity: 0.85, whiteSpace: "nowrap", mt: 0.25 }}>
-               {note}
-            </Typography>
-         )}
+      <Box role="listitem" data-strip-day data-key={item.key} data-today={isToday || undefined} sx={{ flex: "none", width: { xs: 76, md: 104 }, scrollSnapAlign: "start", display: "flex", flexDirection: "column" }}>
+         {/* День недели: чёрная полоса; у выходных — красная черта сверху и красные буквы */}
+         <Box sx={{ height: 22, px: 0.75, display: "flex", alignItems: "center", bgcolor: "#000", borderTop: "3px solid", borderColor: weekend ? PAPER.hot : "#000", borderRight: `1px solid ${PAPER.line}`, color: weekend ? PAPER.hot : alpha("#fff", 0.8), fontSize: { xs: 8, md: 9 }, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden" }}>
+            {monthStart ? `${MONTHS_SHORT[date.getMonth()]} · ` : ""}
+            {WEEKDAYS_FULL[weekday]}
+         </Box>
+         <Box
+            {...linkProps}
+            sx={{
+               height: { xs: 76, md: 96 },
+               p: { xs: 0.75, md: 1 },
+               display: "flex",
+               flexDirection: "column",
+               justifyContent: "space-between",
+               alignItems: "flex-start",
+               background: has ? `linear-gradient(180deg, #a3131c 0%, ${PAPER.red} 55%, #5c0a10 100%)` : weekend ? PAPER.weekend : PAPER.cell,
+               // Прошлые дни без стрима — тише
+               color: has ? "#fff" : weekend ? PAPER.hot : PAPER.ink,
+               opacity: !has && !plan && !isToday && item.key < todayKey ? 0.55 : 1,
+               border: 0,
+               borderRight: `1px solid ${PAPER.line}`,
+               boxShadow: isToday ? `inset 0 0 0 2px ${PAPER.ink}` : plan ? `inset 0 0 0 2px ${PAPER.plan}` : "none",
+               font: "inherit",
+               textAlign: "left",
+               textDecoration: "none",
+               cursor: "pointer",
+               transition: "background-color .15s, opacity .15s",
+               "&:hover": { bgcolor: has ? undefined : "#1c1c20", opacity: 1 },
+            }}
+         >
+            {/* Цифра — пиксельным шрифтом; у дней со стримом лёгкое свечение */}
+            <Box component="span" sx={{ fontFamily: font.mono, fontSize: { xs: 30, md: 42 }, lineHeight: 0.9, textShadow: has ? "0 0 14px rgba(255,90,95,.55)" : "none" }}>
+               {date.getDate()}
+            </Box>
+            {note && (
+               <Box component="span" sx={{ fontSize: { xs: 10, md: 12 }, fontWeight: 700, whiteSpace: "nowrap", color: plan ? PAPER.plan : "inherit", opacity: has || plan ? 0.95 : 0.6 }}>
+                  {note}
+               </Box>
+            )}
+         </Box>
       </Box>
    );
 }
@@ -316,7 +319,9 @@ function StripDay({ item, date, showMonth, isToday, streamer, tz, onCalendar }) 
  * выходные — розовые с красными числами, дни со стримами — тёмно-красные, по расписанию — красная рамка.
  * Нажал на день — внизу записи этого дня (ссылки на страницы записей).
  */
-const PAPER = { cell: "#f4f2ee", line: "#d9d5ce", weekend: "#f4d6d8", red: "#b3131b", ink: "#141414", grey: "#a7a39c" };
+// Тёмный «печатный» календарь: клетки тёмные, светлые — только цифры. Стримы — глубокий красный,
+// выходные — красноватые цифры, по расписанию — красная рамка, сегодня — белая рамка
+const PAPER = { cell: "#111113", line: "#232327", weekend: "#140d0e", red: "#8e0f17", ink: "#f2f2f2", grey: "#55555c", hot: "#ff4d55", plan: "#e0313b" };
 
 function StreamCalendar({ open, onClose, initialDay, schedule, streamer, streams, now, tz }) {
    const days = useStreamDays(streams);
@@ -348,10 +353,10 @@ function StreamCalendar({ open, onClose, initialDay, schedule, streamer, streams
    const list = days.get(selected) || [];
 
    return (
-      <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" slotProps={{ paper: { sx: { bgcolor: "#101012", border: `1px solid ${color.border}`, borderRadius: `${radius.xl}px` } } }}>
+      <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" slotProps={{ paper: { sx: { bgcolor: color.elevated, border: `1px solid ${color.border}`, borderRadius: `${radius.xl}` } } }}>
          <Box sx={{ p: { xs: 1.5, sm: 2.5 } }}>
             <Stack direction="row" sx={{ alignItems: "flex-end", gap: 1, mb: 1.5 }}>
-               <Typography sx={{ fontSize: { xs: 30, sm: 40 }, fontWeight: 600, lineHeight: 1, textTransform: "uppercase" }}>{MONTHS[view.month]}</Typography>
+               <Typography sx={{ ...pixelPlate, fontSize: { xs: 28, sm: 38 } }}>{MONTHS[view.month]}</Typography>
                <Box component="select" value={view.year} onChange={(e) => setView((v) => ({ ...v, year: Number(e.target.value) }))} aria-label="Год" sx={{ font: "inherit", fontSize: 20, fontWeight: 500, color: color.muted, bgcolor: "transparent", border: 0, cursor: "pointer", mb: "2px", "& option": { color: "#000" } }}>
                   {years.map((y) => (
                      <option key={y} value={y}>
@@ -372,9 +377,9 @@ function StreamCalendar({ open, onClose, initialDay, schedule, streamer, streams
             </Stack>
 
             {/* «Бумажный» календарь */}
-            <Box sx={{ borderRadius: `${radius.sm}px`, overflow: "hidden", bgcolor: PAPER.line, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "1px", border: `1px solid ${PAPER.line}` }}>
+            <Box sx={{ borderRadius: `${radius.sm}`, overflow: "hidden", bgcolor: PAPER.line, display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "1px", border: `1px solid ${PAPER.line}` }}>
                {WEEKDAYS_FULL.map((w, i) => (
-                  <Typography key={w} sx={{ bgcolor: PAPER.cell, color: i > 4 ? PAPER.red : PAPER.ink, fontSize: { xs: 8, sm: 10 }, fontWeight: 600, textTransform: "uppercase", px: 0.5, py: 0.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "clip" }}>
+                  <Typography key={w} sx={{ bgcolor: "#000", color: i > 4 ? PAPER.hot : alpha("#fff", 0.8), fontSize: { xs: 8, sm: 10 }, fontWeight: 600, textTransform: "uppercase", px: 0.5, py: 0.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "clip" }}>
                      {w}
                   </Typography>
                ))}
@@ -402,14 +407,14 @@ function StreamCalendar({ open, onClose, initialDay, schedule, streamer, streams
                            justifyContent: "flex-start",
                            border: 0,
                            bgcolor: has && inMonth ? PAPER.red : weekend ? PAPER.weekend : PAPER.cell,
-                           color: has && inMonth ? "#fff" : !inMonth ? PAPER.grey : weekend ? PAPER.red : PAPER.ink,
-                           boxShadow: isSelected ? `inset 0 0 0 3px ${PAPER.ink}` : plan ? `inset 0 0 0 2px ${PAPER.red}` : key === today ? `inset 0 0 0 2px ${PAPER.ink}` : "none",
-                           font: "inherit",
-                           fontSize: { xs: 15, sm: 22 },
-                           fontWeight: 500,
+                           color: has && inMonth ? "#fff" : !inMonth ? PAPER.grey : weekend ? PAPER.hot : PAPER.ink,
+                           boxShadow: isSelected ? `inset 0 0 0 3px ${PAPER.ink}` : plan ? `inset 0 0 0 2px ${PAPER.plan}` : key === today ? `inset 0 0 0 2px ${PAPER.ink}` : "none",
+                           fontFamily: font.mono,
+                           fontSize: { xs: 18, sm: 26 },
+                           fontWeight: 400,
                            lineHeight: 1,
                            cursor: "pointer",
-                           "&:hover": { filter: "brightness(0.93)" },
+                           "&:hover": { filter: "brightness(1.35)" },
                         }}
                      >
                         {d.getDate()}
@@ -429,14 +434,14 @@ function StreamCalendar({ open, onClose, initialDay, schedule, streamer, streams
                   записи
                </span>
                <span>
-                  <Box component="span" sx={{ display: "inline-block", width: 10, height: 10, boxShadow: `inset 0 0 0 2px ${PAPER.red}`, bgcolor: PAPER.cell, mr: 0.5, verticalAlign: "-1px" }} />
+                  <Box component="span" sx={{ display: "inline-block", width: 10, height: 10, boxShadow: `inset 0 0 0 2px ${PAPER.plan}`, bgcolor: PAPER.cell, mr: 0.5, verticalAlign: "-1px" }} />
                   по расписанию
                </span>
             </Stack>
 
             <Box sx={{ mt: 2, minHeight: 72 }}>
                <Typography sx={{ fontSize: 13, color: "text.secondary", mb: 1 }}>
-                  {keyToDate(selected).toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                  {formatDate(selected, { long: true })}, {keyToDate(selected).toLocaleDateString("ru-RU", { weekday: "long" })}
                   {planned.has(selected) && !list.length && " · стрим по расписанию"}
                </Typography>
                {!list.length && !planned.has(selected) && <Typography sx={{ fontSize: 14, color: "text.disabled" }}>В этот день записей нет</Typography>}
@@ -448,9 +453,9 @@ function StreamCalendar({ open, onClose, initialDay, schedule, streamer, streams
                         component="a"
                         href={streamHref(streamer.id, s.id)}
                         onClick={onClose}
-                        sx={{ gap: 1.25, alignItems: "center", p: 0.75, borderRadius: `${radius.md}px`, bgcolor: alpha("#fff", 0.05), color: "inherit", textDecoration: "none", "&:hover": { bgcolor: alpha("#fff", 0.1) } }}
+                        sx={{ gap: 1.25, alignItems: "center", p: 0.75, borderRadius: `${radius.md}`, bgcolor: alpha("#fff", 0.05), color: "inherit", textDecoration: "none", "&:hover": { bgcolor: alpha("#fff", 0.1) } }}
                      >
-                        {s.image && <Box component="img" src={s.image} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ width: 96, aspectRatio: "16 / 9", objectFit: "cover", borderRadius: `${radius.sm}px`, flex: "none" }} />}
+                        {s.image && <Box component="img" src={s.image} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ width: 96, aspectRatio: "16 / 9", objectFit: "cover", borderRadius: `${radius.sm}`, flex: "none" }} />}
                         <Box sx={{ minWidth: 0 }}>
                            <Typography className="clamp-2" sx={{ fontSize: 14, fontWeight: 500, lineHeight: 1.3 }}>
                               {s.shortTitle || s.title}

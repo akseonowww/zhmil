@@ -20,22 +20,23 @@ import Tooltip from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { alpha, useTheme } from "@mui/material/styles";
 import { watchUrl } from "./VideoPlayer.jsx";
-import { useInlineVideo } from "./InlineShell.jsx";
-import MediaCard, { Kicker, SourceLine, CardActions, watchedLabel } from "./MediaCard.jsx";
+import { useInlineVideo, squareButton } from "./InlineShell.jsx";
+import MediaCard, { Kicker, SourceLine, ReactionsLine, CardActions, watchedLabel } from "./MediaCard.jsx";
 import EditPiece from "./EditPiece.jsx";
-import { ScoreBadge, StreamerAvatar, ColoredTitle, InlinePanel, LinkIcon } from "../kit";
+import { ScoreBadge, StreamerAvatar, ColoredTitle, InlinePanel, LinkIcon, BrandIcon, color } from "../kit";
 import Sheet from "../lib/sheet.js";
-import { useJson, loadJson, watchedSeasons, heroImage } from "../lib/data.js";
+import { useJson, watchedSeasons, heroImage } from "../lib/data.js";
+import { useReactionIndex, reactionsFor, sampleHref } from "../lib/reactions.js";
 import { useStore, KEYS, toggleSeen, setPref } from "../lib/store.js";
 import { introInfo, hasTimecodes, mainSourceOf } from "../lib/intro.js";
 import { TYPE_LABELS, isSeriesType, formatDate, formatDuration, formatTime, toSeconds, plural, count } from "../lib/format.js";
 import { streamHref, titleHref, franchiseHref } from "../lib/router.js";
 import { gsap, useGSAP, reducedMotion } from "../lib/gsap.js";
-import { RiCloseLine, RiStarFill, RiCheckLine, RiExternalLinkLine, RiYoutubeFill, RiPlayFill, RiPencilLine, RiTableLine, RiLayoutGridLine } from "../lib/icons.js";
+import { RiCloseLine, RiStarFill, RiCheckLine, RiExternalLinkLine, RiPlayFill, RiPencilLine, RiTableLine, RiLayoutGridLine } from "../lib/icons.js";
 
 // initialEpisode — серия из адреса ({ season, episode } или { part } у игр); onEpisode — выбрали другую (для адреса)
 // hero — карточка на месте главного слайдера; autoPlay — открыли кнопкой «Смотреть»: сразу заставка и видео
-export default function TitlePanel({ titleKey, data, cat = null, streamer, streamers, onClose, initialEpisode = null, onEpisode, bleed = true, hero = false, autoPlay = false }) {
+export default function TitlePanel({ titleKey, data, cat = null, streamer, streamers, onClose, initialEpisode = null, onEpisode, bleed = true, hero = false, autoPlay = false, slider = null }) {
    const theme = useTheme();
    const mobile = useMediaQuery(theme.breakpoints.down("md"));
    const title = (data && titleKey && data.titleByKey.get(titleKey)) || null;
@@ -52,6 +53,7 @@ export default function TitlePanel({ titleKey, data, cat = null, streamer, strea
          hero={hero && !mobile}
          autoPlay={autoPlay}
          onClose={onClose}
+         slider={slider}
          initialEpisode={initialEpisode}
          onEpisode={onEpisode}
       />
@@ -67,7 +69,7 @@ export default function TitlePanel({ titleKey, data, cat = null, streamer, strea
             overflow: "hidden",
             // Компьютер: блок на всю ширину экрана, от края до края (как экран в зале), без скруглений
             ...(mobile
-               ? { border: `1px solid ${alpha("#fff", 0.08)}`, borderRadius: "8px" }
+               ? { border: `1px solid ${alpha("#fff", 0.08)}`, borderRadius: "var(--r-md)" }
                : {
                     mx: bleed ? "calc(-1 * var(--page-pad))" : 0,
                     borderTop: `1px solid ${alpha("#fff", 0.1)}`,
@@ -94,7 +96,7 @@ export function pieceSources(w, streamer) {
    ];
 }
 
-function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPlay, onClose, initialEpisode, onEpisode }) {
+function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPlay, onClose, slider, initialEpisode, onEpisode }) {
    const root = useRef(null);
    const [tab, setTab] = useState("about");
    const [reactionsOpen, setReactionsOpen] = useState(false);
@@ -212,6 +214,7 @@ function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPl
          tab={tab}
          onTab={setTab}
          onClose={onClose}
+         slider={slider}
          onEdit={title.watch.length ? () => setEditing({ index: editIndex }) : null}
          full={{ poster: title.poster, title: title.title, label: nowLabel }}
          about={about}
@@ -261,7 +264,7 @@ function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, ca
             ) : (
                onEdit && (
                   <Tooltip title={`Оценки ${streamer.name} ещё нет — поставить`}>
-                     <ButtonBase onClick={onEdit} sx={{ height: 24, px: 0.75, borderRadius: "8px", border: "2px dashed", borderColor: alpha("#8653ff", 0.6), color: alpha("#fff", 0.6), fontSize: 13, fontWeight: 600, "&:hover": { color: "#fff", borderColor: "primary.main" } }}>
+                     <ButtonBase onClick={onEdit} sx={{ height: 24, px: 0.75, borderRadius: "var(--r-md)", border: "2px dashed", borderColor: (t) => alpha(t.palette.primary.main, 0.6), color: alpha("#fff", 0.6), fontSize: 13, fontWeight: 600, "&:hover": { color: "#fff", borderColor: "primary.main" } }}>
                         {streamer.ratingLetter || "Ж"} +
                      </ButtonBase>
                   </Tooltip>
@@ -274,7 +277,7 @@ function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, ca
                </Box>
             )}
             {franchise && (
-               <Box component="a" href={franchiseHref(franchise.key)} sx={{ display: "inline-flex", alignItems: "center", height: 24, px: 1, borderRadius: "4px", bgcolor: alpha("#fff", 0.1), color: "#fff", fontSize: 12, fontWeight: 600, textDecoration: "none", "&:hover": { bgcolor: alpha("#fff", 0.18) } }}>
+               <Box component="a" href={franchiseHref(franchise.key)} sx={{ display: "inline-flex", alignItems: "center", height: 24, px: 1, borderRadius: "var(--r-xs)", bgcolor: alpha("#fff", 0.1), color: "#fff", fontSize: 12, fontWeight: 600, textDecoration: "none", "&:hover": { bgcolor: alpha("#fff", 0.18) } }}>
                   Франшиза «{franchise.name}» ›
                </Box>
             )}
@@ -293,7 +296,8 @@ function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, ca
             <Viewings title={title} current={v.video} onPlay={onPlay} />
          ) : null}
 
-         <SourceLine sources={active ? pieceSources(active, streamer) : []} reactions={others} onReactions={onReactions} />
+         <SourceLine sources={active ? pieceSources(active, streamer) : []} />
+         <ReactionsLine reactions={others} onAll={onReactions} hrefOf={(r) => (r.sample ? sampleHref(r, title) : titleHref(r.streamer.id, title))} max={3} compact={mobile} />
 
          <Box sx={{ pt: mobile ? 0.5 : 1 }}>
             <CardActions
@@ -305,7 +309,7 @@ function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, ca
                extra={
                   title.url && !mobile ? (
                      <Tooltip title="Оригинал ролика">
-                        <IconButton aria-label="Оригинал ролика" href={title.url} target="_blank" rel="noopener" sx={{ width: 52, height: 52, borderRadius: "6px", bgcolor: alpha("#fff", 0.1), "&:hover": { bgcolor: alpha("#fff", 0.18) } }}>
+                        <IconButton aria-label="Оригинал ролика" href={title.url} target="_blank" rel="noopener" sx={squareButton}>
                            <RiExternalLinkLine size={22} />
                         </IconButton>
                      </Tooltip>
@@ -335,7 +339,7 @@ function SeasonStrip({ seasons, stats, current, active, seen = [], onPlay, onAll
                      key={s.number}
                      onClick={() => setNumber(s.number)}
                      aria-pressed={s.number === season.number}
-                     sx={{ flex: "none", minWidth: 28, height: 26, px: 0.75, borderRadius: "4px", fontSize: 13, fontWeight: 700, color: s.number === season.number ? "#000" : s.watched ? "#fff" : alpha("#fff", 0.4), bgcolor: s.number === season.number ? "#fff" : alpha("#fff", 0.08) }}
+                     sx={{ flex: "none", minWidth: 28, height: 26, px: 0.75, borderRadius: "var(--r-xs)", fontSize: 13, fontWeight: 700, color: s.number === season.number ? "#000" : s.watched ? "#fff" : alpha("#fff", 0.4), bgcolor: s.number === season.number ? "#fff" : alpha("#fff", 0.08) }}
                   >
                      {s.number}
                   </ButtonBase>
@@ -344,7 +348,7 @@ function SeasonStrip({ seasons, stats, current, active, seen = [], onPlay, onAll
             <Typography component="span" sx={{ ml: "auto", pl: 1, fontSize: 13, color: alpha("#fff", 0.55), whiteSpace: "nowrap" }}>
                {stats.total > 1 && `смотрели ${stats.watched} из ${stats.total}`}
             </Typography>
-            <ButtonBase onClick={onAll} sx={{ fontSize: 13, fontWeight: 600, color: "primary.light", px: 0.75, height: 26, borderRadius: "4px", whiteSpace: "nowrap", "&:hover": { bgcolor: alpha("#fff", 0.08) } }}>
+            <ButtonBase onClick={onAll} sx={{ fontSize: 13, fontWeight: 600, color: "primary.light", px: 0.75, height: 26, borderRadius: "var(--r-xs)", whiteSpace: "nowrap", "&:hover": { bgcolor: alpha("#fff", 0.08) } }}>
                Все ›
             </ButtonBase>
          </Stack>
@@ -366,16 +370,16 @@ function SeasonStrip({ seasons, stats, current, active, seen = [], onPlay, onAll
                               width: 36,
                               height: 36,
                               flex: "none",
-                              borderRadius: "4px",
+                              borderRadius: "var(--r-xs)",
                               fontSize: 14,
                               fontWeight: 700,
                               fontVariantNumeric: "tabular-nums",
-                              color: playing ? "#fff" : can ? "#fff" : alpha("#fff", 0.28),
+                              color: playing ? "primary.contrastText" : can ? "#fff" : alpha("#fff", 0.28),
                               bgcolor: playing ? "primary.main" : can ? alpha("#fff", 0.12) : "transparent",
                               border: "1px solid",
                               borderColor: playing ? "primary.main" : can ? "transparent" : alpha("#fff", 0.1),
                               transition: "background-color .15s, transform .15s",
-                              "&:hover": { bgcolor: playing ? "primary.main" : alpha("#8653ff", 0.55), transform: "translateY(-1px)" },
+                              "&:hover": { bgcolor: playing ? "primary.main" : "primary.dark", color: "primary.contrastText", transform: "translateY(-1px)" },
                               "&::after": seenSet.has(`${season.number}:${ep.number}`) && !playing ? { content: '""', position: "absolute", right: 3, top: 3, width: 5, height: 5, borderRadius: "1px", bgcolor: "#3BB33B" } : undefined,
                            }}
                         >
@@ -406,7 +410,7 @@ function Viewings({ title, current, onPlay }) {
                   <ButtonBase
                      key={w.stream.id + i}
                      onClick={() => onPlay(w.stream, w.start || null)}
-                     sx={{ flex: "none", gap: 0.5, height: 32, px: 1, borderRadius: "4px", fontSize: 13, fontWeight: 600, fontVariantNumeric: "tabular-nums", bgcolor: on ? "primary.main" : alpha("#fff", 0.1), "&:hover": { bgcolor: on ? "primary.main" : alpha("#fff", 0.18) } }}
+                     sx={{ flex: "none", gap: 0.5, height: 32, px: 1, borderRadius: "var(--r-xs)", fontSize: 13, fontWeight: 600, fontVariantNumeric: "tabular-nums", color: on ? "primary.contrastText" : "#fff", bgcolor: on ? "primary.main" : alpha("#fff", 0.1), "&:hover": { bgcolor: on ? "primary.main" : alpha("#fff", 0.18) } }}
                   >
                      <RiPlayFill size={14} />
                      {[game && `${i + 1}`, formatDate(w.stream.date, { short: true }), segmentLabel(w)].filter(Boolean).join(" · ")}
@@ -421,7 +425,7 @@ function Viewings({ title, current, onPlay }) {
 // Кто реагировал: аватарка — ник, под ним год, сколько посмотрено и оценка. Ссылка — каталог стримера с этим тайтлом
 function ReactionsDialog({ open, onClose, title, reactions }) {
    return (
-      <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs" slotProps={{ paper: { sx: { bgcolor: "#141416", border: `1px solid ${alpha("#fff", 0.08)}`, borderRadius: "16px" } } }}>
+      <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs" slotProps={{ paper: { sx: { bgcolor: color.elevated, border: `1px solid ${alpha("#fff", 0.08)}`, borderRadius: "var(--r-xl)" } } }}>
          <Stack direction="row" sx={{ alignItems: "center", px: 2.5, pt: 2, pb: 1 }}>
             <Typography sx={{ flex: 1, fontWeight: 600, fontSize: 18 }}>Реакции · {title.title}</Typography>
             <IconButton aria-label="Закрыть" onClick={onClose}>
@@ -434,13 +438,22 @@ function ReactionsDialog({ open, onClose, title, reactions }) {
                   key={r.streamer.id}
                   direction="row"
                   component="a"
-                  href={titleHref(r.streamer.id, title)}
+                  href={r.sample ? sampleHref(r, title) : titleHref(r.streamer.id, title)}
+                  target={r.sample ? "_blank" : undefined}
+                  rel={r.sample ? "noopener" : undefined}
                   onClick={onClose}
-                  sx={{ alignItems: "center", gap: 1.5, p: 1, borderRadius: "12px", color: "inherit", textDecoration: "none", "&:hover": { bgcolor: alpha("#fff", 0.06) } }}
+                  sx={{ alignItems: "center", gap: 1.5, p: 1, borderRadius: "var(--r-lg)", color: "inherit", textDecoration: "none", "&:hover": { bgcolor: alpha("#fff", 0.06) } }}
                >
                   <StreamerAvatar streamer={r.streamer} size={48} />
                   <Box sx={{ minWidth: 0, flex: 1 }}>
-                     <Typography sx={{ fontWeight: 700, fontSize: 16 }}>{r.streamer.handle || r.streamer.name}</Typography>
+                     <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
+                        {r.streamer.handle || r.streamer.name}
+                        {r.sample && (
+                           <Box component="span" sx={{ ml: 1, fontSize: 11, fontWeight: 600, color: "text.secondary", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                              пример
+                           </Box>
+                        )}
+                     </Typography>
                      <Typography sx={{ color: "text.secondary", fontSize: 13 }}>
                         {[r.year, r.percent != null && `посмотрено ${r.percent}%`, count(r.streams, "запись", "записи", "записей")].filter(Boolean).join(" · ")}
                      </Typography>
@@ -544,7 +557,7 @@ function SeasonsPanel({ title, seasons, seen = [], onPlay, mobile, initialSeason
                         display: "grid",
                         placeItems: "center",
                         border: ep.stream ? 0 : `1px solid ${alpha("#fff", 0.06)}`,
-                        borderRadius: "10px",
+                        borderRadius: "var(--r-lg)",
                         font: "inherit",
                         fontSize: mobile ? 22 : 40,
                         fontWeight: 600,
@@ -553,7 +566,7 @@ function SeasonsPanel({ title, seasons, seen = [], onPlay, mobile, initialSeason
                         bgcolor: isSeen ? alpha("#fff", 0.2) : ep.stream ? "#232329" : "transparent",
                         cursor: ep.stream ? "pointer" : "default",
                         transition: "background-color .15s, transform .15s",
-                        "&:hover": ep.stream ? { bgcolor: "primary.main", transform: "translateY(-2px)" } : undefined,
+                        "&:hover": ep.stream ? { bgcolor: "primary.main", color: "primary.contrastText", transform: "translateY(-2px)" } : undefined,
                         "&:focus-visible": { outline: "3px solid", outlineColor: "primary.main" },
                      }}
                   >
@@ -601,10 +614,10 @@ function DetailsPanel({ title, kp, streamer, onPlay, onEdit, mobile }) {
    ].filter(([, value]) => value !== null && value !== undefined && value !== "");
 
    const links = [
-      title.kp && { href: `https://www.kinopoisk.ru/film/${title.kp}/`, label: "Кинопоиск", bg: alpha("#FF5500", 0.15), color: "#FF8A4C" },
+      title.kp && { href: `https://www.kinopoisk.ru/film/${title.kp}/`, label: "Кинопоиск", icon: <BrandIcon name="kp" size={16} /> },
       title.imdb && { href: `https://www.imdb.com/title/${title.imdb}/`, label: "IMDb", bg: alpha("#f5c518", 0.15), color: "#f5c518" },
       title.kinorium && { href: `https://ru.kinorium.com/${title.kinorium}/`, label: "Кинориум", bg: alpha("#22b5e8", 0.15), color: "#5cc8ee" },
-      kp && kp.trailer && { href: kp.trailer, label: "Трейлер", icon: <RiYoutubeFill size={18} /> },
+      kp && kp.trailer && { href: kp.trailer, label: "Трейлер", icon: <BrandIcon name="yt" size={18} /> },
       title.url && { href: title.url, label: "Оригинал" },
    ].filter(Boolean);
 
@@ -632,7 +645,7 @@ function DetailsPanel({ title, kp, streamer, onPlay, onEdit, mobile }) {
             </Box>
             <Stack data-anim direction="row" sx={{ gap: 1, mt: 2.5, flexWrap: "wrap" }}>
                {links.map((l) => (
-                  <Button key={l.label} href={l.href} target="_blank" rel="noopener" startIcon={l.icon} endIcon={l.icon ? null : <RiExternalLinkLine size={16} />} sx={{ borderRadius: "6px", bgcolor: l.bg || alpha("#fff", 0.08), color: l.color || "text.primary" }}>
+                  <Button key={l.label} href={l.href} target="_blank" rel="noopener" startIcon={l.icon} endIcon={l.icon ? null : <RiExternalLinkLine size={16} />} sx={{ borderRadius: "var(--r-sm)", bgcolor: l.bg || alpha("#fff", 0.08), color: l.color || "text.primary" }}>
                      {l.label}
                   </Button>
                ))}
@@ -661,13 +674,13 @@ function DetailsPanel({ title, kp, streamer, onPlay, onEdit, mobile }) {
 function ViewToggle({ view }) {
    const item = (id, icon, label) => (
       <Tooltip title={label}>
-         <IconButton aria-label={label} aria-pressed={view === id} onClick={() => setPref("details", id)} sx={{ width: 36, height: 36, borderRadius: "4px", color: view === id ? "#fff" : alpha("#fff", 0.5), bgcolor: view === id ? alpha("#fff", 0.14) : "transparent" }}>
+         <IconButton aria-label={label} aria-pressed={view === id} onClick={() => setPref("details", id)} sx={{ width: 36, height: 36, borderRadius: "var(--r-xs)", color: view === id ? "#fff" : alpha("#fff", 0.5), bgcolor: view === id ? alpha("#fff", 0.14) : "transparent" }}>
             {icon}
          </IconButton>
       </Tooltip>
    );
    return (
-      <Stack direction="row" sx={{ gap: 0.25, p: 0.25, borderRadius: "6px", bgcolor: alpha("#fff", 0.05) }}>
+      <Stack direction="row" sx={{ gap: 0.25, p: 0.25, borderRadius: "var(--r-sm)", bgcolor: alpha("#fff", 0.05) }}>
          {item("table", <RiTableLine size={18} />, "Таблицей")}
          {item("cards", <RiLayoutGridLine size={18} />, "Карточками")}
       </Stack>
@@ -679,7 +692,7 @@ function WatchTable({ title, streamer, onPlay, onEdit, mobile }) {
    const head = { fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: alpha("#fff", 0.5), py: 1, px: 1.25, textAlign: "left", whiteSpace: "nowrap", borderBottom: `1px solid ${alpha("#fff", 0.12)}` };
    const cell = { py: 1, px: 1.25, fontSize: 14, verticalAlign: "middle", borderBottom: `1px solid ${alpha("#fff", 0.06)}` };
    return (
-      <Box data-anim sx={{ overflowX: "auto", border: `1px solid ${alpha("#fff", 0.1)}`, borderRadius: "6px", bgcolor: alpha("#000", 0.35) }}>
+      <Box data-anim sx={{ overflowX: "auto", border: `1px solid ${alpha("#fff", 0.1)}`, borderRadius: "var(--r-sm)", bgcolor: alpha("#000", 0.35) }}>
          <Box component="table" sx={{ width: 1, borderCollapse: "collapse", minWidth: mobile ? 640 : 0 }}>
             <thead>
                <tr>
@@ -706,7 +719,7 @@ function WatchTable({ title, streamer, onPlay, onEdit, mobile }) {
                {title.watch.map((w, i) => (
                   <Box component="tr" key={w.stream.id + i} sx={{ "&:hover": { bgcolor: alpha("#fff", 0.04) }, "&:hover .row-actions": { opacity: 1 } }}>
                      <Box component="td" sx={{ ...cell, pr: 0 }}>
-                        <IconButton aria-label="Смотреть" onClick={() => onPlay(w.stream, w.start || null, w.episodes.length ? { season: w.season || 1, number: Math.min(...w.episodes) } : null)} sx={{ width: 32, height: 32, borderRadius: "4px", bgcolor: alpha("#fff", 0.08), "&:hover": { bgcolor: "primary.main" } }}>
+                        <IconButton aria-label="Смотреть" onClick={() => onPlay(w.stream, w.start || null, w.episodes.length ? { season: w.season || 1, number: Math.min(...w.episodes) } : null)} sx={{ width: 32, height: 32, borderRadius: "var(--r-xs)", bgcolor: alpha("#fff", 0.08), "&:hover": { bgcolor: "primary.main", color: "primary.contrastText" } }}>
                            <RiPlayFill size={16} />
                         </IconButton>
                      </Box>
@@ -733,7 +746,7 @@ function WatchTable({ title, streamer, onPlay, onEdit, mobile }) {
                         <Stack direction="row" sx={{ gap: 0.5, flexWrap: "wrap" }}>
                            {pieceSources(w, streamer).map((s) => (
                               <Tooltip key={s.url} title={s.url}>
-                                 <Box component="a" href={s.url} target="_blank" rel="noopener" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, height: 26, pl: 0.25, pr: 0.75, borderRadius: "4px", bgcolor: alpha("#fff", 0.07), color: "inherit", textDecoration: "none", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", "&:hover": { bgcolor: alpha("#fff", 0.15) } }}>
+                                 <Box component="a" href={s.url} target="_blank" rel="noopener" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, height: 26, pl: 0.25, pr: 0.75, borderRadius: "var(--r-xs)", bgcolor: alpha("#fff", 0.07), color: "inherit", textDecoration: "none", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", "&:hover": { bgcolor: alpha("#fff", 0.15) } }}>
                                     <LinkIcon icon={s.icon} size={18} />
                                     {s.who || s.name}
                                     {s.label && <Box component="span" sx={{ color: "#6fdc6f" }}>· {s.label}</Box>}
@@ -743,7 +756,7 @@ function WatchTable({ title, streamer, onPlay, onEdit, mobile }) {
                         </Stack>
                      </Box>
                      <Box component="td" sx={{ ...cell, pl: 0 }}>
-                        <IconButton className="row-actions" aria-label="Править" onClick={() => onEdit(i)} sx={{ width: 32, height: 32, borderRadius: "4px", opacity: mobile ? 1 : 0.35, transition: "opacity .2s" }}>
+                        <IconButton className="row-actions" aria-label="Править" onClick={() => onEdit(i)} sx={{ width: 32, height: 32, borderRadius: "var(--r-xs)", opacity: mobile ? 1 : 0.35, transition: "opacity .2s" }}>
                            <RiPencilLine size={16} />
                         </IconButton>
                      </Box>
@@ -771,9 +784,9 @@ function WatchCards({ title, streamer, onPlay }) {
                   }}
                   sx={{ display: "block", color: "inherit", textDecoration: "none", "&:hover .thumb": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 } }}
                >
-                  <Box className="thumb" sx={{ position: "relative", aspectRatio: "16 / 9", borderRadius: "6px", overflow: "hidden", bgcolor: "#1b1b24" }}>
+                  <Box className="thumb" sx={{ position: "relative", aspectRatio: "16 / 9", borderRadius: "var(--r-sm)", overflow: "hidden", bgcolor: "#1b1b24" }}>
                      {w.stream.image && <Box component="img" src={w.stream.image} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover" }} />}
-                     <Box sx={{ position: "absolute", left: 6, bottom: 6, display: "flex", alignItems: "center", gap: 0.5, px: 0.75, height: 24, borderRadius: "4px", bgcolor: alpha("#000", 0.75), fontSize: 12, fontWeight: 700 }}>
+                     <Box sx={{ position: "absolute", left: 6, bottom: 6, display: "flex", alignItems: "center", gap: 0.5, px: 0.75, height: 24, borderRadius: "var(--r-xs)", bgcolor: alpha("#000", 0.75), fontSize: 12, fontWeight: 700 }}>
                         <RiPlayFill size={14} /> {segmentLabel(w) || formatDuration(w.stream.duration)}
                      </Box>
                   </Box>
@@ -795,7 +808,7 @@ function Pill({ children, icon, color, title }) {
       <Stack
          direction="row"
          title={title}
-         sx={{ alignItems: "center", gap: 0.5, px: 1, height: 26, borderRadius: "8px", border: `1.5px solid ${color || alpha("#fff", 0.35)}`, color: color || "text.primary", fontWeight: 600, fontSize: 14 }}
+         sx={{ alignItems: "center", gap: 0.5, px: 1, height: 26, borderRadius: "var(--r-md)", border: `1.5px solid ${color || alpha("#fff", 0.35)}`, color: color || "text.primary", fontWeight: 600, fontSize: 14 }}
       >
          {icon}
          {children}
@@ -895,31 +908,16 @@ function episodesLabel(w) {
    return `${w.season ? w.season + " сезон, " : ""}${plural(list.length, "серия", "серии", "серии")} ${ranges.join(", ")}`;
 }
 
-// Кто ещё из стримеров смотрел этот тайтл (каталоги других грузятся только при открытии карточки).
-// [{ streamer, streams, year, percent, rating }] — первым текущий стример
+// Кто из стримеров реагировал на тайтл: [{ streamer, streams, year, percent, rating, sample? }] — первым текущий стример.
+// Каталоги других берутся из общего индекса (lib/reactions.js); в разработке — с примерами
 function useReactions(title, streamer, streamers, stats) {
-   const [others, setOthers] = useState([]);
-   useEffect(() => {
-      let alive = true;
-      const rest = (streamers || []).filter((s) => s.id !== streamer.id);
-      Promise.all(
-         rest.map((s) =>
-            loadJson(`${s.id}/catalog.json`)
-               .then((catalog) => {
-                  const hit = (catalog.titles || []).find((t) => t.key === title.key);
-                  if (!hit) return null;
-                  const episodes = new Set((hit.watch || []).flatMap((w) => (w.ep || []).map((n) => `${w.season || 1}:${n}`)));
-                  const percent = stats.total > 1 ? Math.min(100, Math.round((episodes.size / stats.total) * 100)) : (hit.watch || []).length ? 100 : null;
-                  return { streamer: s, streams: (hit.watch || []).length, year: String(hit.lastDate || "").slice(0, 4), percent, rating: hit.zhmilRating ?? hit.rating ?? null };
-               })
-               .catch(() => null)
-         )
-      ).then((list) => alive && setOthers(list.filter(Boolean)));
-      return () => {
-         alive = false;
-      };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [title.key, streamer.id, streamers, stats.total]);
+   useReactionIndex(streamers);
+   const others = reactionsFor(title.key, streamer.id).map((r) => {
+      if (!r.hit) return { ...r, percent: null };
+      const episodes = new Set((r.hit.watch || []).flatMap((w) => (w.ep || []).map((n) => `${w.season || 1}:${n}`)));
+      const percent = stats.total > 1 ? Math.min(100, Math.round((episodes.size / stats.total) * 100)) : 100;
+      return { ...r, percent };
+   });
    const own = { streamer, streams: title.watch.length, year: String(title.lastDate || "").slice(0, 4), percent: stats.percent, rating: title.zhmilRating ?? null };
    return title.watch.length ? [own, ...others] : others;
 }

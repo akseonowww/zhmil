@@ -1,25 +1,35 @@
 /*
- * Тема MUI на токенах кита (src/kit/tokens.js) — внешний вид как у lite:
- * чёрный фон, серые плашки rgb(33,34,35), заголовки шрифтом Sexsmith, таймер — Better VCR.
- * Акцент (кнопка «Смотреть», бейдж «Ж») берётся у стримера из streamers.config.mjs.
+ * Тема MUI на Material 3 Expressive (Android 16): роли цветов из lib/m3.js (официальная библиотека Google
+ * @material/material-color-utilities), формы и пружины — CSS-переменными. Углы по умолчанию ровные (3–10 px).
+ * Исходный цвет — цвет стримера (streamers.config.mjs) или выбранный в настройках (/app/settings).
+ * Заголовки — Sexsmith, тексты — Golos Text, таймер — Better VCR.
  */
 import { createTheme, alpha } from "@mui/material/styles";
-import { color, font, radius, fontFaces } from "./kit/tokens.js";
+import { color, font, fontFaces } from "./kit/tokens.js";
+import { buildScheme, cssVariables, SHAPES, MOTION, shapeOf } from "./lib/m3.js";
 
-export function createAppTheme(streamerColor) {
+// prefs — настройки из zhmil.prefs (seed, palette, contrast, surface, shape)
+export function createAppTheme(streamerColor, prefs = {}) {
    // Пока список стримеров не загрузился, цвета ещё нет (null) — берём фирменный фиолетовый
-   const accent = streamerColor || color.accent;
-   return createTheme({
+   const built = buildScheme(streamerColor || color.accent, prefs);
+   const r = built.roles;
+   const shapeId = shapeOf(prefs.shape);
+   const shape = SHAPES[shapeId];
+   const spring = (props, ms = 350) => props.map((p) => `${p} ${ms}ms ${MOTION.fast}`).join(", ");
+
+   const theme = createTheme({
       palette: {
          mode: "dark",
-         primary: { main: accent, contrastText: "#fff" },
-         secondary: { main: color.kp },
-         error: { main: color.red },
-         background: { default: color.bg, paper: color.elevated },
-         text: { primary: color.text, secondary: color.muted, disabled: "rgba(255,255,255,0.3)" },
-         divider: color.border,
+         // Как в Android: светлый primary и тёмный текст на нём
+         primary: { main: r.primary, light: built.tone("primaryPalette", 90), dark: built.tone("primaryPalette", 70), contrastText: r.onPrimary },
+         secondary: { main: r.secondary, contrastText: r.onSecondary },
+         error: { main: r.error, contrastText: r.onError },
+         background: { default: r.background, paper: r.surfaceContainer },
+         text: { primary: r.onSurface, secondary: r.onSurfaceVariant, disabled: alpha(r.onSurface, 0.38) },
+         divider: alpha(r.outlineVariant, 0.55),
+         action: { hover: alpha(r.onSurface, 0.08), selected: alpha(r.onSurface, 0.1), focus: alpha(r.onSurface, 0.1) },
       },
-      shape: { borderRadius: radius.sm },
+      shape: { borderRadius: shape.xs },
       typography: {
          fontFamily: font.body,
          h1: { fontFamily: font.display, fontWeight: 400, textTransform: "uppercase", letterSpacing: "0.03em", lineHeight: 1 },
@@ -28,44 +38,74 @@ export function createAppTheme(streamerColor) {
          h4: { fontWeight: 600 },
          h5: { fontWeight: 600 },
          h6: { fontWeight: 600 },
-         button: { fontWeight: 500, textTransform: "none", letterSpacing: 0 },
+         button: { fontWeight: 600, textTransform: "none", letterSpacing: 0 },
          overline: { fontWeight: 600, letterSpacing: "1px", lineHeight: 1.4 },
       },
+      transitions: { easing: { easeOut: MOTION.effects, easeInOut: MOTION.effects } },
       components: {
          MuiCssBaseline: {
             styleOverrides: `${fontFaces}
+               ${cssVariables(built, shapeId)}
                html { -webkit-text-size-adjust: 100%; }
-               body { background: ${color.bg}; overscroll-behavior-y: none; }
-               ::selection { background: ${alpha(accent, 0.45)}; }
+               body { background: ${r.background}; color: ${r.onSurface}; overscroll-behavior-y: none; }
+               ::selection { background: ${alpha(r.primary, 0.4)}; }
             `,
          },
          MuiButtonBase: { defaultProps: { disableRipple: false } },
+         // Кнопки M3: высота 40, круглые; нажал — углы сжимаются (пружина)
          MuiButton: {
             defaultProps: { disableElevation: true },
             styleOverrides: {
-               root: { borderRadius: radius.sm, minHeight: 40, fontSize: 16 },
-               sizeLarge: { minHeight: 52, paddingInline: 28, fontSize: 18 },
+               root: {
+                  borderRadius: "var(--r-btn)",
+                  minHeight: 40,
+                  paddingInline: 20,
+                  fontSize: 15,
+                  transition: spring(["border-radius", "background-color", "color", "box-shadow"]),
+                  "&:active": { borderRadius: "var(--r-press)" },
+                  variants: [
+                     // Тональная кнопка M3 (secondary container) — второе по важности действие
+                     { props: { variant: "tonal" }, style: { backgroundColor: r.secondaryContainer, color: r.onSecondaryContainer, "&:hover": { backgroundColor: r.secondaryContainer, backgroundImage: `linear-gradient(${alpha(r.onSecondaryContainer, 0.08)}, ${alpha(r.onSecondaryContainer, 0.08)})` } } },
+                  ],
+               },
+               contained: { "&:hover": { backgroundImage: `linear-gradient(${alpha(r.onPrimary, 0.08)}, ${alpha(r.onPrimary, 0.08)})` } },
+               outlined: { borderColor: r.outline, color: r.primary },
+               sizeLarge: { minHeight: 56, paddingInline: 28, fontSize: 17 },
             },
          },
-         MuiIconButton: { styleOverrides: { root: { borderRadius: radius.sm } } },
-         MuiChip: { styleOverrides: { root: { fontWeight: 600, borderRadius: radius.sm } } },
+         MuiIconButton: {
+            styleOverrides: {
+               root: { borderRadius: "var(--r-btn)", transition: spring(["border-radius", "background-color", "color"]), "&:active": { borderRadius: "var(--r-press)" } },
+            },
+         },
+         MuiChip: { styleOverrides: { root: { fontWeight: 600, borderRadius: "var(--r-xs)" } } },
+         // Подсказки M3: светлая плашка (inverse surface)
          MuiTooltip: {
-            defaultProps: { arrow: true, enterDelay: 300 },
-            styleOverrides: { tooltip: { fontSize: 13, backgroundColor: color.elevated, border: `1px solid ${color.border}` } },
+            defaultProps: { arrow: false, enterDelay: 300 },
+            styleOverrides: { tooltip: { fontSize: 12, fontWeight: 500, padding: "6px 10px", borderRadius: 4, backgroundColor: r.inverseSurface, color: r.inverseOnSurface } },
          },
          MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
-         // Меню «Стрим ▾», «Донат ▾» и подсказки не выключают прокрутку страницы — иначе пропадает скроллбар и всё дёргается
+         // Меню «Другое ▾» и подсказки не выключают прокрутку страницы — иначе пропадает скроллбар и всё дёргается
          MuiPopover: { defaultProps: { disableScrollLock: true } },
          MuiMenu: {
             defaultProps: { disableScrollLock: true },
             styleOverrides: {
-               paper: { marginTop: 6, backgroundColor: color.elevated, border: `1px solid ${color.border}`, borderRadius: radius.lg, boxShadow: "0 12px 32px rgba(0,0,0,0.35)" },
+               paper: { marginTop: 6, backgroundColor: r.surfaceContainer, border: `1px solid ${alpha(r.outlineVariant, 0.4)}`, borderRadius: "var(--r-md)", boxShadow: "0 12px 32px rgba(0,0,0,0.45)" },
                list: { padding: 6 },
             },
          },
-         MuiMenuItem: { styleOverrides: { root: { borderRadius: radius.md, fontSize: 14, gap: 10, minHeight: 40 } } },
-         MuiDialog: { styleOverrides: { paper: { backgroundColor: color.bg } } },
-         MuiSnackbarContent: { styleOverrides: { root: { backgroundColor: color.surface, color: color.text } } },
+         MuiMenuItem: { styleOverrides: { root: { borderRadius: "var(--r-sm)", fontSize: 14, gap: 10, minHeight: 44 } } },
+         MuiListSubheader: { styleOverrides: { root: { backgroundColor: "transparent" } } },
+         // Окна M3: большие углы, поверхность surface-container-high
+         MuiDialog: {
+            styleOverrides: {
+               paper: { backgroundColor: r.surfaceContainerHigh, borderRadius: "var(--r-xl)" },
+               paperFullScreen: { borderRadius: 0 },
+            },
+         },
+         MuiSnackbarContent: { styleOverrides: { root: { backgroundColor: r.inverseSurface, color: r.inverseOnSurface, borderRadius: 4 } } },
       },
    });
+   theme.m3 = built.roles; // роли M3 для своих компонентов: theme.m3.primaryContainer
+   return theme;
 }

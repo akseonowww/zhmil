@@ -16,13 +16,17 @@ const subscribe = (fn) => {
 export const useHero = () => useSyncExternalStore(subscribe, () => state.hero, () => false);
 
 // Слайдер вызывает useHeroMode() — пока он на странице, шапка прозрачная
+// (считаем, сколько их: при смене слайдер ⇄ карточка оба на месте полсекунды — шапка не мигает)
+let heroes = 0;
 export function useHeroMode(on = true) {
    useEffect(() => {
       if (!on) return;
+      heroes++;
       state.hero = true;
       emit();
       return () => {
-         state.hero = false;
+         heroes--;
+         state.hero = heroes > 0;
          emit();
       };
    }, [on]);

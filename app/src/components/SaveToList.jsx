@@ -72,7 +72,7 @@ export default function SaveToList({ item, chrono: chronoProp = null, statusKey 
                </IconButton>
             </Tooltip>
          )}
-         <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)} slotProps={{ paper: { sx: { minWidth: 280, maxHeight: "70vh", borderRadius: "8px" } } }}>
+         <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)} slotProps={{ paper: { sx: { minWidth: 280, maxHeight: "70vh", borderRadius: "var(--r-md)" } } }}>
             {statusKey && <ListSubheader sx={subheader}>Библиотека</ListSubheader>}
             {statusKey &&
                MEDIA_STATUSES.map((st) => (
@@ -130,7 +130,7 @@ export const pill = {
    height: 40,
    px: 2,
    gap: 1,
-   borderRadius: "6px",
+   borderRadius: "var(--r-sm)",
    font: "inherit",
    fontSize: 14,
    fontWeight: 600,

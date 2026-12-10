@@ -144,7 +144,7 @@ export function href(streamer, page = "home", param = "", query = {}) {
    const nick = nickFor(streamer);
    const { t, s, at, tag, q, ...rest } = cleanQuery(query);
    if (!page || page === "home") return APP + "/" + (!streamer || (DEFAULT() && DEFAULT().id === streamer) ? "" : "@" + nick);
-   if (page === "auction" || page === "kit" || page === "history" || page === "base") return APP + "/" + page;
+   if (page === "auction" || page === "kit" || page === "history" || page === "base" || page === "settings") return APP + "/" + page;
    if (page === "chrono" || page === "franchise") return APP + "/" + page + (param ? "/" + encodeURIComponent(param) : "");
    if (page === "watch") return catHref(streamer, { kind: "stream", id: param, time: CatLinks.parseTime(at) });
    if (page === "records") return catHref(streamer, { kind: "records", tag: tag ? String(tag).toLowerCase() : "", q, extra: rest });

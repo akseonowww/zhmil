@@ -1,28 +1,34 @@
 /*
- * Токены UI-кита — всё, из чего собран внешний вид. Взяты из lite/styles.css,
- * чтобы app выглядел как лёгкая версия. Меняешь цвет здесь — он меняется везде.
+ * Токены UI-кита — всё, из чего собран внешний вид. Основа — Material 3 Expressive (Android 16):
+ * цвета считает lib/m3.js из цвета стримера (или выбранного в настройках) и кладёт в CSS-переменные,
+ * здесь — короткие имена для них. Меняешь цвет в настройках — он меняется везде.
  */
 import { shared } from "../lib/shared.js";
 
+const v = (name) => `var(--md-sys-color-${name})`;
+
 export const color = {
-   bg: "#000000", // фон страницы
-   surface: "#212223", // плашки, ссылки, кнопки (rgb(33, 34, 35) в lite)
-   surfaceHover: "#2b2b2b",
-   cover: "#2b2b2b", // подложка постера без картинки
-   elevated: "#1b1b22", // выпадающие меню, поиск
-   border: "rgba(255,255,255,0.08)",
-   borderStrong: "#c1c1c130",
-   text: "#ffffff",
-   textSoft: "#eeeeee",
-   muted: "#808080",
-   dim: "rgba(255,255,255,0.44)", // неактивные вкладки (#ffffff70)
+   bg: v("background"), // фон страницы (чёрный или тёмно-серый — в настройках)
+   surface: v("surface-container-high"), // плашки, ссылки, кнопки
+   surfaceHover: v("surface-container-highest"),
+   cover: v("surface-container-highest"), // подложка постера без картинки
+   elevated: v("surface-container"), // выпадающие меню, поиск
+   border: "var(--md-border)",
+   borderStrong: "var(--md-border-strong)",
+   text: v("on-surface"),
+   textSoft: v("on-surface"),
+   muted: v("on-surface-variant"),
+   dim: "var(--md-dim)", // неактивные вкладки
    red: "#fe0000", // «Добавить», «Новинка», кино
    blue: "#064fda",
    kp: "#ff922b", // бейдж «КП-7»
-   accent: "#8653ff", // «Смотреть», бейдж «Ж-7»
+   accent: "#8653ff", // цвет по умолчанию, пока не знаем стримера
    gold: "#ffd700", // первое место в аукционе
    live: "#ff3b30",
 };
+
+// Роли Material 3 — для новых компонентов: md.primary, md.onPrimary, md.secondaryContainer, md.surfaceContainerHigh…
+export const md = new Proxy({}, { get: (_, name) => v(String(name).replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())) });
 
 // Плашка снизу постера и подсветка слов в названиях: КИНО, АНИМЕ…
 export const typeColor = {
@@ -51,7 +57,16 @@ export const font = {
    mono: '"Better VCR", ui-monospace, monospace', // таймер аукциона, длительность записей
 };
 
-export const radius = { xs: 4, sm: 6, md: 8, lg: 12, xl: 16, pill: 999 };
+// Углы (Android 16 — скруглённые, «Острые» — как раньше; выбираются в настройках): xs метки · sm плашки · md карточки · lg большие · xl окна · btn кнопки
+export const radius = { xs: "var(--r-xs)", sm: "var(--r-sm)", md: "var(--r-md)", lg: "var(--r-lg)", xl: "var(--r-xl)", btn: "var(--r-btn)", pill: "999px" };
+
+// Движение M3 Expressive: пружины (кнопки, блоки) и спокойные эффекты (цвет, прозрачность)
+export const motion = {
+   fast: "350ms var(--md-sys-motion-spring-fast)",
+   spatial: "500ms var(--md-sys-motion-spring-default)",
+   slow: "650ms var(--md-sys-motion-spring-slow)",
+   effects: "200ms var(--md-sys-motion-effects)",
+};
 
 // Шрифты лежат в общей папке fonts/ в корне репозитория
 export const fontFaces = `

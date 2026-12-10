@@ -262,7 +262,7 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
          </Stack>
 
          {/* Карточка описания: счётчики, что смотрели, источники, таймкоды */}
-         <Box data-reveal sx={{ mt: 2, p: { xs: 1.5, md: 2 }, borderRadius: "8px", bgcolor: alpha("#fff", 0.06) }}>
+         <Box data-reveal sx={{ mt: 2, p: { xs: 1.5, md: 2 }, borderRadius: "var(--r-md)", bgcolor: alpha("#fff", 0.06) }}>
             <Stack direction="row" sx={{ gap: 1.5, alignItems: "center", flexWrap: "wrap", fontSize: 14 }}>
                <MediaCounts videos={null} pieces={null} sources={channels} />
                {titles.length > 0 && <Box sx={{ color: alpha("#fff", 0.72), fontWeight: 500 }}>{count(titles.length, "тайтл", "тайтла", "тайтлов")}</Box>}
@@ -375,7 +375,7 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
          {queue && <QueueCard queue={queue} scope={scope} listId={listId} positions={positions} />}
 
          {nextUp && (
-            <Box data-reveal sx={{ p: 1.5, borderRadius: "8px", bgcolor: alpha("#fff", 0.06) }}>
+            <Box data-reveal sx={{ p: 1.5, borderRadius: "var(--r-md)", bgcolor: alpha("#fff", 0.06) }}>
                <Stack direction="row" sx={{ alignItems: "center", mb: 1 }}>
                   <Typography sx={{ fontWeight: 700, flex: 1 }}>Дальше</Typography>
                   <ButtonBase onClick={toggleAutoplay} role="switch" aria-checked={autoplay} sx={{ gap: 1, fontSize: 13, color: color.muted, font: "inherit", borderRadius: 2, px: 0.5 }}>
@@ -397,7 +397,7 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
                   key={f.id}
                   onClick={() => setFilter(f.id)}
                   aria-pressed={filter === f.id}
-                  sx={{ flex: "none", height: 32, px: 1.5, borderRadius: "8px", font: "inherit", fontSize: 14, fontWeight: 600, bgcolor: filter === f.id ? "#fff" : alpha("#fff", 0.1), color: filter === f.id ? "#000" : "#fff", transition: "all .2s" }}
+                  sx={{ flex: "none", height: 32, px: 1.5, borderRadius: "var(--r-md)", font: "inherit", fontSize: 14, fontWeight: 600, bgcolor: filter === f.id ? "#fff" : alpha("#fff", 0.1), color: filter === f.id ? "#000" : "#fff", transition: "all .2s" }}
                >
                   {f.label}
                </ButtonBase>
@@ -522,7 +522,7 @@ const sectionLabel = { fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", t
 // Переключатель как в Material 3
 function Switch({ on }) {
    return (
-      <Box component="span" sx={{ position: "relative", width: 36, height: 20, borderRadius: "6px", bgcolor: on ? "primary.main" : alpha("#fff", 0.2), transition: "background-color .2s", flex: "none" }}>
+      <Box component="span" sx={{ position: "relative", width: 36, height: 20, borderRadius: "var(--r-sm)", bgcolor: on ? "primary.main" : alpha("#fff", 0.2), transition: "background-color .2s", flex: "none" }}>
          <Box component="span" sx={{ position: "absolute", top: 3, left: on ? 19 : 3, width: 14, height: 14, borderRadius: "50%", bgcolor: "#fff", transition: "left .2s cubic-bezier(.2,.8,.2,1)" }} />
       </Box>
    );
@@ -533,7 +533,7 @@ function PieceCard({ piece, href, active, onPlay, onOpen, franchise }) {
    const t = piece.title;
    const eps = piece.episodes.length ? (piece.season ? `${piece.season} сезон, ` : "") + (piece.episodes.length > 1 ? `серии ${piece.episodes[0]}–${piece.episodes[piece.episodes.length - 1]}` : `серия ${piece.episodes[0]}`) : "";
    return (
-      <Stack direction="row" sx={{ flex: "none", width: 300, gap: 1.25, p: 1, borderRadius: "6px", bgcolor: active ? alpha("#fff", 0.12) : alpha("#000", 0.3), border: `1px solid ${active ? alpha("#fff", 0.25) : "transparent"}` }}>
+      <Stack direction="row" sx={{ flex: "none", width: 300, gap: 1.25, p: 1, borderRadius: "var(--r-sm)", bgcolor: active ? alpha("#fff", 0.12) : alpha("#000", 0.3), border: `1px solid ${active ? alpha("#fff", 0.25) : "transparent"}` }}>
          <Box
             component="a"
             href={href}
@@ -542,7 +542,7 @@ function PieceCard({ piece, href, active, onPlay, onOpen, franchise }) {
                e.preventDefault();
                onOpen();
             }}
-            sx={{ width: 56, flex: "none", aspectRatio: "2 / 3", borderRadius: "6px", overflow: "hidden", bgcolor: color.cover, display: "grid", placeItems: "center", fontFamily: font.display, fontSize: 12, color: alpha("#fff", 0.5), textDecoration: "none", textAlign: "center" }}
+            sx={{ width: 56, flex: "none", aspectRatio: "2 / 3", borderRadius: "var(--r-sm)", overflow: "hidden", bgcolor: color.cover, display: "grid", placeItems: "center", fontFamily: font.display, fontSize: 12, color: alpha("#fff", 0.5), textDecoration: "none", textAlign: "center" }}
          >
             {t.poster ? <Box component="img" src={t.poster} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover" }} /> : t.title.slice(0, 12)}
          </Box>
@@ -564,7 +564,7 @@ function PieceCard({ piece, href, active, onPlay, onOpen, franchise }) {
                {[typeLabel[t.type], t.year, eps].filter(Boolean).join(" · ")}
                {franchise ? ` · ${franchise.name}` : ""}
             </Typography>
-            <ButtonBase onClick={onPlay} sx={{ mt: "auto", alignSelf: "flex-start", gap: 0.5, height: 26, px: 1, borderRadius: "6px", bgcolor: (th) => alpha(th.palette.primary.main, 0.3), font: "inherit", fontSize: 12, fontWeight: 700, fontFamily: font.mono }}>
+            <ButtonBase onClick={onPlay} sx={{ mt: "auto", alignSelf: "flex-start", gap: 0.5, height: 26, px: 1, borderRadius: "var(--r-sm)", bgcolor: (th) => alpha(th.palette.primary.main, 0.3), font: "inherit", fontSize: 12, fontWeight: 700, fontFamily: font.mono }}>
                <RiPlayFill size={14} /> {formatTime(piece.start || 0)}
                {piece.end ? `–${formatTime(piece.end)}` : ""}
             </ButtonBase>
@@ -583,13 +583,13 @@ export function FeedItem({ stream, href, position, why, index, active }) {
          href={href}
          data-page
          aria-current={active ? "true" : undefined}
-         sx={{ display: "flex", alignItems: "flex-start", gap: 1.25, p: 0.75, borderRadius: "6px", textAlign: "left", color: "inherit", bgcolor: active ? alpha("#fff", 0.1) : "transparent", "&:hover": { bgcolor: alpha("#fff", 0.07) } }}
+         sx={{ display: "flex", alignItems: "flex-start", gap: 1.25, p: 0.75, borderRadius: "var(--r-sm)", textAlign: "left", color: "inherit", bgcolor: active ? alpha("#fff", 0.1) : "transparent", "&:hover": { bgcolor: alpha("#fff", 0.07) } }}
       >
          {index != null && <Box sx={{ width: 18, flex: "none", alignSelf: "center", textAlign: "center", color: active ? "primary.main" : color.muted, fontSize: 13, fontWeight: 700 }}>{active ? "▶" : index}</Box>}
-         <Box sx={{ position: "relative", width: { xs: 150, md: 168 }, flex: "none", aspectRatio: "16 / 9", borderRadius: "8px", overflow: "hidden", bgcolor: color.cover }}>
+         <Box sx={{ position: "relative", width: { xs: 150, md: 168 }, flex: "none", aspectRatio: "16 / 9", borderRadius: "var(--r-md)", overflow: "hidden", bgcolor: color.cover }}>
             {stream.image && <Box component="img" src={stream.image} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover" }} />}
             {stream.duration > 0 && (
-               <Box sx={{ position: "absolute", right: 4, bottom: progress ? 6 : 4, px: 0.5, borderRadius: "4px", bgcolor: alpha("#000", 0.8), fontSize: 11, fontWeight: 600 }}>{formatTime(stream.duration)}</Box>
+               <Box sx={{ position: "absolute", right: 4, bottom: progress ? 6 : 4, px: 0.5, borderRadius: "var(--r-xs)", bgcolor: alpha("#000", 0.8), fontSize: 11, fontWeight: 600 }}>{formatTime(stream.duration)}</Box>
             )}
             {progress > 0 && (
                <Box sx={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 3, bgcolor: alpha("#fff", 0.25) }}>
@@ -616,7 +616,7 @@ export function FeedItem({ stream, href, position, why, index, active }) {
 // Очередь хронологии: все видео по порядку, текущее подсвечено
 function QueueCard({ queue, scope, listId, positions }) {
    return (
-      <Box data-reveal sx={{ borderRadius: "8px", border: `1px solid ${alpha("#fff", 0.12)}`, overflow: "hidden" }}>
+      <Box data-reveal sx={{ borderRadius: "var(--r-md)", border: `1px solid ${alpha("#fff", 0.12)}`, overflow: "hidden" }}>
          <Box component="a" href={chronoHref(queue.id)} sx={{ display: "block", p: 1.5, bgcolor: (t) => alpha(t.palette.primary.main, 0.22), color: "#fff", textDecoration: "none" }}>
             <Typography sx={{ fontWeight: 800, display: "flex", alignItems: "center", gap: 0.75 }}>
                <RiRoadMapLine size={18} /> {queue.name}
@@ -644,7 +644,7 @@ function QueueCard({ queue, scope, listId, positions }) {
 
 function TimeButton({ seconds, label, onClick, onDelete }) {
    return (
-      <Stack direction="row" sx={{ alignItems: "center", borderRadius: "6px", "&:hover": { bgcolor: alpha("#fff", 0.06) } }}>
+      <Stack direction="row" sx={{ alignItems: "center", borderRadius: "var(--r-sm)", "&:hover": { bgcolor: alpha("#fff", 0.06) } }}>
          <Box
             component="button"
             onClick={onClick}

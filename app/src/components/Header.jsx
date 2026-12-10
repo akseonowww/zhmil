@@ -27,6 +27,7 @@ import { useHero, useTabsRow } from "../lib/ui.js";
 import { gsap, useGSAP, ScrollTrigger, reducedMotion } from "../lib/gsap.js";
 import { IconBtn, LinkIcon, StreamerAvatar, color, font } from "../kit";
 import CatalogSearch from "./CatalogSearch.jsx";
+import { peekStore, KEYS } from "../lib/store.js";
 import {
    RiSearchLine,
    RiHome5Line,
@@ -46,6 +47,7 @@ import {
    RiLinksLine,
    RiGridLine,
    RiArrowDownSLine,
+   RiSettings3Line,
 } from "../lib/icons.js";
 
 // Лёгкая версия (lite/)
@@ -109,7 +111,8 @@ export default function Header({ streamer, streamers, route, data, playlists, on
          ScrollTrigger.create({
             start: 0,
             end: "max",
-            onUpdate: (self) => show(self.direction === 1 && self.scroll() > 220 && route.page !== "auction" ? -100 : 0),
+            // В настройках можно выключить: «Прятать шапку при прокрутке»
+            onUpdate: (self) => show(self.direction === 1 && self.scroll() > 220 && route.page !== "auction" && route.page !== "base" && peekStore(KEYS.prefs).hideHeader !== false ? -100 : 0),
          });
       },
       { scope: header, dependencies: [Boolean(streamer), route.page] }
@@ -138,7 +141,7 @@ export default function Header({ streamer, streamers, route, data, playlists, on
          href={many ? undefined : href(streamer.id)}
          onClick={many ? (e) => setSwitcher(e.currentTarget) : undefined}
          aria-label={many ? "Сменить стримера" : "На главную"}
-         sx={{ height: 1, px: 0.5, color: "inherit", flex: "none", borderRadius: "4px" }}
+         sx={{ height: 1, px: 0.5, color: "inherit", flex: "none", borderRadius: "var(--r-xs)" }}
       >
          <BrandText text={streamer.site || streamer.name} />
       </ButtonBase>
@@ -152,7 +155,7 @@ export default function Header({ streamer, streamers, route, data, playlists, on
             component="a"
             href={href(streamer.id, item.page)}
             aria-current={on ? "page" : undefined}
-            sx={{ height: 1, px: 1.25, font: "inherit", fontSize: 17, fontWeight: 500, color: on ? "#fff" : alpha("#fff", 0.6), textShadow: "0 1px 8px rgba(0,0,0,.4)", "&:hover": { color: "#fff" } }}
+            sx={{ height: 1, px: 1, font: "inherit", fontSize: 15, fontWeight: on ? 600 : 500, color: on ? "#fff" : alpha("#fff", 0.62), textShadow: "0 1px 8px rgba(0,0,0,.4)", "&:hover": { color: "#fff" } }}
          >
             {item.label}
          </ButtonBase>
@@ -175,7 +178,7 @@ export default function Header({ streamer, streamers, route, data, playlists, on
             />
 
             {/* Строка шапки */}
-            <Stack direction="row" sx={{ position: "relative", height: 56, alignItems: "center", pl: { xs: 1, md: "calc(var(--page-pad) - 10px)" }, pr: { xs: 0.5, md: "calc(var(--page-pad) - 4px)" } }}>
+            <Stack direction="row" sx={{ position: "relative", height: 52, alignItems: "center", px: { xs: 0.5, md: 1 } }}>
                {mobile ? (
                   brand
                ) : (
@@ -185,7 +188,7 @@ export default function Header({ streamer, streamers, route, data, playlists, on
                         onClick={(e) => setOther(e.currentTarget)}
                         aria-haspopup="menu"
                         aria-expanded={Boolean(other)}
-                        sx={{ height: 1, px: 1.25, gap: 0.25, font: "inherit", fontSize: 17, fontWeight: 500, color: other ? "#fff" : alpha("#fff", 0.6), textShadow: "0 1px 8px rgba(0,0,0,.4)", "&:hover": { color: "#fff" } }}
+                        sx={{ height: 1, px: 1, gap: 0.25, font: "inherit", fontSize: 15, fontWeight: 500, color: other ? "#fff" : alpha("#fff", 0.62), textShadow: "0 1px 8px rgba(0,0,0,.4)", "&:hover": { color: "#fff" } }}
                      >
                         Другое <RiArrowDownSLine size={18} />
                      </ButtonBase>
@@ -229,7 +232,7 @@ export default function Header({ streamer, streamers, route, data, playlists, on
                <Box sx={{ flex: 1 }} />
 
                {!mobile && searching ? (
-                  <IconBtn tone="ghost" aria-label="Закрыть поиск" onClick={() => setSearching(false)} sx={{ color: "#fff", borderRadius: "6px" }}>
+                  <IconBtn tone="ghost" aria-label="Закрыть поиск" onClick={() => setSearching(false)} sx={{ width: 40, height: 40, color: "#fff" }}>
                      <RiCloseLine size={22} />
                   </IconBtn>
                ) : (
@@ -238,9 +241,9 @@ export default function Header({ streamer, streamers, route, data, playlists, on
                      aria-label="Поиск (/)"
                      title="Поиск (/)"
                      onClick={() => (!mobile && data ? setSearching(true) : onSearch())}
-                     sx={{ color: "#fff", borderRadius: "6px", "&:hover": { bgcolor: alpha("#fff", 0.1) } }}
+                     sx={{ width: 40, height: 40, color: "#fff", "&:hover": { bgcolor: alpha("#fff", 0.1) } }}
                   >
-                     <RiSearchLine size={22} />
+                     <RiSearchLine size={21} />
                   </IconBtn>
                )}
                {!mobile && brand}
@@ -259,7 +262,7 @@ export default function Header({ streamer, streamers, route, data, playlists, on
          <MoreSheet open={menu} onClose={() => setMenu(false)} streamer={streamer} route={route} />
 
          {/* «Другое»: Стрим и Донат (ссылки), записи, история, Колёсный, лёгкая версия */}
-         <Menu anchorEl={other} open={Boolean(other)} onClose={() => setOther(null)} slotProps={{ paper: { sx: { minWidth: 280, maxHeight: "80vh", borderRadius: "8px" } } }}>
+         <Menu anchorEl={other} open={Boolean(other)} onClose={() => setOther(null)} slotProps={{ paper: { sx: { minWidth: 280, maxHeight: "80vh", borderRadius: "var(--r-md)" } } }}>
             {[
                ...["Стрим", "Донат"]
                   .map((title) => groups.find((g) => g.title === title))
@@ -269,7 +272,7 @@ export default function Header({ streamer, streamers, route, data, playlists, on
                         {g.title}
                      </ListSubheader>,
                      ...g.items.map((link) => (
-                        <MenuItem key={g.title + link.url + link.name} component="a" href={link.url} target="_blank" rel="noopener" onClick={() => setOther(null)} sx={{ opacity: link.note ? 0.55 : 1, borderRadius: "4px" }}>
+                        <MenuItem key={g.title + link.url + link.name} component="a" href={link.url} target="_blank" rel="noopener" onClick={() => setOther(null)} sx={{ opacity: link.note ? 0.55 : 1, borderRadius: "var(--r-xs)" }}>
                            <LinkIcon icon={link.icon} size={20} />
                            <ListItemText primary={link.name} secondary={link.note} slotProps={{ primary: { sx: { fontSize: 14 } }, secondary: { sx: { fontSize: 12 } } }} />
                         </MenuItem>
@@ -278,23 +281,27 @@ export default function Header({ streamer, streamers, route, data, playlists, on
                <ListSubheader key="h:other" sx={menuHeader}>
                   Ещё
                </ListSubheader>,
-               <MenuItem key="records" component="a" href={catHref(streamer.id, { kind: "records" })} onClick={() => setOther(null)} sx={{ borderRadius: "4px" }}>
+               <MenuItem key="records" component="a" href={catHref(streamer.id, { kind: "records" })} onClick={() => setOther(null)} sx={{ borderRadius: "var(--r-xs)" }}>
                   <RiPlayCircleLine size={20} />
                   <ListItemText primary="Все записи стримов" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
                </MenuItem>,
-               <MenuItem key="history" component="a" href={href(streamer.id, "history")} onClick={() => setOther(null)} sx={{ borderRadius: "4px" }}>
+               <MenuItem key="history" component="a" href={href(streamer.id, "history")} onClick={() => setOther(null)} sx={{ borderRadius: "var(--r-xs)" }}>
                   <RiHistoryLine size={20} />
                   <ListItemText primary="История просмотров" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
                </MenuItem>,
-               <MenuItem key="base" component="a" href={href(streamer.id, "base")} onClick={() => setOther(null)} sx={{ borderRadius: "4px" }}>
+               <MenuItem key="base" component="a" href={href(streamer.id, "base")} onClick={() => setOther(null)} sx={{ borderRadius: "var(--r-xs)" }}>
                   <RiDatabase2Line size={20} />
                   <ListItemText primary="База — таблица каталога" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
                </MenuItem>,
-               <MenuItem key="wheel" component="a" href={WHEEL_URL} target="_blank" rel="noopener" onClick={() => setOther(null)} sx={{ borderRadius: "4px" }}>
+               <MenuItem key="wheel" component="a" href={WHEEL_URL} target="_blank" rel="noopener" onClick={() => setOther(null)} sx={{ borderRadius: "var(--r-xs)" }}>
                   <RiLinksLine size={20} />
                   <ListItemText primary="Колёсный" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
                </MenuItem>,
-               <MenuItem key="lite" component="a" href={LEGACY_URL} onClick={() => setOther(null)} sx={{ borderRadius: "4px" }}>
+               <MenuItem key="settings" component="a" href={href(streamer.id, "settings")} onClick={() => setOther(null)}>
+                  <RiSettings3Line size={20} />
+                  <ListItemText primary="Настройки" secondary="цвет, формы, анимации" slotProps={{ primary: { sx: { fontSize: 14 } }, secondary: { sx: { fontSize: 12 } } }} />
+               </MenuItem>,
+               <MenuItem key="lite" component="a" href={LEGACY_URL} onClick={() => setOther(null)} sx={{ borderRadius: "var(--r-xs)" }}>
                   <RiExternalLinkLine size={20} />
                   <ListItemText primary="Лёгкая версия сайта" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
                </MenuItem>,
@@ -302,10 +309,10 @@ export default function Header({ streamer, streamers, route, data, playlists, on
          </Menu>
 
          {/* Выбор стримера */}
-         <Menu anchorEl={switcher} open={Boolean(switcher)} onClose={() => setSwitcher(null)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }} slotProps={{ paper: { sx: { borderRadius: "8px" } } }}>
+         <Menu anchorEl={switcher} open={Boolean(switcher)} onClose={() => setSwitcher(null)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }} slotProps={{ paper: { sx: { borderRadius: "var(--r-md)" } } }}>
             {(streamers || []).map((s) => (
-               <MenuItem key={s.id} component="a" href={href(s.id)} onClick={() => setSwitcher(null)} selected={s.id === streamer.id} sx={{ minWidth: 260, borderRadius: "4px" }}>
-                  <StreamerAvatar streamer={s} size={30} sx={{ borderRadius: "6px" }} />
+               <MenuItem key={s.id} component="a" href={href(s.id)} onClick={() => setSwitcher(null)} selected={s.id === streamer.id} sx={{ minWidth: 260, borderRadius: "var(--r-xs)" }}>
+                  <StreamerAvatar streamer={s} size={30} sx={{ borderRadius: "var(--r-sm)" }} />
                   <ListItemText primary={s.name} secondary={s.counts && s.counts.streams ? `${s.counts.streams.toLocaleString("ru-RU")} видео` : "скоро"} />
                   {s.id === streamer.id && <RiCheckLine size={18} />}
                </MenuItem>
@@ -350,7 +357,7 @@ function Tabs({ tabs, active }) {
                   sx={{
                      px: 1.25,
                      font: "inherit",
-                     fontSize: 16,
+                     fontSize: 15,
                      fontWeight: on ? 700 : 500,
                      letterSpacing: "0.01em",
                      color: on ? "#fff" : alpha("#fff", 0.6),
@@ -368,9 +375,9 @@ function Tabs({ tabs, active }) {
             aria-hidden
             sx={{
                position: "absolute",
-               bottom: 8,
-               height: 2,
-               borderRadius: "1px",
+               bottom: 6,
+               height: 3,
+               borderRadius: "3px 3px 0 0",
                bgcolor: "primary.main",
                left: bar ? bar.left : 0,
                width: bar ? bar.width : 0,
@@ -431,7 +438,7 @@ function BottomNav({ streamer, route, section, mainId, onMore }) {
                         sx={{
                            position: "absolute",
                            inset: 0,
-                           borderRadius: "6px",
+                           borderRadius: "var(--r-sm)",
                            bgcolor: (t) => alpha(t.palette.primary.main, 0.32),
                            transform: item.on ? "scaleX(1)" : "scaleX(0.3)",
                            opacity: item.on ? 1 : 0,
@@ -459,6 +466,7 @@ function MoreSheet({ open, onClose, streamer, route }) {
       { label: "Все записи стримов", icon: RiPlayCircleLine, href: catHref(streamer.id, { kind: "records" }), on: route.page === "records" },
       { label: "История просмотров", icon: RiHistoryLine, href: href(streamer.id, "history"), on: route.page === "history" },
       { label: "База — таблица каталога", icon: RiDatabase2Line, href: href(streamer.id, "base"), on: route.page === "base" },
+      { label: "Настройки", icon: RiSettings3Line, href: href(streamer.id, "settings"), on: route.page === "settings" },
       { label: "Колёсный", icon: RiLinksLine, href: WHEEL_URL, external: true },
       { label: "Лёгкая версия сайта", icon: RiExternalLinkLine, href: LEGACY_URL },
       { label: "UI-кит", icon: RiGridLine, href: href(streamer.id, "kit"), on: route.page === "kit" },
@@ -468,11 +476,11 @@ function MoreSheet({ open, onClose, streamer, route }) {
          anchor="bottom"
          open={open}
          onClose={onClose}
-         slotProps={{ paper: { sx: { bgcolor: "#111113", borderTopLeftRadius: 12, borderTopRightRadius: 12, maxHeight: "86dvh", pb: "calc(16px + env(safe-area-inset-bottom))" } } }}
+         slotProps={{ paper: { sx: { bgcolor: color.elevated, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: "86dvh", pb: "calc(16px + env(safe-area-inset-bottom))" } } }}
       >
          <Box sx={{ width: 36, height: 4, borderRadius: "2px", bgcolor: alpha("#fff", 0.3), mx: "auto", mt: 1.25, mb: 0.5, flex: "none" }} />
          <Stack direction="row" sx={{ alignItems: "center", gap: 1.5, px: 2, pt: 1.5, pb: 1 }}>
-            <StreamerAvatar streamer={streamer} size={40} sx={{ borderRadius: "8px" }} />
+            <StreamerAvatar streamer={streamer} size={40} sx={{ borderRadius: "var(--r-md)" }} />
             <Box sx={{ minWidth: 0, flex: 1 }}>
                <Typography sx={{ fontFamily: font.display, fontSize: 26, textTransform: "uppercase", lineHeight: 1 }}>{streamer.site || streamer.name}</Typography>
                <Typography sx={{ color: color.muted, fontSize: 13, mt: 0.25 }}>{streamer.fullName || streamer.name}</Typography>
@@ -513,7 +521,7 @@ function NavRow({ label, icon: Icon, image, href: link, external, on, note, onCl
             gap: 1.75,
             minHeight: 50,
             px: 1.5,
-            borderRadius: "6px",
+            borderRadius: "var(--r-sm)",
             font: "inherit",
             fontSize: 16,
             fontWeight: on ? 600 : 500,
@@ -545,7 +553,7 @@ function BrandText({ text }) {
    return (
       <Typography
          component="span"
-         sx={{ display: "block", fontFamily: font.display, fontSize: { xs: 28, md: 34 }, lineHeight: 0.9, letterSpacing: "1px", textTransform: "uppercase", whiteSpace: "nowrap", pt: "5px", textShadow: "0 2px 12px rgba(0,0,0,.4)" }}
+         sx={{ display: "block", fontFamily: font.display, fontSize: { xs: 26, md: 28 }, lineHeight: 0.9, letterSpacing: "1px", textTransform: "uppercase", whiteSpace: "nowrap", pt: "5px", textShadow: "0 2px 12px rgba(0,0,0,.4)" }}
       >
          {text}
       </Typography>

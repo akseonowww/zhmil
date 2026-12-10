@@ -15,13 +15,14 @@ import MenuItem from "@mui/material/MenuItem";
 import ListItemText from "@mui/material/ListItemText";
 import { alpha } from "@mui/material/styles";
 import { color, font, radius } from "./tokens.js";
-import { RiSearchLine, RiArrowDownSLine } from "../lib/icons.js";
+import { RiSearchLine, RiArrowDownSLine, RiCheckLine, RiStarFill, RiStarLine } from "../lib/icons.js";
 import { LinkIcon } from "./media.jsx";
 import { gsap, reducedMotion } from "../lib/gsap.js";
 
 /*
- * Кнопка. tone:
- *   accent — главное действие («Смотреть»): цвет стримера, капслок
+ * Кнопка (Material 3, Android 16: круглая, при нажатии углы сжимаются). tone:
+ *   accent — главное действие («Смотреть»): primary из цвета стримера
+ *   tonal  — второе по важности (secondary container)
  *   red    — красная («Добавить» в аукционе)
  *   soft   — серая плашка, как ссылки и кнопки аукциона в lite
  *   ghost  — без фона, как вкладки в шапке
@@ -34,11 +35,15 @@ export const Btn = forwardRef(function Btn({ tone = "soft", size = "md", active 
    const tones = {
       accent: {
          bgcolor: "primary.main",
-         color: "#fff",
+         color: "primary.contrastText",
+         fontWeight: 700,
+         "&:hover": { bgcolor: "primary.light" },
+      },
+      tonal: {
+         bgcolor: "var(--md-sys-color-secondary-container)",
+         color: "var(--md-sys-color-on-secondary-container)",
          fontWeight: 600,
-         textTransform: "uppercase",
-         letterSpacing: "0.02em",
-         "&:hover": { bgcolor: "primary.dark" },
+         "&:hover": { bgcolor: "var(--md-sys-color-secondary-container)", filter: "brightness(1.12)" },
       },
       red: {
          bgcolor: color.red,
@@ -76,8 +81,9 @@ export const Btn = forwardRef(function Btn({ tone = "soft", size = "md", active 
             height: HEIGHT[size],
             px: size === "sm" ? 1.5 : size === "lg" ? 3.5 : 2,
             fontSize: size === "sm" ? 14 : size === "lg" ? 18 : 16,
-            borderRadius: `${radius.sm}px`,
-            transition: "background-color .3s, border-color .3s, color .3s",
+            borderRadius: radius.btn,
+            transition: "border-radius 350ms var(--md-sys-motion-spring-fast), background-color .3s, border-color .3s, color .3s",
+            "&:active": { borderRadius: "var(--r-press)" },
             "&.Mui-disabled": { opacity: 0.4, color: "inherit" },
             ...tones[tone],
             ...sx,
@@ -98,7 +104,7 @@ export const IconBtn = forwardRef(function IconBtn({ size = "md", tone = "soft",
          sx={{
             width: side,
             height: side,
-            borderRadius: `${radius.sm}px`,
+            borderRadius: radius.btn,
             color: color.textSoft,
             bgcolor: tone === "ghost" ? "transparent" : color.surface,
             "&:hover": { bgcolor: color.surfaceHover },
@@ -110,42 +116,145 @@ export const IconBtn = forwardRef(function IconBtn({ size = "md", tone = "soft",
    );
 });
 
-// Переключатель «Всё · Моё · Другие»
+// Сегментированные кнопки Material 3: «Таблица · Карточки», «Всё · Моё · Другие». Выбранная — тональная, с галочкой
 export function Segmented({ value, options, onChange, size = "md", sx }) {
+   const height = size === "sm" ? 32 : 40;
    return (
-      <Stack direction="row" role="tablist" sx={{ gap: 0.5, ...sx }}>
-         {options.map((option) => {
+      <Stack
+         direction="row"
+         role="radiogroup"
+         sx={{ display: "inline-flex", height, border: "1px solid var(--md-sys-color-outline)", borderRadius: radius.btn, overflow: "hidden", flex: "none", maxWidth: 1, ...sx }}
+      >
+         {options.map((option, i) => {
             const selected = option.value === value;
             return (
                <ButtonBase
                   key={option.value}
-                  role="tab"
-                  aria-selected={selected}
+                  role="radio"
+                  aria-checked={selected}
                   disabled={option.disabled}
                   onClick={() => onChange(option.value)}
                   sx={{
-                     px: size === "sm" ? 1.25 : 1.75,
-                     height: size === "sm" ? 30 : 36,
-                     borderRadius: `${radius.sm}px`,
+                     flex: "1 1 auto",
+                     gap: 0.75,
+                     px: size === "sm" ? 1.5 : 2,
+                     minWidth: 48,
+                     borderLeft: i ? "1px solid var(--md-sys-color-outline)" : 0,
                      font: "inherit",
                      fontSize: size === "sm" ? 13 : 14,
-                     fontWeight: selected ? 700 : 500,
-                     color: selected ? color.text : color.muted,
-                     bgcolor: selected ? alpha("#fff", 0.1) : "transparent",
+                     fontWeight: 600,
+                     whiteSpace: "nowrap",
+                     color: selected ? "var(--md-sys-color-on-secondary-container)" : color.text,
+                     bgcolor: selected ? "var(--md-sys-color-secondary-container)" : "transparent",
                      transition: "background-color .2s, color .2s",
-                     "&:hover": { color: color.text },
-                     "&.Mui-disabled": { opacity: 0.35 },
+                     "&:hover": { bgcolor: selected ? "var(--md-sys-color-secondary-container)" : alpha("#fff", 0.06) },
+                     "&.Mui-disabled": { opacity: 0.38 },
                   }}
                >
+                  {selected && <RiCheckLine size={size === "sm" ? 16 : 18} />}
                   {option.label}
                   {option.count != null && (
-                     <Box component="span" sx={{ ml: 0.75, color: color.muted, fontWeight: 500 }}>
+                     <Box component="span" sx={{ color: selected ? "inherit" : color.muted, fontWeight: 500, opacity: selected ? 0.7 : 1 }}>
                         {option.count}
                      </Box>
                   )}
                </ButtonBase>
             );
          })}
+      </Stack>
+   );
+}
+
+// Переключатель Material 3: дорожка 52×32, кружок растёт, когда включён (и ещё больше, пока держишь)
+export const Switch = forwardRef(function Switch({ checked, onChange, disabled, sx, ...props }, ref) {
+   return (
+      <ButtonBase
+         ref={ref}
+         role="switch"
+         aria-checked={Boolean(checked)}
+         disabled={disabled}
+         disableRipple
+         onClick={(e) => onChange && onChange(!checked, e)}
+         {...props}
+         sx={{
+            position: "relative",
+            width: 52,
+            height: 32,
+            flex: "none",
+            borderRadius: "var(--r-switch)",
+            border: "2px solid",
+            borderColor: checked ? "var(--md-sys-color-primary)" : "var(--md-sys-color-outline)",
+            bgcolor: checked ? "var(--md-sys-color-primary)" : "var(--md-sys-color-surface-container-highest)",
+            transition: "background-color .2s, border-color .2s",
+            "&.Mui-disabled": { opacity: 0.38 },
+            "&.Mui-focusVisible": { outline: "3px solid var(--md-sys-color-secondary)", outlineOffset: 2 },
+            "& > span": {
+               position: "absolute",
+               top: "50%",
+               display: "grid",
+               placeItems: "center",
+               borderRadius: "calc(var(--r-switch) - 2px)",
+               color: "var(--md-sys-color-on-primary-container)",
+               transition: "left 350ms var(--md-sys-motion-spring-fast), width 350ms var(--md-sys-motion-spring-fast), height 350ms var(--md-sys-motion-spring-fast), background-color .2s",
+               ...(checked ? { left: 22, width: 24, height: 24, mt: "-12px", bgcolor: "var(--md-sys-color-on-primary)" } : { left: 6, width: 16, height: 16, mt: "-8px", bgcolor: "var(--md-sys-color-outline)" }),
+            },
+            "&:active > span": checked ? { left: 20, width: 28, height: 28, mt: "-14px" } : { left: 0, width: 28, height: 28, mt: "-14px" },
+            ...sx,
+         }}
+      >
+         <span>{checked && <RiCheckLine size={16} />}</span>
+      </ButtonBase>
+   );
+});
+
+/*
+ * Оценка звёздами: только целые, 1…max (по умолчанию 10). Навёл — подсвечиваются звёзды до курсора,
+ * нажал — оценка; нажал на ту же звезду ещё раз — оценка снимается. Стрелки ← → на клавиатуре тоже работают.
+ */
+// fill — звёзды делят всю ширину поровну (не обрезаются и не переносятся), size — их наибольший размер
+export function StarRating({ value, onChange, max = 10, size = 26, fill = false, sx }) {
+   const [hover, setHover] = useState(null);
+   const current = Math.round(Number(value)) || 0;
+   const shown = hover ?? current;
+   const set = (n) => onChange(n === current ? "" : String(n));
+   return (
+      <Stack
+         direction="row"
+         role="radiogroup"
+         aria-label="Оценка"
+         onMouseLeave={() => setHover(null)}
+         onKeyDown={(e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowUp") onChange(String(Math.min(max, current + 1)));
+            if (e.key === "ArrowLeft" || e.key === "ArrowDown") onChange(current > 1 ? String(current - 1) : "");
+         }}
+         sx={{ alignItems: "center", gap: 0.25, ...(fill && { display: "grid", gridTemplateColumns: `repeat(${max}, minmax(0, 1fr)) auto`, width: 1, gap: { xs: 0.25, sm: 0.5 } }), ...sx }}
+      >
+         {Array.from({ length: max }, (_, i) => {
+            const n = i + 1;
+            const on = n <= shown;
+            return (
+               <ButtonBase
+                  key={n}
+                  role="radio"
+                  aria-checked={n === current}
+                  aria-label={`${n} из ${max}`}
+                  onMouseEnter={() => setHover(n)}
+                  onClick={() => set(n)}
+                  sx={{
+                     ...(fill ? { width: 1, maxWidth: size + 12, aspectRatio: "1", justifySelf: "center", "& svg": { width: "86%", height: "86%" } } : { width: size + 4, height: size + 4 }),
+                     borderRadius: "var(--r-xs)",
+                     color: on ? "#ffc24d" : alpha("#fff", 0.25),
+                     transition: "color .12s, transform .12s",
+                     "&:hover": { transform: "scale(1.15)" },
+                  }}
+               >
+                  {on ? <RiStarFill size={size} /> : <RiStarLine size={size} />}
+               </ButtonBase>
+            );
+         })}
+         <Box component="span" sx={{ ml: 1, minWidth: 44, fontSize: 16, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: shown ? "#fff" : color.muted }}>
+            {shown ? `${shown}/${max}` : "—"}
+         </Box>
       </Stack>
    );
 }
@@ -178,7 +287,7 @@ export function Surface({ children, glass = false, sx, ...props }) {
       <Box
          {...props}
          sx={{
-            borderRadius: `${radius.md}px`,
+            borderRadius: `${radius.md}`,
             bgcolor: glass ? "rgba(0,0,0,0.65)" : color.surface,
             border: glass ? "1px solid rgba(255,255,255,0.12)" : "none",
             backdropFilter: glass ? "blur(10px)" : undefined,
@@ -202,7 +311,7 @@ export const Field = forwardRef(function Field({ size = "lg", sx, inputProps, ..
             px: 1.5,
             bgcolor: color.surface,
             border: `2px solid ${color.surface}`,
-            borderRadius: `${radius.sm}px`,
+            borderRadius: `${radius.sm}`,
             color: color.textSoft,
             fontSize: size === "lg" ? 20 : 16,
             fontWeight: 500,
@@ -226,7 +335,7 @@ export function SearchField({ value, onChange, placeholder = "Фильм, ани
             height: 42,
             bgcolor: color.elevated,
             border: `1px solid ${color.border}`,
-            borderRadius: `${radius.sm}px`,
+            borderRadius: `${radius.sm}`,
             color: color.muted,
             transition: "border-color .15s, box-shadow .15s",
             "&:focus-within": { borderColor: "primary.main", boxShadow: (t) => `0 0 0 3px ${alpha(t.palette.primary.main, 0.25)}` },
@@ -369,6 +478,7 @@ export function InlineGrid({ children, active = -1, panel, sx, ...props }) {
       </Box>
    );
 }
+
 
 /*
  * Обёртка блока «под рядом»: плавно раскрывается по высоте и одновременно плавно подкручивает

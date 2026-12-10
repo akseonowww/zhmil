@@ -15,11 +15,12 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 import { alpha } from "@mui/material/styles";
 import VideoPlayer from "./VideoPlayer.jsx";
 import { savePosition, rememberOpened, useStore, KEYS } from "../lib/store.js";
 import { reducedMotion } from "../lib/gsap.js";
-import { RiFullscreenExitLine } from "../lib/icons.js";
+import { RiFullscreenExitLine, RiFullscreenLine, RiVolumeMuteLine, RiVolumeUpLine } from "../lib/icons.js";
 import { Grain } from "../kit";
 
 export const POSTER_SECONDS = 5; // столько показываем картинку, потом включается видео (без звука)
@@ -65,7 +66,7 @@ export function useInlineVideo({ root, first, positions, mobile }) {
 
    // Через 5 секунд картинка сменяется видео без звука (если ничего не включили раньше)
    useEffect(() => {
-      if (!first || reducedMotion()) return;
+      if (!first || reducedMotion() || prefs.autoplay === false) return; // в настройках: «Превью включается само»
       const timer = setTimeout(
          () => setVideo((current) => current || { stream: first.stream, start: startAt(first.stream, first.start), muted: true, episode: first.episode || null, hold: false, n: ++counter.current }),
          POSTER_SECONDS * 1000
@@ -97,9 +98,9 @@ export function useInlineVideo({ root, first, positions, mobile }) {
       if (muted) rememberOpened(video.stream.id);
    };
 
-   // «Смотреть» — заставка (если есть таймкоды) и видео со звуком; на компьютере — на весь экран
-   // (открыли карточку кнопкой «Смотреть» в слайдере — играет прямо в карточке: { fullscreen: false })
-   const watch = ({ fullscreen: wide = true } = {}) => {
+   // «Смотреть» — заставка (если есть таймкоды) и видео со звуком прямо в карточке: кадр раскрывается
+   // на всю карточку, у плеера свои кнопки (пауза, перемотка, качество). { fullscreen: true } — сразу на весь экран
+   const watch = ({ fullscreen: wide = false } = {}) => {
       if (!first && !video) return;
       const target = first || video;
       if (video && !(first && first.intro) && video.stream.id === target.stream.id) {
@@ -126,6 +127,8 @@ export function useInlineVideo({ root, first, positions, mobile }) {
       player,
       video,
       muted: muted || !video,
+      // Смотрят со звуком — кадр во всю карточку, плеер со своими кнопками (VK, YouTube)
+      theater: Boolean(video) && !muted && !full,
       full,
       playing,
       intro,
@@ -146,13 +149,18 @@ export function useInlineVideo({ root, first, positions, mobile }) {
  * Картинка → видео. На компьютере — как экран в зале: справа на всю высоту карточки,
  * кадр заполняет его целиком (видео чуть крупнее блока — края плеера с его кнопками и подписями срезаны;
  * через единицы контейнера cqw/cqh, как object-fit: cover), левый край длинно уходит в чёрное под текст.
- * Сверху — прозрачный слой: плеер не нажимается и не показывает свои кнопки; нажатие — звук.
+ * Пока превью без звука — сверху прозрачный слой: плеер не нажимается и не показывает свои кнопки; нажатие — звук.
+ * Включили звук («Смотреть», 🔇) — режим просмотра (theater): кадр раскрывается на всю карточку под верхней
+ * строкой, видео целиком (без обрезки), слой убран — у плеера VK/YouTube свои кнопки: пауза, перемотка, качество.
  * На весь экран — обычный плеер со своими кнопками. На телефоне — полоса 16:9 сверху.
+ * controls — справа внизу на кадре две круглые кнопки: звук и весь экран.
  */
-export function MediaFrame({ v, image, mobile, width = "70%" }) {
+export function MediaFrame({ v, image, mobile, width = "70%", controls = false, theaterTop = "0px" }) {
    const { video, full, player, playing } = v;
+   const theater = v.theater && !full;
    const desktop = !mobile && !full;
    const shown = video && playing && !video.hold;
+   const glide = "left .55s cubic-bezier(.2,.8,.2,1), top .55s cubic-bezier(.2,.8,.2,1)";
    return (
       <Box
          sx={
@@ -160,13 +168,15 @@ export function MediaFrame({ v, image, mobile, width = "70%" }) {
                ? { position: "relative", aspectRatio: "16 / 9", width: 1, bgcolor: "#000", overflow: "hidden", containerType: "size" }
                : {
                     position: "absolute",
-                    top: 0,
+                    // Просмотр — во всю карточку под верхней строкой; иначе — справа на width
+                    top: theater ? theaterTop : 0,
+                    left: full ? 0 : theater ? 0 : `calc(100% - ${width})`,
                     right: 0,
                     bottom: 0,
-                    width: full ? 1 : width,
                     bgcolor: "#000",
                     overflow: "hidden",
                     containerType: "size",
+                    transition: full ? "none" : glide,
                  }
          }
       >
@@ -176,7 +186,7 @@ export function MediaFrame({ v, image, mobile, width = "70%" }) {
                src={image}
                alt=""
                referrerPolicy="no-referrer"
-               sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", transform: video ? "scale(1.06)" : "scale(1)", transition: "transform 8s cubic-bezier(.2,.6,.3,1)" }}
+               sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", opacity: theater && shown ? 0 : 1, transform: video ? "scale(1.06)" : "scale(1)", transition: "transform 8s cubic-bezier(.2,.6,.3,1), opacity .6s" }}
             />
          )}
          {video && (
@@ -187,8 +197,11 @@ export function MediaFrame({ v, image, mobile, width = "70%" }) {
                   transition: "opacity .9s ease .3s",
                   ...(full
                      ? { inset: 0 }
-                     : // 16:9 плеер чуть больше блока и по центру: заполняет его без полос, кнопки плеера за краем
-                       { left: "50%", top: "50%", width: "calc(max(100cqw, 177.78cqh) * 1.14)", height: "calc(max(100cqh, 56.25cqw) * 1.14)", transform: "translate(-50%, -50%)" }),
+                     : theater || (mobile && !v.muted)
+                       ? // Смотрят: видео целиком, по центру, кнопки плеера видны
+                         { left: "50%", top: "50%", width: "min(100cqw, 177.78cqh)", height: "min(100cqh, 56.25cqw)", transform: "translate(-50%, -50%)", transition: "width .55s, height .55s, opacity .9s ease .3s" }
+                       : // Превью: 16:9 плеер чуть больше блока и по центру — заполняет его без полос, кнопки плеера за краем
+                         { left: "50%", top: "50%", width: "calc(max(100cqw, 177.78cqh) * 1.14)", height: "calc(max(100cqh, 56.25cqw) * 1.14)", transform: "translate(-50%, -50%)", transition: "width .55s, height .55s, opacity .9s ease .3s" }),
                }}
             >
                <VideoPlayer
@@ -196,17 +209,17 @@ export function MediaFrame({ v, image, mobile, width = "70%" }) {
                   key={video.stream.id + ":" + video.n}
                   stream={video.stream}
                   start={video.start}
-                  muted={video.muted}
+                  muted={v.muted}
                   autoplay={!video.hold}
-                  clean
+                  clean={v.muted && !full}
                   sx={{ position: "absolute", inset: 0 }}
                   onTime={v.onTime}
                   onPlaying={v.onPlaying}
                />
             </Box>
          )}
-         {/* Слой поверх плеера: его кнопки не всплывают; нажал — звук */}
-         {video && !full && (
+         {/* Слой поверх превью: кнопки плеера не всплывают; нажал — звук. Когда смотрят — слоя нет */}
+         {video && !full && v.muted && (
             <Box
                role="button"
                tabIndex={-1}
@@ -216,18 +229,37 @@ export function MediaFrame({ v, image, mobile, width = "70%" }) {
                sx={{ position: "absolute", inset: 0, zIndex: 1, cursor: "pointer" }}
             />
          )}
-         {desktop && (
+         {desktop && !theater && (
             <>
-               <Box aria-hidden sx={{ position: "absolute", top: 0, bottom: 0, left: 0, width: "42%", zIndex: 1, pointerEvents: "none", background: "linear-gradient(90deg, #000 0%, rgba(0,0,0,.86) 22%, rgba(0,0,0,0) 100%)" }} />
+               <Box aria-hidden sx={{ position: "absolute", top: 0, bottom: 0, left: 0, width: "42%", zIndex: 1, pointerEvents: "none", background: FADE_LEFT }} />
                <Box aria-hidden sx={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 120, zIndex: 1, pointerEvents: "none", background: "linear-gradient(0deg, rgba(0,0,0,.7), rgba(0,0,0,0))" }} />
                <Box aria-hidden sx={{ position: "absolute", left: 0, right: 0, top: 0, height: 110, zIndex: 1, pointerEvents: "none", background: "linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0))" }} />
                {!shown && <Grain opacity={0.06} />}
             </>
          )}
-         {mobile && !full && <Box aria-hidden sx={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 48, zIndex: 1, pointerEvents: "none", background: "linear-gradient(0deg, #000, rgba(0,0,0,0))" }} />}
+         {mobile && !full && <Box aria-hidden sx={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 48, zIndex: 1, pointerEvents: "none", background: "linear-gradient(0deg, var(--md-sys-color-background), transparent)" }} />}
+         {controls && !full && !theater && v.muted && (
+            <Stack direction="row" sx={{ position: "absolute", zIndex: 2, right: mobile ? 8 : "var(--page-pad)", bottom: mobile ? 8 : 28, gap: 1 }}>
+               <Tooltip title={v.muted ? "Включить звук" : "Выключить звук"}>
+                  <IconButton aria-label={v.muted ? "Включить звук" : "Выключить звук"} onClick={v.toggleSound} sx={frameButton(mobile)}>
+                     {v.muted ? <RiVolumeMuteLine size={mobile ? 20 : 22} /> : <RiVolumeUpLine size={mobile ? 20 : 22} />}
+                  </IconButton>
+               </Tooltip>
+               <Tooltip title="На весь экран">
+                  <IconButton aria-label="На весь экран" onClick={v.fullscreen} sx={frameButton(mobile)}>
+                     <RiFullscreenLine size={mobile ? 20 : 22} />
+                  </IconButton>
+               </Tooltip>
+            </Stack>
+         )}
       </Box>
    );
 }
+
+// Кадр уходит в фон страницы слева (чёрный или тёмно-серый — как выбрано в настройках)
+const FADE_LEFT = "linear-gradient(90deg, var(--md-sys-color-background) 0%, color-mix(in srgb, var(--md-sys-color-background) 86%, transparent) 22%, transparent 100%)";
+
+const frameButton = (mobile) => ({ width: mobile ? 36 : 44, height: mobile ? 36 : 44, color: "#fff", bgcolor: alpha("#000", 0.45), backdropFilter: "blur(10px)", border: `1px solid ${alpha("#fff", 0.14)}`, "&:hover": { bgcolor: alpha("#000", 0.7) } });
 
 // На весь экран: слева вверху постер, название и что играет; приглушается через 4 секунды
 export function FullInfo({ poster, title, label, onExit }) {
@@ -251,17 +283,28 @@ export function FullInfo({ poster, title, label, onExit }) {
             "& > *": { pointerEvents: "auto" },
          }}
       >
-         {poster && <Box component="img" src={poster} alt="" referrerPolicy="no-referrer" sx={{ width: 64, aspectRatio: "2 / 3", objectFit: "cover", borderRadius: "4px", boxShadow: "0 6px 24px rgba(0,0,0,.5)" }} />}
+         {poster && <Box component="img" src={poster} alt="" referrerPolicy="no-referrer" sx={{ width: 64, aspectRatio: "2 / 3", objectFit: "cover", borderRadius: "var(--r-xs)", boxShadow: "0 6px 24px rgba(0,0,0,.5)" }} />}
          <Box sx={{ minWidth: 0 }}>
             <Typography sx={{ fontSize: 32, fontWeight: 700, lineHeight: 1.05 }}>{title}</Typography>
             {label && <Typography sx={{ mt: 0.75, fontSize: 17, fontWeight: 500, color: alpha("#fff", 0.8) }}>{label}</Typography>}
          </Box>
-         <IconButton aria-label="Свернуть" onClick={onExit} sx={{ ml: "auto", width: 48, height: 48, borderRadius: "6px", bgcolor: alpha("#000", 0.5), "&:hover": { bgcolor: alpha("#000", 0.75) } }}>
+         <IconButton aria-label="Свернуть" onClick={onExit} sx={{ ml: "auto", width: 48, height: 48, borderRadius: "var(--r-sm)", bgcolor: alpha("#000", 0.5), "&:hover": { bgcolor: alpha("#000", 0.75) } }}>
             <RiFullscreenExitLine size={24} />
          </IconButton>
       </Stack>
    );
 }
 
-// Квадратная кнопка рядом со «Смотреть» (закладка, звук, весь экран, в плейлист)
-export const squareButton = { width: 52, height: 52, flex: "none", borderRadius: "6px", bgcolor: alpha("#fff", 0.1), backdropFilter: "blur(8px)", "&:hover": { bgcolor: alpha("#fff", 0.18) } };
+// Круглая кнопка рядом со «Смотреть» (в плейлист, оригинал ролика); нажал — сжимается, как в Android 16
+export const squareButton = {
+   width: 52,
+   height: 52,
+   flex: "none",
+   color: "#fff",
+   borderRadius: "var(--r-btn)",
+   bgcolor: alpha("#fff", 0.12),
+   backdropFilter: "blur(8px)",
+   transition: "border-radius 350ms var(--md-sys-motion-spring-fast), background-color .2s",
+   "&:hover": { bgcolor: alpha("#fff", 0.2) },
+   "&:active": { borderRadius: "var(--r-press)" },
+};

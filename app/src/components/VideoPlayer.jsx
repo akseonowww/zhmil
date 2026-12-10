@@ -82,19 +82,22 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
             wantPlay.current = null;
             if (callbacks.current.onPlaying) callbacks.current.onPlaying();
          }
+         lastTime.current = t;
          if (onTime) onTime(t);
       },
       onEnded,
       onPlaying,
    };
 
-   // Адрес меняется только при смене записи; переход по таймкодам — через seek
+   // Адрес меняется только при смене записи; переход по таймкодам — через seek.
+   // У YouTube кнопки плеера включаются только адресом: сменили clean — перезагружаем с того же места
    const startRef = useRef(start);
    startRef.current = start;
+   const lastTime = useRef(null);
    const src = useMemo(
-      () => embedUrl(stream, { start: startRef.current, autoplay, muted, clean }),
+      () => embedUrl(stream, { start: lastTime.current != null ? lastTime.current : startRef.current, autoplay, muted, clean }),
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [stream.id, stream.hash]
+      [stream.id, stream.hash, youtube && clean]
    );
 
    useEffect(() => () => wantPlay.current && clearInterval(wantPlay.current), []);

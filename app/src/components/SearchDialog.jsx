@@ -12,7 +12,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { alpha, useTheme } from "@mui/material/styles";
 import { simplify, TYPE_LABELS, formatDate } from "../lib/format.js";
 import { catHref, streamHref, titleHref, navigate } from "../lib/router.js";
-import { ColoredTitle } from "../kit";
+import { ColoredTitle, color } from "../kit";
 import { RiSearchLine, RiMovie2Line, RiPlayCircleLine } from "../lib/icons.js";
 
 export default function SearchDialog({ open, onClose, data, streamer, scope = "" }) {
@@ -66,7 +66,7 @@ export default function SearchDialog({ open, onClose, data, streamer, scope = ""
          fullScreen={mobile}
          maxWidth="sm"
          fullWidth
-         slotProps={{ paper: { sx: { bgcolor: "#121218", borderRadius: mobile ? 0 : "18px", alignSelf: mobile ? "stretch" : "flex-start", mt: mobile ? 0 : "10vh" } } }}
+         slotProps={{ paper: { sx: { bgcolor: color.elevated, borderRadius: mobile ? 0 : "18px", alignSelf: mobile ? "stretch" : "flex-start", mt: mobile ? 0 : "10vh" } } }}
       >
          <Stack direction="row" sx={{ alignItems: "center", gap: 1.5, px: 2, py: 1.5, borderBottom: `1px solid ${alpha("#fff", 0.08)}` }}>
             <RiSearchLine size={22} />
@@ -80,7 +80,7 @@ export default function SearchDialog({ open, onClose, data, streamer, scope = ""
                slotProps={{ input: { "aria-label": "Поиск", enterKeyHint: "search" } }}
                sx={{ fontSize: 18 }}
             />
-            <Box component="button" onClick={onClose} sx={{ border: 0, bgcolor: alpha("#fff", 0.08), color: "text.secondary", borderRadius: "8px", px: 1, py: 0.5, font: "inherit", fontSize: 12, cursor: "pointer" }}>
+            <Box component="button" onClick={onClose} sx={{ border: 0, bgcolor: alpha("#fff", 0.08), color: "text.secondary", borderRadius: "var(--r-md)", px: 1, py: 0.5, font: "inherit", fontSize: 12, cursor: "pointer" }}>
                Esc
             </Box>
          </Stack>
@@ -101,7 +101,7 @@ export default function SearchDialog({ open, onClose, data, streamer, scope = ""
                      alignItems: "center",
                      gap: 1.5,
                      p: 1,
-                     borderRadius: "10px",
+                     borderRadius: "var(--r-lg)",
                      cursor: "pointer",
                      bgcolor: index === cursor ? alpha("#fff", 0.08) : "transparent",
                   }}
@@ -110,9 +110,9 @@ export default function SearchDialog({ open, onClose, data, streamer, scope = ""
                      sx={{
                         width: result.kind === "title" ? 40 : 80,
                         aspectRatio: result.kind === "title" ? "2 / 3" : "16 / 9",
-                        borderRadius: "6px",
+                        borderRadius: "var(--r-sm)",
                         overflow: "hidden",
-                        bgcolor: "#1f1f28",
+                        bgcolor: color.surface,
                         flex: "none",
                         display: "grid",
                         placeItems: "center",
@@ -140,7 +140,7 @@ export default function SearchDialog({ open, onClose, data, streamer, scope = ""
                </Stack>
             ))}
             {query.length >= 2 && results.length > 0 && (
-               <Box component="button" onClick={() => choose(null)} sx={{ width: 1, mt: 0.5, p: 1.25, border: 0, borderRadius: "10px", bgcolor: "transparent", color: "primary.main", font: "inherit", fontWeight: 700, cursor: "pointer", textAlign: "left", "&:hover": { bgcolor: alpha("#fff", 0.05) } }}>
+               <Box component="button" onClick={() => choose(null)} sx={{ width: 1, mt: 0.5, p: 1.25, border: 0, borderRadius: "var(--r-lg)", bgcolor: "transparent", color: "primary.main", font: "inherit", fontWeight: 700, cursor: "pointer", textAlign: "left", "&:hover": { bgcolor: alpha("#fff", 0.05) } }}>
                   Все результаты в каталоге →
                </Box>
             )}
