@@ -48,7 +48,9 @@ import {
    RiGridLine,
    RiArrowDownSLine,
    RiSettings3Line,
+   RiDownload2Line,
 } from "../lib/icons.js";
+import { useInstall } from "../lib/pwa.js";
 
 // Лёгкая версия (lite/)
 export const LEGACY_URL = import.meta.env.VITE_LEGACY_URL || "/lite/";
@@ -84,6 +86,7 @@ export default function Header({ streamer, streamers, route, data, playlists, on
    const [other, setOther] = useState(null);
    const [searching, setSearching] = useState(false);
    const [switcher, setSwitcher] = useState(null);
+   const install = useInstall(); // браузер умеет поставить сайт приложением — пункт в меню
 
    const mainId = streamers && streamers[0] ? streamers[0].id : streamer && streamer.id;
    const active = activePage(route.page);
@@ -259,7 +262,7 @@ export default function Header({ streamer, streamers, route, data, playlists, on
 
          {mobile && <BottomNav streamer={streamer} route={route} section={section} mainId={mainId} onMore={() => setMenu(true)} />}
 
-         <MoreSheet open={menu} onClose={() => setMenu(false)} streamer={streamer} route={route} />
+         <MoreSheet open={menu} onClose={() => setMenu(false)} streamer={streamer} route={route} install={install} />
 
          {/* «Другое»: Стрим и Донат (ссылки), записи, история, Колёсный, лёгкая версия */}
          <Menu anchorEl={other} open={Boolean(other)} onClose={() => setOther(null)} slotProps={{ paper: { sx: { minWidth: 280, maxHeight: "80vh", borderRadius: "var(--r-md)" } } }}>
@@ -305,7 +308,13 @@ export default function Header({ streamer, streamers, route, data, playlists, on
                   <RiExternalLinkLine size={20} />
                   <ListItemText primary="Лёгкая версия сайта" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
                </MenuItem>,
-            ]}
+               install && (
+                  <MenuItem key="install" onClick={() => (setOther(null), install())} sx={{ borderRadius: "var(--r-xs)" }}>
+                     <RiDownload2Line size={20} />
+                     <ListItemText primary="Установить приложение" secondary="значок на рабочем столе, без вкладок браузера" slotProps={{ primary: { sx: { fontSize: 14 } }, secondary: { sx: { fontSize: 12 } } }} />
+                  </MenuItem>
+               ),
+            ].filter(Boolean)}
          </Menu>
 
          {/* Выбор стримера */}
@@ -460,7 +469,7 @@ function BottomNav({ streamer, route, section, mainId, onMore }) {
 /*
  * «Ещё» на телефоне — лист снизу со всеми разделами и ссылками стримера.
  */
-function MoreSheet({ open, onClose, streamer, route }) {
+function MoreSheet({ open, onClose, streamer, route, install }) {
    const groups = (streamer && streamer.links) || [];
    const sections = [
       { label: "Все записи стримов", icon: RiPlayCircleLine, href: catHref(streamer.id, { kind: "records" }), on: route.page === "records" },
@@ -470,6 +479,7 @@ function MoreSheet({ open, onClose, streamer, route }) {
       { label: "Колёсный", icon: RiLinksLine, href: WHEEL_URL, external: true },
       { label: "Лёгкая версия сайта", icon: RiExternalLinkLine, href: LEGACY_URL },
       { label: "UI-кит", icon: RiGridLine, href: href(streamer.id, "kit"), on: route.page === "kit" },
+      ...(install ? [{ label: "Установить приложение", icon: RiDownload2Line, action: install }] : []),
    ];
    return (
       <Drawer
@@ -489,7 +499,14 @@ function MoreSheet({ open, onClose, streamer, route }) {
          <Box sx={{ overflowY: "auto", px: 1, pb: 2 }}>
             <Stack sx={{ gap: 0.25 }}>
                {sections.map((s) => (
-                  <NavRow key={s.label} {...s} onClick={onClose} />
+                  <NavRow
+                     key={s.label}
+                     {...s}
+                     onClick={() => {
+                        if (s.action) s.action();
+                        onClose();
+                     }}
+                  />
                ))}
             </Stack>
             {groups.map((group) => (

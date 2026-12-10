@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Карельский бальзам — Таймкоды (0 видео)</title>
+  <style>
+    :root {
+      --bg: #121214;
+      --card: #1c1c21;
+      --border: #2e2e36;
+      --text: #e4e4e7;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .stats { color: var(--muted); font-size: 0.9rem; }
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+    .search-input:focus { outline: none; border-color: var(--accent); }
+    .video-list { display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .title {
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+    .title:hover { color: var(--accent); }
+    .meta { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+    .tc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .tc-row { display: flex; gap: 10px; }
+    .tc-link {
+      color: var(--accent);
+      font-family: monospace;
+      text-decoration: none;
+      min-width: 68px;
+    }
+    .tc-link:hover { text-decoration: underline; }
+    mark { background: rgba(59, 130, 246, 0.35); color: #fff; border-radius: 2px; padding: 0 2px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Карельский бальзам — Архив с таймкодами</h1>
+      <div class="stats" id="stats">Всего видео: 0</div>
+    </div>
+    <input type="text" class="search-input" id="search" placeholder="Поиск по названию видео или таймкоду (например: Оранжевый, Аукцион, Нифедов)...">
+    <div class="video-list" id="list"></div>
+  </div>
+
+  <script>
+    const VIDEOS = [];
+    const listEl = document.getElementById('list');
+    const searchEl = document.getElementById('search');
+    const statsEl = document.getElementById('stats');
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function highlight(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark>$1</mark>');
+    }
+
+    function render(items, query = '') {
+      statsEl.textContent = `Показано: ${items.length} из ${VIDEOS.length} видео`;
+      const fragment = document.createDocumentFragment();
+
+      for (const v of items.slice(0, 200)) {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const tcHtml = v.timecodes.map(tc => `
+          <div class="tc-row">
+            <a class="tc-link" href="${v.url}?t=${tc.seconds}" target="_blank">${tc.time}</a>
+            <span>${highlight(tc.label, query)}</span>
+          </div>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="card-top">
+            <a class="title" href="${v.url}" target="_blank">${highlight(v.title, query)}</a>
+            <span class="meta">${v.date_str} • ${v.timecodes.length} гл.</span>
+          </div>
+          <div class="tc-list">${tcHtml}</div>
+        `;
+        fragment.appendChild(card);
+      }
+
+      listEl.innerHTML = '';
+      listEl.appendChild(fragment);
+    }
+
+    searchEl.addEventListener('input', () => {
+      const q = searchEl.value.trim().toLowerCase();
+      if (!q) {
+        render(VIDEOS);
+        return;
+      }
+      const filtered = VIDEOS.filter(v =>
+        v.title.toLowerCase().includes(q) ||
+        v.timecodes.some(tc => tc.label.toLowerCase().includes(q))
+      );
+      render(filtered, searchEl.value.trim());
+    });
+
+    render(VIDEOS);
+  </script>
+</body>
+</html>

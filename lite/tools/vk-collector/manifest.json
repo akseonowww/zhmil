@@ -1,0 +1,20 @@
+{
+   "manifest_version": 3,
+   "name": "Жмилевский.РФ — сборщик VK Видео",
+   "version": "1.0.0",
+   "description": "Собирает записи каналов VK Видео (название, описание, таймкоды, обложки) в streams.js для сайта Жмилевский.РФ.",
+   "permissions": ["storage"],
+   "host_permissions": ["https://vkvideo.ru/*"],
+   "action": {
+      "default_title": "Сборщик VK Видео",
+      "default_popup": "popup.html"
+   },
+   "content_scripts": [
+      {
+         "matches": ["https://vkvideo.ru/*"],
+         "js": ["collector.js"],
+         "run_at": "document_start",
+         "world": "MAIN"
+      }
+   ]
+}

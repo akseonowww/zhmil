@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+   <head>
+      <meta charset="utf-8" />
+      <title>Сборщик VK Видео</title>
+      <link rel="stylesheet" href="popup.css" />
+   </head>
+   <body>
+      <header>
+         <div class="eyebrow">Жмилевский.РФ</div>
+         <h1>Сборщик VK Видео</h1>
+      </header>
+
+      <ul id="channels"></ul>
+
+      <form id="add">
+         <input id="channel" placeholder="Ссылка на канал или @имя" autocomplete="off" />
+         <input id="name" placeholder="Подпись (необязательно)" autocomplete="off" />
+         <button type="submit">Добавить канал</button>
+         <p id="error" hidden></p>
+      </form>
+
+      <p class="hint">
+         «Обновить» — только новые записи и свежие таймкоды. «Всё» — весь канал заново.
+         Пока идёт сбор, оставайся на вкладке VK. В конце скачается streams.js.
+      </p>
+
+      <script src="popup.js"></script>
+   </body>
+</html>

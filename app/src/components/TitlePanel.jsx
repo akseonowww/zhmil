@@ -87,11 +87,12 @@ export default function TitlePanel({ titleKey, data, cat = null, streamer, strea
 export function pieceSources(w, streamer) {
    const main = mainSourceOf(w.stream, streamer);
    return [
-      { url: watchUrl(w.stream), icon: main.icon, name: main.name, who: "", date: w.stream.date, main: true },
+      // Одна плашка на источник: значок площадки, @ник и дата реакции (дата записи стрима)
+      { url: watchUrl(w.stream), icon: main.icon, name: main.name, who: main.who, date: w.stream.date, main: true },
       ...(w.sources || []).map((src) => {
          const x = typeof src === "string" ? { url: src } : src;
          const p = Sheet.platform(x.url);
-         return { url: x.url, icon: p.icon, name: p.name, who: x.name || x.who || Sheet.nickOf(x.url), label: x.label || "" };
+         return { url: x.url, icon: p.icon, name: p.name, who: x.name || x.who || Sheet.nickOf(x.url), date: x.date || w.stream.date, label: x.label || "" };
       }),
    ];
 }
@@ -167,7 +168,7 @@ function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPl
       : "";
 
    const tabs = [
-      { id: "about", label: "Обзор" },
+      { id: "about", label: ABOUT_LABELS[title.type] || "О фильме" },
       ...(series && seasons.length ? [{ id: "seasons", label: "Серии", badge: stats.total > 1 ? `${stats.watched}/${stats.total}` : null }] : []),
       { id: "details", label: "Детали", badge: title.watch.length > 1 ? title.watch.length : null },
    ];
@@ -226,7 +227,10 @@ function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPl
    );
 }
 
-// ---------------- «Обзор» ----------------
+// Первая вкладка — как на Кинопоиске: «О фильме», «О сериале»…
+const ABOUT_LABELS = { film: "О фильме", cartoon: "О мультфильме", series: "О сериале", anime: "О сериале", animated: "О сериале", game: "Об игре", video: "О видео" };
+
+// ---------------- «О фильме» ----------------
 
 function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, canPlay, active, franchise, others, onReactions, onPlay, onAllEpisodes, onEdit, seen }) {
    const [logoFailed, setLogoFailed] = useState(false);
@@ -297,7 +301,7 @@ function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, ca
          ) : null}
 
          <SourceLine sources={active ? pieceSources(active, streamer) : []} />
-         <ReactionsLine reactions={others} onAll={onReactions} hrefOf={(r) => (r.sample ? sampleHref(r, title) : titleHref(r.streamer.id, title))} max={3} compact={mobile} />
+         <ReactionsLine reactions={others} onAll={onReactions} hrefOf={(r) => (r.sample ? sampleHref(r, title) : titleHref(r.streamer.id, title))} max={3} />
 
          <Box sx={{ pt: mobile ? 0.5 : 1 }}>
             <CardActions
@@ -747,7 +751,7 @@ function WatchTable({ title, streamer, onPlay, onEdit, mobile }) {
                            {pieceSources(w, streamer).map((s) => (
                               <Tooltip key={s.url} title={s.url}>
                                  <Box component="a" href={s.url} target="_blank" rel="noopener" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, height: 26, pl: 0.25, pr: 0.75, borderRadius: "var(--r-xs)", bgcolor: alpha("#fff", 0.07), color: "inherit", textDecoration: "none", fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", "&:hover": { bgcolor: alpha("#fff", 0.15) } }}>
-                                    <LinkIcon icon={s.icon} size={18} />
+                                    <LinkIcon icon={s.icon} size={18} mono />
                                     {s.who || s.name}
                                     {s.label && <Box component="span" sx={{ color: "#6fdc6f" }}>· {s.label}</Box>}
                                  </Box>

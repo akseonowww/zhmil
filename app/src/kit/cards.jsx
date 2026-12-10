@@ -274,7 +274,7 @@ export function SourceChips({ sources, max = 8, size = "md", sx }) {
                   "&:hover": { bgcolor: alpha("#fff", 0.16) },
                }}
             >
-               {s.icon ? <LinkIcon icon={s.icon} size={size === "sm" ? 20 : 24} /> : <RiLinksLine size={18} style={{ marginLeft: 4 }} />}
+               {s.icon ? <LinkIcon icon={s.icon} size={size === "sm" ? 20 : 24} mono /> : <RiLinksLine size={18} style={{ marginLeft: 4 }} />}
                {s.who || s.name}
             </Box>
          ))}

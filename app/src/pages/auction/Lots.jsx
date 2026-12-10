@@ -1,14 +1,14 @@
 /*
  * Лоты аукциона.
- *   Лот — во всю ширину колонки: номер места (плашка с цветом места — читается на любом фоне), постер (если лот
- *   нашёлся в каталоге или привязан к Кинопоиску), название (правится прямо тут, длинное переносится), сумма и под ней
- *   доля в %, «+ ₽». Доля видна и заливкой всей строки (на её % ширины), и полосой снизу.
- *   «Где смотреть / ссылка», «Выкупить» и ✕ — появляются при наведении (место под них занято всегда — строка
- *   не меняет размер); на телефоне, где наведения нет, видны всегда.
+ *   Лот — во всю ширину колонки: номер места (пиксельная цифра на плашке: у первых трёх — металл места),
+ *   постер (если лот нашёлся в каталоге или привязан к Кинопоиску), название (правится прямо тут, длинное
+ *   переносится), сумма, справа от неё доля в %, «+ ₽». Доля видна и заливкой строки (на её % ширины), и полосой снизу.
+ *   «Где смотреть / ссылка» и ✕ — появляются при наведении (место под них занято всегда — строка
+ *   не меняет размер); на телефоне, где наведения нет, видны всегда. Выкуп — в окне «Где смотреть».
  *   Большая сумма (4 445 555 554 ₽) не ломает строку — шрифт сам становится мельче.
  *   С постером строка получает его размытым тёмным фоном.
- *   Пустые строки (их число — в настройках, одна пустая есть всегда) — вместо отдельной формы «Ещё лот»:
- *   впиши название (подсказки из каталога), при желании сумму — Enter или уход из строки делает её лотом.
+ *   Новый лот — строка «+» над всеми лотами: впиши название (подсказки из каталога), при желании сумму —
+ *   Enter или уход из строки делает её лотом. Ещё пустые строки (их число — в настройках) — под лотами.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
@@ -17,9 +17,16 @@ import Typography from "@mui/material/Typography";
 import InputBase from "@mui/material/InputBase";
 import Tooltip from "@mui/material/Tooltip";
 import { alpha } from "@mui/material/styles";
-import { Field, IconBtn, color, radius } from "../../kit";
+import { Field, IconBtn, color, radius, font } from "../../kit";
 import { matchTitles, watchedLabel, formatSum, digitsOnly, parseSum, fitFont } from "./model.js";
 import { RiAddLine, RiCloseLine, RiEyeFill, RiFilmLine, RiLinkM, RiAuctionLine } from "../../lib/icons.js";
+
+// Металл первых трёх мест — градиентом, как медаль
+const MEDALS = [
+   "linear-gradient(145deg, #fff3b0 0%, #ffd84d 38%, #c99a06 100%)",
+   "linear-gradient(145deg, #ffffff 0%, #d6d9de 40%, #8e949c 100%)",
+   "linear-gradient(145deg, #ffd2a8 0%, #d9894a 42%, #8a4a1c 100%)",
+];
 
 export const PLACES = [color.gold, "#c0c0c0", "#cd7f32"];
 const NUMBERS = { fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" };
@@ -27,11 +34,12 @@ const SUM_WIDTH = { xs: 96, md: 132 };
 const SUM_MAX = { xs: 19, md: 24 };
 
 // Колонки строки: одинаковые у лота и пустой строки — суммы стоят ровно друг под другом
+// Доля в % — справа от суммы
 const GRID = {
-   gridTemplateColumns: { xs: "38px minmax(0,1fr) auto", md: "46px minmax(0,1fr) 156px 118px 116px" },
-   gridTemplateAreas: { xs: '"place name sum" "place add tools"', md: '"place name sum add tools"' },
+   gridTemplateColumns: { xs: "40px minmax(0,1fr) auto auto", md: "48px minmax(0,1fr) 140px 64px 118px 80px" },
+   gridTemplateAreas: { xs: '"place name sum share" "place add add tools"', md: '"place name sum share add tools"' },
 };
-const BLANK_GRID = { ...GRID, gridTemplateAreas: { xs: '"place name sum"', md: '"place name sum add tools"' } };
+const BLANK_GRID = { ...GRID, gridTemplateAreas: { xs: '"place name sum share"', md: '"place name sum share add tools"' } };
 
 // Шрифт суммы по её длине: всё влезает в колонку
 const sumFont = (text) => ({ xs: `${fitFont(text + " ₽", SUM_WIDTH.xs, SUM_MAX.xs)}px`, md: `${fitFont(text + " ₽", SUM_WIDTH.md, SUM_MAX.md)}px` });
@@ -119,11 +127,11 @@ function Shell({ place, poster, share = 0, blank = false, children, boxRef, sx }
             pl: { xs: 0.75, md: 1 },
             pr: { xs: 1, md: 1.25 },
             borderRadius: `${radius.md}`,
-            border: `2px solid ${accent ? alpha(accent, blank ? 0.3 : 0.85) : blank ? "transparent" : alpha("#fff", 0.1)}`,
-            bgcolor: blank ? alpha("#1c1c1e", 0.55) : alpha("#1c1c1e", 0.94),
-            boxShadow: blank ? "none" : "0 6px 18px rgba(0,0,0,.35)",
+            border: `1px solid ${accent && !blank ? alpha(accent, 0.55) : "rgba(255, 255, 255, 0.08)"}`,
+            bgcolor: blank ? alpha("#121215", 0.6) : "#121215",
             overflow: "hidden",
-            "&:focus-within": blank ? { bgcolor: alpha("#1c1c1e", 0.9) } : undefined,
+            transition: "border-color .2s, background-color .2s",
+            "&:focus-within": blank ? { bgcolor: "#121215", borderColor: "rgba(255, 255, 255, 0.16)" } : undefined,
             ...sx,
          }}
       >
@@ -146,34 +154,46 @@ function Shell({ place, poster, share = 0, blank = false, children, boxRef, sx }
    );
 }
 
-// Номер места — плашка: цвет места (золото, серебро, бронза) или серая, крупная цифра. Видно на любом фоне
-function Place({ place, blank }) {
-   const accent = PLACES[place];
+/*
+ * Номер места — пиксельная цифра (шрифт таймера) на плашке. Первые три — металл места градиентом (золото,
+ * серебро, бронза) и маленькая корона у первого; дальше — тёмная плашка с рамкой. adding — строка нового лота: «+»
+ */
+function Place({ place, blank, adding = false }) {
+   const medal = !blank && !adding && MEDALS[place];
    return (
       <Box
+         aria-hidden={adding || undefined}
          sx={{
             gridArea: "place",
             position: "relative",
             alignSelf: "center",
             justifySelf: "center",
-            width: { xs: 32, md: 38 },
-            height: { xs: 32, md: 38 },
+            width: { xs: 34, md: 40 },
+            height: { xs: 34, md: 40 },
             display: "grid",
             placeItems: "center",
-            borderRadius: `${radius.sm}`,
-            bgcolor: accent ? (blank ? alpha(accent, 0.25) : accent) : alpha("#fff", blank ? 0.06 : 0.14),
-            color: accent && !blank ? "#111" : alpha("#fff", blank ? 0.45 : 0.95),
-            fontWeight: 800,
-            fontSize: { xs: 16, md: 19 },
+            borderRadius: "10px",
+            background: medal || (adding ? "transparent" : "rgba(255, 255, 255, 0.04)"),
+            border: medal ? "none" : `1px ${adding ? "dashed" : "solid"} rgba(255, 255, 255, ${adding ? 0.22 : 0.08})`,
+            boxShadow: medal ? "inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.25)" : "none",
+            color: medal ? "#141414" : alpha("#fff", blank || adding ? 0.4 : 0.85),
+            fontFamily: font.mono,
+            fontSize: { xs: 19, md: 23 },
+            lineHeight: 1,
+            pt: "2px",
             ...NUMBERS,
          }}
       >
-         {place + 1}
+         {adding ? <RiAddLine size={20} /> : place + 1}
+         {/* Корона у первого места */}
+         {medal && place === 0 && (
+            <Box component="span" sx={{ position: "absolute", top: -7, left: "50%", transform: "translateX(-50%)", width: 14, height: 7, bgcolor: "#ffd84d", clipPath: "polygon(0 100%, 0 20%, 25% 65%, 50% 0, 75% 65%, 100% 20%, 100% 100%)" }} />
+         )}
       </Box>
    );
 }
 
-// Доля в % — под суммой, плашкой
+// Доля в % — справа от суммы
 function Share({ place, share }) {
    const accent = PLACES[place];
    const percent = Math.round(share * 1000) / 10;
@@ -181,7 +201,7 @@ function Share({ place, share }) {
       <Box
          component="span"
          title="Доля от всех донатов"
-         sx={{ alignSelf: "flex-end", px: 0.75, py: "1px", borderRadius: "var(--r-xs)", fontSize: 12.5, fontWeight: 700, lineHeight: 1.4, color: accent || "#fff", bgcolor: alpha(accent || "#ffffff", 0.16), ...NUMBERS }}
+         sx={{ gridArea: "share", position: "relative", justifySelf: "end", alignSelf: "center", fontSize: { xs: 13, md: 15 }, fontWeight: 700, lineHeight: 1, color: accent || alpha("#fff", 0.7), whiteSpace: "nowrap", ...NUMBERS }}
       >
          {String(percent).replace(".", ",")}%
       </Box>
@@ -199,7 +219,7 @@ const HOVER_TOOLS = {
    },
 };
 
-export function LotRow({ lot, place, share, title, buyout, onTitle, onLink, onBuyout, onRename, onSum, onAdd, onRemove }) {
+export function LotRow({ lot, place, share, title, onTitle, onLink, onRename, onSum, onAdd, onRemove }) {
    const [plus, setPlus] = useState("");
    const poster = lot.poster || (title && title.poster) || null;
    const sumText = formatSum(lot.sum);
@@ -256,7 +276,7 @@ export function LotRow({ lot, place, share, title, buyout, onTitle, onLink, onBu
                   )}
                </Box>
             </Stack>
-            <Stack sx={{ gridArea: "sum", position: "relative", alignItems: "flex-end", gap: 0.25, width: SUM_WIDTH }}>
+            <Stack sx={{ gridArea: "sum", position: "relative", alignItems: "flex-end", width: SUM_WIDTH }}>
                <Stack direction="row" sx={{ width: 1, alignItems: "baseline", justifyContent: "flex-end", gap: 0.5, fontSize: sumFont(sumText) }}>
                   <InputBase
                      defaultValue={sumText}
@@ -277,8 +297,8 @@ export function LotRow({ lot, place, share, title, buyout, onTitle, onLink, onBu
                      ₽
                   </Typography>
                </Stack>
-               <Share place={place} share={share} />
             </Stack>
+            <Share place={place} share={share} />
             <Box
                component="form"
                onSubmit={(e) => {
@@ -300,11 +320,6 @@ export function LotRow({ lot, place, share, title, buyout, onTitle, onLink, onBu
                      <RiFilmLine size={18} />
                   </IconBtn>
                </Tooltip>
-               <Tooltip title={buyout ? `Выкупить за ${formatSum(buyout)} ₽ — лот сразу победит` : "Выкупить — лот сразу победит"} describeChild>
-                  <IconBtn size="sm" tone="ghost" aria-label="Выкупить лот" onClick={onBuyout} sx={{ width: 36, height: 36 }}>
-                     <RiAuctionLine size={18} />
-                  </IconBtn>
-               </Tooltip>
                <Tooltip title="Удалить лот" describeChild>
                   <IconBtn size="sm" tone="ghost" aria-label="Удалить лот" onClick={onRemove} sx={{ width: 36, height: 36, color: alpha("#fff", 0.75), "&:hover": { color: "#ff6b6b", bgcolor: alpha(color.red, 0.12) } }}>
                      <RiCloseLine size={20} />
@@ -322,7 +337,8 @@ const metaLink = { display: "inline-flex", alignItems: "flex-start", "& svg": { 
  * Пустая строка на 0 ₽. Выглядит как лот: место, название, сумма. Впиши название (подсказки из каталога)
  * и, если надо, сумму — Enter или уход из строки делает её настоящим лотом.
  */
-export function BlankLot({ place, titles, onAdd, onShowTitle }) {
+// adding — строка нового лота над всеми лотами: вместо номера «+»
+export function BlankLot({ place, titles, onAdd, onShowTitle, adding = false }) {
    const [name, setName] = useState("");
    const [amount, setAmount] = useState("");
    const hint = useHints(titles, name);
@@ -347,7 +363,7 @@ export function BlankLot({ place, titles, onAdd, onShowTitle }) {
          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && create()}
       >
          <Shell place={place} blank boxRef={hint.box} sx={{ overflow: "visible" }}>
-            <Place place={place} blank />
+            <Place place={place} blank adding={adding} />
             <InputBase
                value={name}
                onChange={(e) => {
@@ -363,9 +379,9 @@ export function BlankLot({ place, titles, onAdd, onShowTitle }) {
                   if (hint.picked) pick(hint.picked);
                   else create(true);
                }}
-               placeholder="Название лота"
+               placeholder={adding ? "Новый лот — название" : "Название лота"}
                fullWidth
-               slotProps={{ input: { "aria-label": `Лот ${place + 1}: название`, autoComplete: "off" } }}
+               slotProps={{ input: { "aria-label": adding ? "Новый лот: название" : `Лот ${place + 1}: название`, autoComplete: "off" } }}
                sx={{ ...NAME_SX, gridArea: "name", fontWeight: 500, "& input::placeholder": { color: alpha("#fff", 0.3), opacity: 1 } }}
             />
             <Stack direction="row" sx={{ gridArea: "sum", width: SUM_WIDTH, alignItems: "baseline", justifyContent: "flex-end", gap: 0.5, fontSize: sumFont(formatSum(amount || 0)) }}>
@@ -374,7 +390,7 @@ export function BlankLot({ place, titles, onAdd, onShowTitle }) {
                   onChange={(e) => setAmount(digitsOnly(e.target.value))}
                   onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), create(true), e.currentTarget.closest("li").querySelector("input").focus())}
                   placeholder="0"
-                  slotProps={{ input: { inputMode: "numeric", "aria-label": `Лот ${place + 1}: сумма`, "data-amount": true } }}
+                  slotProps={{ input: { inputMode: "numeric", "aria-label": adding ? "Новый лот: сумма" : `Лот ${place + 1}: сумма`, "data-amount": true } }}
                   sx={{ ...SUM_SX, fontSize: "inherit", width: "auto", flex: 1, minWidth: 0, "& input": { textAlign: "right", p: 0, width: "100%" }, "& input::placeholder": { color: alpha("#fff", 0.35), opacity: 1 } }}
                />
                <Typography component="span" sx={{ color: alpha("#fff", 0.45), fontWeight: 600, fontSize: "0.75em" }}>

@@ -79,7 +79,7 @@ function StreamView({ stream, startAt, data, scope, mobile, hero = false, onClos
       else v.startVideo(stream, seconds, null, { sound: true });
    };
 
-   const tabs = [{ id: "about", label: "Обзор" }, ...(chapters.length ? [{ id: "chapters", label: "Таймкоды", badge: chapters.length }] : [])];
+   const tabs = [{ id: "about", label: "О стриме" }, ...(chapters.length ? [{ id: "chapters", label: "Таймкоды", badge: chapters.length }] : [])];
    const meta = ["Запись стрима", stream.date && formatDate(stream.date), stream.duration > 0 && formatDuration(stream.duration)].filter(Boolean).join(" · ");
    const summary = streamSummary(stream, 80).text;
    const label = streamSummary(stream, 60).text;

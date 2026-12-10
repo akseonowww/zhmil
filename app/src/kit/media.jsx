@@ -18,7 +18,7 @@ import { alpha } from "@mui/material/styles";
 import { color, font, radius, typeColor, typeLabel } from "./tokens.js";
 import { Presence } from "./presence.jsx";
 import { BrandIcon } from "./brand.jsx";
-import { RiArrowLeftSLine, RiArrowRightSLine, RiArrowRightSLine as RiMore, RiLinksLine } from "../lib/icons.js";
+import { RiArrowLeftSLine, RiArrowRightSLine, RiArrowRightSLine as RiMore, RiLinksLine, RiCheckDoubleLine, RiUserLine } from "../lib/icons.js";
 
 // ---------------- иконки площадок ----------------
 
@@ -39,9 +39,10 @@ const LOGO_FILES = {
    tw: "logos/tw.svg",
 };
 
-export function LinkIcon({ icon, size = 28 }) {
-   // VK, YouTube, Telegram, Кинопоиск — свои значки, моно-белые
-   if (["vk", "yt", "tg", "kp"].includes(icon)) return <BrandIcon name={icon} size={Math.round(size * 0.8)} sx={{ m: `${Math.round(size * 0.1)}px` }} />;
+// Значок площадки. В списках ссылок (Донат, Стрим, Хайлайты) — цветные логотипы, как раньше: Boosty, Kick, YouTube…
+// mono — белые значки VK, YouTube, Telegram, Кинопоиска (плашки источников на карточке)
+export function LinkIcon({ icon, size = 28, mono = false }) {
+   if (icon === "kp" || (mono && ["vk", "yt", "tg"].includes(icon))) return <BrandIcon name={icon} size={Math.round(size * 0.8)} sx={{ m: `${Math.round(size * 0.1)}px` }} />;
    if (LOGO_FILES[icon]) {
       return (
          <Box
@@ -109,29 +110,50 @@ const RATING_SOURCES = {
    kinorium: { label: "КР", color: "#22b5e8", title: "Рейтинг Кинориума" },
 };
 
+// Оценка на обложке — тёмная плашка: моно-логотип (Кинопоиск, Ж) или подпись (IMDb, КР) и число цветом как на Кинопоиске
 export function Rating({ kind = "kp", value, letter = "Ж", sx }) {
    if (value === null || value === undefined || value === "") return null;
    const source = RATING_SOURCES[kind];
+   const n = Number(String(value).replace(",", "."));
    return (
       <Box
          component="span"
          title={source ? source.title : "Оценка стримера"}
          sx={{
-            display: "inline-block",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "5px",
+            height: 22,
             px: "6px",
-            pt: "2px",
-            pb: "3px",
-            borderRadius: `${radius.xs}`,
-            bgcolor: source ? source.color : "primary.main",
-            color: kind === "imdb" ? "#000" : source ? "#fff" : "primary.contrastText",
+            borderRadius: "6px",
+            bgcolor: alpha("#09090B", 0.82),
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+            backdropFilter: "blur(8px)",
+            color: "#fff",
             fontSize: 13,
             fontWeight: 700,
-            lineHeight: 1.2,
+            lineHeight: 1,
             whiteSpace: "nowrap",
+            fontVariantNumeric: "tabular-nums",
             ...sx,
          }}
       >
-         {source ? `${source.label}-${String(value).replace(".", ",")}` : `${letter} ★${value}`}
+         {kind === "kp" ? (
+            <BrandIcon name="kp" size={12} />
+         ) : source ? (
+            <Box component="span" sx={{ fontSize: 10, letterSpacing: "0.04em", color: alpha("#fff", 0.7) }}>
+               {source.label}
+            </Box>
+         ) : letter === "Ж" ? (
+            <Box component="span" sx={{ display: "flex", color: "primary.main" }}>
+               <ZhLogo size={9} />
+            </Box>
+         ) : (
+            <Box component="span" sx={{ color: "primary.main" }}>{letter}</Box>
+         )}
+         <Box component="span" sx={{ color: Number.isFinite(n) ? (n >= 7 ? "#3BB33B" : n >= 5 ? "#cfcfcf" : "#FF5500") : "#fff" }}>
+            {String(value).replace(".", ",")}
+         </Box>
       </Box>
    );
 }
@@ -162,12 +184,16 @@ export function TypeRibbon({ type, label, sx }) {
    );
 }
 
-// Процент просмотренного — справа сверху
+// Просмотрено — двойные галочки справа сверху (как «прочитано»): досмотрел — цветом, начал — серые
 function Progress({ value }) {
    if (!value) return null;
+   const done = value >= 90;
    return (
-      <Box sx={{ position: "absolute", top: 6, right: 6, px: "6px", py: "1px", borderRadius: `${radius.xs}`, bgcolor: alpha("#000", 0.75), fontSize: 12, fontWeight: 700 }}>
-         {value}%
+      <Box
+         title={done ? "Просмотрено" : `Просмотрено ${value}%`}
+         sx={{ position: "absolute", top: 6, right: 6, width: 26, height: 22, display: "grid", placeItems: "center", borderRadius: "6px", bgcolor: alpha("#09090B", 0.82), border: "1px solid rgba(255, 255, 255, 0.08)", backdropFilter: "blur(8px)", color: done ? "primary.main" : alpha("#fff", 0.6) }}
+      >
+         <RiCheckDoubleLine size={16} />
       </Box>
    );
 }
@@ -205,6 +231,11 @@ export const PosterTile = memo(function PosterTile({ title, letter = "Ж", owner
    const reactors = useReactors(title.key, owner, { every: 3 });
    const own = title.zhmilRating ?? null;
    const zhmil = own ?? sampleRating(title.key);
+   // Постер не загрузился — без значка битой картинки: название шрифтом Sexsmith, как без постера
+   const [broken, setBroken] = useState(false);
+   const poster = title.poster && !broken ? title.poster : null;
+   // Год реакции — по последнему просмотру на стриме
+   const reactionYear = String((title.watch || []).map((w) => (w.stream && w.stream.date) || "").sort().pop() || "").slice(0, 4);
    return (
       <ButtonBase
          component="a"
@@ -241,8 +272,8 @@ export const PosterTile = memo(function PosterTile({ title, letter = "Ж", owner
                "@media (hover: hover)": { "a:hover &": { transform: "scale(1.03)" } },
             }}
          >
-            {title.poster ? (
-               <Box component="img" src={title.poster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover" }} />
+            {poster ? (
+               <Box component="img" src={poster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} sx={{ width: 1, height: 1, objectFit: "cover" }} />
             ) : (
                <Box
                   component="span"
@@ -263,38 +294,38 @@ export const PosterTile = memo(function PosterTile({ title, letter = "Ж", owner
                   {title.title}
                </Box>
             )}
-            {/* Оценки: Кинопоиск и стримера (Ж ★7) */}
+            {/* Оценки: Кинопоиск (тёмная плашка, моно-логотип) и стримера */}
             <Stack direction="row" sx={{ position: "absolute", top: 6, left: 6, right: 40, gap: 0.5, flexWrap: "wrap", alignItems: "flex-start" }}>
                <Rating kind={title.ratingFrom || "kp"} value={title.rating} />
-               <Rating kind="streamer" value={zhmil} letter={letter} sx={own == null ? { outline: `1px dashed ${alpha("#fff", 0.6)}`, outlineOffset: -1 } : undefined} />
+               <Rating kind="streamer" value={zhmil} letter={letter} sx={own == null ? { borderStyle: "dashed", borderColor: alpha("#fff", 0.45) } : undefined} />
             </Stack>
-            {/* Кто ещё реагировал — аватары снизу */}
-            {reactors.length > 0 && <ReactorStack reactors={reactors} />}
             <Progress value={progress} />
-            {status && (
-               <Box sx={{ position: "absolute", top: 6, right: 6, width: 10, height: 10, borderRadius: "50%", bgcolor: "primary.main", boxShadow: "0 0 0 2px #000" }} title="В библиотеке" />
+            {status && !progress && (
+               <Box sx={{ position: "absolute", top: 8, right: 8, width: 10, height: 10, borderRadius: "50%", bgcolor: "primary.main", boxShadow: "0 0 0 2px #09090B" }} title="В библиотеке" />
             )}
+            {/* Снизу: слева год реакции, справа — сколько ещё стримеров реагировали */}
+            {(reactionYear || reactors.length > 0) && <PosterFooter year={reactionYear} reactors={reactors} />}
          </Box>
       </ButtonBase>
    );
 });
 
-// Аватары реагировавших внизу обложки: до трёх и «+N»
-function ReactorStack({ reactors }) {
-   const shown = reactors.slice(0, 3);
-   const rest = reactors.length - shown.length;
+// Низ обложки: год реакции слева, число других реакций справа (наведи — кто именно)
+function PosterFooter({ year, reactors }) {
    return (
       <Stack
          direction="row"
-         title={"Реакции: " + reactors.map((r) => r.streamer.name).join(", ") + (reactors.some((r) => r.sample) ? " (пример)" : "")}
-         sx={{ position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", px: 0.75, pt: 3, pb: 0.75, background: "linear-gradient(0deg, rgba(0,0,0,.78), rgba(0,0,0,0))", pointerEvents: "auto" }}
+         sx={{ position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "space-between", px: 0.875, pt: 3, pb: 0.75, background: "linear-gradient(0deg, rgba(9,9,11,.85), rgba(9,9,11,0))", fontSize: 12, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: alpha("#fff", 0.85), pointerEvents: "none" }}
       >
-         {shown.map((r, i) => (
-            <StreamerAvatar key={r.streamer.id} streamer={r.streamer} size={22} sx={{ ml: i ? "-6px" : 0, border: "2px solid #000", boxSizing: "content-box", fontSize: 10, zIndex: 3 - i }} />
-         ))}
-         {rest > 0 && (
-            <Box component="span" sx={{ ml: 0.5, fontSize: 12, fontWeight: 700, color: alpha("#fff", 0.85) }}>
-               +{rest}
+         <span title={year ? "Год реакции" : undefined}>{year}</span>
+         {reactors.length > 0 && (
+            <Box
+               component="span"
+               title={"Ещё реагировали: " + reactors.map((r) => r.streamer.name).join(", ") + (reactors.some((r) => r.sample) ? " (пример)" : "")}
+               sx={{ display: "inline-flex", alignItems: "center", gap: "3px", px: "6px", height: 20, borderRadius: "6px", bgcolor: alpha("#09090B", 0.7), border: "1px solid rgba(255, 255, 255, 0.08)", pointerEvents: "auto" }}
+            >
+               <RiUserLine size={12} />
+               {reactors.length}
             </Box>
          )}
       </Stack>
@@ -369,10 +400,12 @@ export function streamSummary(stream, max = 46) {
    return result;
 }
 
-// Запись: на обложке — что там было (коротко, без «…»), под обложкой — дата и длительность. Без тегов
+// Запись: на обложке — что там было, списком сверху справа (всё, без «+1»), внизу справа — год;
+// под обложкой — дата (2022-12-23) и длительность. Без тегов
 export const StreamTile = memo(function StreamTile({ stream, href, position, meta, width = { xs: 260, sm: 300, md: 320 }, onClick, active = false }) {
    const progress = position && stream.duration ? Math.min(100, Math.round((position / stream.duration) * 100)) : 0;
    const summary = streamSummary(stream);
+   const year = String(stream.date || "").slice(0, 4);
    return (
       <Box
          component="a"
@@ -405,25 +438,29 @@ export const StreamTile = memo(function StreamTile({ stream, href, position, met
                "@media (hover: hover)": { "a:hover &": { transform: "scale(1.02)" } },
             }}
          >
-            {stream.image && <Box component="img" src={stream.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover" }} />}
+            {stream.image && <Box component="img" src={stream.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.visibility = "hidden")} sx={{ width: 1, height: 1, objectFit: "cover" }} />}
             {stream.platform === "youtube" && (
                <Box sx={{ position: "absolute", left: 6, top: 6, px: "6px", py: "1px", borderRadius: `${radius.xs}`, bgcolor: "#FF0033", fontSize: 11, fontWeight: 600 }}>YouTube</Box>
             )}
-            {/* Что на стриме — поверх обложки */}
-            <Box sx={{ position: "absolute", inset: 0, display: "flex", alignItems: "flex-end", p: 1.25, pb: progress ? 1.75 : 1.25, background: "linear-gradient(0deg, rgba(0,0,0,.88), rgba(0,0,0,.35) 55%, transparent 80%)" }}>
-               <Typography component="span" sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.25, textShadow: "0 1px 6px rgba(0,0,0,.6)", pr: stream.duration > 0 ? 6 : 0 }}>
-                  {summary.text}
-                  {summary.more > 0 && (
-                     <Box component="span" sx={{ color: alpha("#fff", 0.6), whiteSpace: "nowrap" }}>
-                        {" "}
-                        +{summary.more}
+            {/* Что на стриме — списком сверху справа, всё (без «+1»); не влезло — обрезается краем обложки */}
+            <Box aria-hidden sx={{ position: "absolute", inset: 0, background: "linear-gradient(225deg, rgba(9,9,11,.7), rgba(9,9,11,.15) 55%, transparent 75%), linear-gradient(0deg, rgba(9,9,11,.6), transparent 35%)", pointerEvents: "none" }} />
+            {summary.labels.length > 0 && (
+               <Stack component="ul" sx={{ position: "absolute", top: 6, right: 6, bottom: 34, left: "22%", m: 0, p: 0, listStyle: "none", alignItems: "flex-end", gap: "3px", overflow: "hidden" }}>
+                  {summary.labels.map((label) => (
+                     <Box
+                        component="li"
+                        key={label}
+                        sx={{ maxWidth: 1, px: "7px", py: "2px", borderRadius: "6px", bgcolor: alpha("#09090B", 0.72), border: "1px solid rgba(255, 255, 255, 0.08)", backdropFilter: "blur(6px)", fontSize: 12.5, fontWeight: 600, lineHeight: 1.35, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: "none" }}
+                     >
+                        {label}
                      </Box>
-                  )}
-               </Typography>
-            </Box>
-            {stream.duration > 0 && (
-               <Box sx={{ position: "absolute", right: 6, bottom: progress ? 10 : 8, px: "6px", py: "2px", borderRadius: `${radius.xs}`, bgcolor: "#000000c0", fontSize: 12, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>
-                  {formatTileDuration(stream.duration)}
+                  ))}
+               </Stack>
+            )}
+            {/* Год — внизу справа */}
+            {year && (
+               <Box sx={{ position: "absolute", right: 6, bottom: progress ? 10 : 8, px: "7px", py: "2px", borderRadius: "6px", bgcolor: alpha("#09090B", 0.72), border: "1px solid rgba(255, 255, 255, 0.08)", fontSize: 12.5, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                  {year}
                </Box>
             )}
             {progress > 0 && (
@@ -432,12 +469,14 @@ export const StreamTile = memo(function StreamTile({ stream, href, position, met
                </Box>
             )}
          </Box>
-         <Typography sx={{ color: color.muted, fontSize: 13, mt: 0.75 }}>{meta || (stream.date ? formatStreamDate(stream.date) : "")}</Typography>
+         <Typography sx={{ color: color.muted, fontSize: 13, mt: 0.75, fontVariantNumeric: "tabular-nums" }}>
+            {meta || [stream.date ? formatStreamDate(stream.date) : "", stream.duration > 0 ? formatTileDuration(stream.duration) : ""].filter(Boolean).join(" · ")}
+         </Typography>
       </Box>
    );
 });
 
-// Дата записи — как везде на сайте: «2026 (6 янв)»
+// Дата записи — как везде на сайте: «2026-01-06»
 const formatStreamDate = (date) => formatDate(date);
 
 // ---------------- жанры и персоны ----------------

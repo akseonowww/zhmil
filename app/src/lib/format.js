@@ -33,16 +33,12 @@ export function formatDuration(seconds) {
    return (h ? h + " ч " : "") + m + " мин";
 }
 
-const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
-const SHORT_MONTHS = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
 
-// Даты на сайте одним видом: сначала год, день в скобках — "2026-01-06" → "2026 (6 янв)".
-// { year: false } — без года: "6 янв"; { long: true } — месяц словом: "6 января" (для фраз вроде «Стрим 6 января»)
-export function formatDate(date, { year = true, long = false } = {}) {
+// Даты стримов на сайте везде одним видом: "2026-01-06" (год-месяц-день, как в данных).
+// Старые параметры ({ year, long, short }) больше ни на что не влияют — вид один
+export function formatDate(date) {
    const m = String(date || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
-   if (!m) return "";
-   const day = `${Number(m[3])} ${(long ? MONTHS : SHORT_MONTHS)[Number(m[2]) - 1]}`;
-   return year ? `${m[1]} (${day})` : day;
+   return m ? `${m[1]}-${m[2]}-${m[3]}` : "";
 }
 
 /*

@@ -38,7 +38,11 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/502.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/9156c8ee-f5c5-41f0-b38c-9687104ac943/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/9156c8ee-f5c5-41f0-b38c-9687104ac943/300x450",
+    "slogan": "Когда будущее становится историей",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a000001612ca8ee0e17ee2a797bc2d124ed/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/4PorHuPdDdPBZ7JyQ51oZFUgUxO.png",
+    "ageRating": 18
   },
   "20 22 1 4 серия": {
     "kp": 5231085,
@@ -158,7 +162,10 @@
     ],
     "rating": 6.8,
     "poster": "./assets/posters/104893.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/cb7cb378-c558-4e37-abce-eedc5157b01d/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/cb7cb378-c558-4e37-abce-eedc5157b01d/300x450",
+    "slogan": "Культовый роман в кино",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/223007/2a00000163841133c9639a9416b13a0316ed/1344x756",
+    "ageRating": 18
   },
   "lucky": {
     "kp": 6640984,
@@ -219,7 +226,11 @@
     "rating": 8.5,
     "poster": "./assets/posters/382731.webp",
     "doubt": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/75f72ac1-1362-4a17-9693-461017555af4/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/75f72ac1-1362-4a17-9693-461017555af4/300x450",
+    "slogan": "Set sail for One Piece!",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/17636663/2a000001a01445f61b8efd85303d6a366883/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/4h13Bmn7weontI0KskFPqTlhFaZ.png",
+    "ageRating": 18
   },
   "onepunchman": {
     "missing": true
@@ -287,7 +298,9 @@
     "rating": 8.5,
     "poster": "./assets/posters/4535081.webp",
     "doubt": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/05d2b1a5-551a-4a5c-8abe-e39bf75cf1ba/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/05d2b1a5-551a-4a5c-8abe-e39bf75cf1ba/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/w3agwUSMpJ4X9t1jGrDtqqRPjDQ.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/5FIqfzv5XIkzskdRAfoBZWkyjsc.png"
   },
   "альноа зоро": {
     "kp": 842575,
@@ -302,7 +315,8 @@
     ],
     "rating": 7.3,
     "poster": "./assets/posters/842575.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/cebd39be-b2f0-435b-810a-9f7cf6037688/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/cebd39be-b2f0-435b-810a-9f7cf6037688/300x450",
+    "slogan": "Let justice be done, though the heavens fall."
   },
   "ангел кровопролития": {
     "kp": 1172669,
@@ -334,7 +348,10 @@
     ],
     "rating": 6.8,
     "poster": "./assets/posters/19649.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/860db212-da12-4833-90ab-a1723b0442f1/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/860db212-da12-4833-90ab-a1723b0442f1/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/13074011/2a0000019c335263be89514c661b8bc72863/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/ua0Qu4MnB51mvsJYmhRm4JpYIK8.png",
+    "ageRating": 16
   },
   "астрал 3": {
     "kp": 798277,
@@ -379,7 +396,10 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/5437615.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/b9913633-94f3-47e8-856a-6c38834c3141/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/b9913633-94f3-47e8-856a-6c38834c3141/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/12808873/2a000001a0243cc0bf73ec52e2381e97c0d6/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/smuWkLMQIEsrxGJkMqkbZw6lEDA.png",
+    "ageRating": 18
   },
   "байки из склепа": {
     "kp": 271501,
@@ -451,7 +471,9 @@
     ],
     "rating": 7.4,
     "poster": "./assets/posters/1363114.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/d5d1408b-a7fd-449e-85d7-31d1599c1d2b/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/d5d1408b-a7fd-449e-85d7-31d1599c1d2b/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/gcvJgJScIt0a5sRt8uLIkGM9IhI.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/3TQqK645rA3jS8j7SF3OimrtFI5.png"
   },
   "белая гвардия": {
     "kp": 497720,
@@ -477,7 +499,11 @@
     ],
     "rating": 8.6,
     "poster": "./assets/posters/257376.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/a901c017-ce3c-42b0-b13c-5b1009a6bf6d/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/a901c017-ce3c-42b0-b13c-5b1009a6bf6d/300x450",
+    "slogan": "Мир средневековья, жестокие и кровавые бои, роскошные балы, дворянские интриги",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/99Y64VK0KwyRWfaW6VdpDfPKNMo.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/zc9pN682VUzBADymSb9BEmJCTjm.png",
+    "ageRating": 18
   },
   "битва за ла": {
     "kp": 742026,
@@ -493,7 +519,9 @@
     ],
     "rating": 7.7,
     "poster": "./assets/posters/742026.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/9d979af0-9389-4e8d-a724-e8ad296017b0/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/9d979af0-9389-4e8d-a724-e8ad296017b0/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/236744/7b4f3685-51a2-4dc5-86fa-31b46471ae77/1344x756",
+    "ageRating": 18
   },
   "близнец": {
     "kp": 57583,
@@ -507,7 +535,9 @@
     "rating": 7.2,
     "poster": "./assets/posters/57583.webp",
     "sheet": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/19343052-4ec4-497c-a5de-3bc5df6b59da/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/19343052-4ec4-497c-a5de-3bc5df6b59da/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a0000017ca1f81c3f7a0c6b5813a69b3072/1344x756",
+    "ageRating": 12
   },
   "боец баки": {
     "kp": 414679,
@@ -586,7 +616,9 @@
     ],
     "rating": 7,
     "poster": "./assets/posters/201218.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/7122d990-2509-495a-81f8-3c321311e329/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/7122d990-2509-495a-81f8-3c321311e329/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/3j5rPzvsTUM42hvXE0t0w7hQ2Op.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/zyg8vHoUFkfNtCn4QDVpQG8Rodr.png"
   },
   "быстрее пули": {
     "kp": 1392550,
@@ -688,7 +720,8 @@
     ],
     "rating": 8.1,
     "poster": "./assets/posters/963344.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/0825295b-1351-4822-88ac-7aa71d1a4c28/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/0825295b-1351-4822-88ac-7aa71d1a4c28/300x450",
+    "logo": "https://image.tmdb.org/t/p/original/2xGkKyYlLzOTZRPoyJzr0MGX4gP.png"
   },
   "вакатан": {
     "kp": 1005022,
@@ -716,7 +749,11 @@
     ],
     "rating": 7.6,
     "poster": "./assets/posters/277328.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10953618/0fbd3e02-e348-43f9-98e3-c40496767d7e/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10953618/0fbd3e02-e348-43f9-98e3-c40496767d7e/300x450",
+    "slogan": "Два мира - одна судьба",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a000001616b8865187085d79f631f028b44/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/8f4QSd1LTBue1DYGaSXW6co886b.png",
+    "ageRating": 12
   },
   "ведьма": {
     "kp": 865302,
@@ -795,7 +832,9 @@
     ],
     "rating": 6.8,
     "poster": "./assets/posters/5699592.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/12db97ac-aa76-4bc5-a750-f80ed9ee58c1/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/12db97ac-aa76-4bc5-a750-f80ed9ee58c1/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/xi8GEQrgBhf8UJltVUfcigw8Vbk.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/jjkOfJYG0eMDaWDMdg17rfDerkO.png"
   },
   "военная игра": {
     "kp": 730426,
@@ -841,7 +880,11 @@
     ],
     "rating": 7.2,
     "poster": "./assets/posters/5364754.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/d998584a-c1f5-4d8c-a8e2-fc28244e2885/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/d998584a-c1f5-4d8c-a8e2-fc28244e2885/300x450",
+    "slogan": "Основано на реальных событиях",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/12808873/2a0000019a2f2ba9ce1d2aee6b9b6f13701f/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/mXaCwTGoeK6o71IdeDqvyXiNdwi.png",
+    "ageRating": 18
   },
   "война миров": {
     "kp": 81289,
@@ -890,7 +933,9 @@
     ],
     "rating": 7,
     "poster": "./assets/posters/395058.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/ae118833-b364-488b-8c09-4a689d7aa2d2/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/ae118833-b364-488b-8c09-4a689d7aa2d2/300x450",
+    "slogan": "Какова цена его бессмертия?",
+    "ageRating": 16
   },
   "восход": {
     "kp": 803137,
@@ -904,7 +949,10 @@
     "rating": 6.3,
     "poster": "./assets/posters/803137.webp",
     "doubt": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/c2155fb8-4e7c-4b03-b755-a0aa5e254c1a/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/c2155fb8-4e7c-4b03-b755-a0aa5e254c1a/300x450",
+    "slogan": "It's not how many times you fall, but how many you rise.",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a000001742f1dcc5dff0ed0c4067c82761e/1344x756",
+    "ageRating": 18
   },
   "восхождение в тени": {
     "kp": 4901749,
@@ -939,7 +987,9 @@
     "rating": 7.2,
     "poster": "./assets/posters/4971973.webp",
     "doubt": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/49e38e04-473e-4484-a119-6c723b5785db/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/49e38e04-473e-4484-a119-6c723b5785db/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a0000018875f3112735f548d75cfaa9d21e/1344x756",
+    "ageRating": 18
   },
   "все собаки попадают в рай 1 и 2": {
     "kp": 16233,
@@ -956,7 +1006,9 @@
     ],
     "rating": 6.7,
     "poster": "./assets/posters/16233.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/e4cde1be-e85a-4bf4-8661-f051c990a010/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/e4cde1be-e85a-4bf4-8661-f051c990a010/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/1Tuy9DTLarq5lCPqcFAghDeCAIo.jpg",
+    "ageRating": 6
   },
   "гадкие лебеди": {
     "kp": 197352,
@@ -1003,7 +1055,9 @@
     ],
     "rating": 6.7,
     "poster": "./assets/posters/198878.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/90572389-cb2f-4301-b385-ffeb1273f64a/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/90572389-cb2f-4301-b385-ffeb1273f64a/300x450",
+    "slogan": "Meet That Guild Gal...She gives as Good as She Gets!",
+    "logo": "https://image.tmdb.org/t/p/original/oSmA1Nc8dI6WTf40msZOSbrD2Zl.png"
   },
   "генрих v столетняя война": {
     "kp": 335574,
@@ -1083,7 +1137,10 @@
     ],
     "rating": 8.1,
     "poster": "./assets/posters/431219.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/9beae208-16ca-4e25-9956-9246ff40fe40/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/9beae208-16ca-4e25-9956-9246ff40fe40/300x450",
+    "slogan": "На страже закона главное - оставаться человеком!",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/223007/2a0000018d5fa087362e38a50260dd9e7a9b/1344x756",
+    "ageRating": 18
   },
   "годзилла": {
     "kp": 260991,
@@ -1118,7 +1175,10 @@
     ],
     "rating": 8,
     "poster": "./assets/posters/335732.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/9797be81-b3c0-478f-826d-ffa4e99b6f7b/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/9797be81-b3c0-478f-826d-ffa4e99b6f7b/300x450",
+    "slogan": "«У него жажда жизни... и всего женского!»",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/v3w1ttzuqoBWaJ17w8lv4AATMdo.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/4gTO0G6Za6z8ltZMhjSFhNwxXUN.png"
   },
   "голый пистолет 2": {
     "kp": 4067,
@@ -1132,7 +1192,10 @@
     ],
     "rating": 7.4,
     "poster": "./assets/posters/4067.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4716873/0c76cf22-de14-4fb0-aeb5-3d6a4300302d/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4716873/0c76cf22-de14-4fb0-aeb5-3d6a4300302d/300x450",
+    "slogan": "You've read the ad, now see the movie!",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1652588/2a00000196688aede3231f3495663fc29a14/1344x756",
+    "ageRating": 18
   },
   "голый пистолет 33 31": {
     "kp": 4067,
@@ -1191,7 +1254,9 @@
     "rating": 7.1,
     "poster": "./assets/posters/762360.webp",
     "doubt": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/9d7df1fa-09df-4fbd-a93f-729d629750a2/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/9d7df1fa-09df-4fbd-a93f-729d629750a2/300x450",
+    "slogan": "The magic of friendship never changes.",
+    "ageRating": 0
   },
   "девушки и танки": {
     "kp": 1103876,
@@ -1223,7 +1288,10 @@
     ],
     "rating": 7.4,
     "poster": "./assets/posters/180577.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/02efb470-d980-4a7d-9b3e-062156a8aa72/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/02efb470-d980-4a7d-9b3e-062156a8aa72/300x450",
+    "slogan": "Наш огромный мир в их маленьких руках",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a000001616b86e2a66f0e9f7a7b7c3c961a/1344x756",
+    "ageRating": 12
   },
   "дедпул и росомаха": {
     "kp": 462360,
@@ -1255,7 +1323,11 @@
     ],
     "rating": 8.3,
     "poster": "./assets/posters/277537.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/9c1a546d-0706-449a-af04-82090394d8fb/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/9c1a546d-0706-449a-af04-82090394d8fb/300x450",
+    "slogan": "Takes life. Seriously.",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/374297/2a0000017c17cd12561de66f34c734633438/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/t3PtAMuoYHjDEKfaKP7KltEkPOj.png",
+    "ageRating": 18
   },
   "день выборов": {
     "kp": 309408,
@@ -1267,7 +1339,10 @@
     ],
     "rating": 7.9,
     "poster": "./assets/posters/309408.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/2b1fd498-608f-4ce2-9bae-044e4613987a/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/2b1fd498-608f-4ce2-9bae-044e4613987a/300x450",
+    "slogan": "Фарс-мажорная комедия",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/13051577/2a00000194ef9bfdcac0a185535fb8fd2696/1344x756",
+    "ageRating": 18
   },
   "день выборов 2": {
     "kp": 899691,
@@ -1279,7 +1354,9 @@
     ],
     "rating": 6.6,
     "poster": "./assets/posters/899691.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10900341/fe6e63e9-d67f-42d9-a1ab-2a0b401c231f/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10900341/fe6e63e9-d67f-42d9-a1ab-2a0b401c231f/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1652588/2a00000194efae57b9be3531f1fb4b2eae0c/1344x756",
+    "ageRating": 18
   },
   "день психа": {
     "kp": 64410,
@@ -1340,7 +1417,9 @@
     ],
     "rating": 8.6,
     "poster": "./assets/posters/707636.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/d0e94b01-25e3-441c-ba3c-f9395142a333/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/d0e94b01-25e3-441c-ba3c-f9395142a333/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/mLKN1dsimKPiXCZ48KED0X8a02t.jpg",
+    "ageRating": 18
   },
   "дикий робот": {
     "kp": 5457899,
@@ -1435,7 +1514,11 @@
     ],
     "rating": 8.8,
     "poster": "./assets/posters/178710.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/270df10e-2e72-4d8e-a49b-f84c751162a7/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/270df10e-2e72-4d8e-a49b-f84c751162a7/300x450",
+    "slogan": "Genius has side effects",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/212840/2a0000016b94647cff0c079b6516bdcb1572/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/omXG8YdFr8zjVuVN9Sg0wRMqbak.png",
+    "ageRating": 18
   },
   "долгая помолвка": {
     "kp": 9462,
@@ -1532,7 +1615,8 @@
     ],
     "rating": 7.4,
     "poster": "./assets/posters/1009278.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/c4e878ee-7ed7-4333-b58c-f53bfb82fb42/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/c4e878ee-7ed7-4333-b58c-f53bfb82fb42/300x450",
+    "logo": "https://image.tmdb.org/t/p/original/p0378JxmO5ca1IsAYlFD5YQmiSw.png"
   },
   "дрожь земли": {
     "kp": 18440,
@@ -1576,7 +1660,10 @@
     ],
     "rating": 7.6,
     "poster": "./assets/posters/1263705.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/a575032b-1b9f-4ea4-adf2-a3dd3359acc8/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/a575032b-1b9f-4ea4-adf2-a3dd3359acc8/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1531675/2a000001768f8eb1326d48501d5b9272e119/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/y13HdACzb5puEMTn63bhUwvMkD7.png",
+    "ageRating": 18
   },
   "железный человек 2": {
     "kp": 411924,
@@ -1590,7 +1677,11 @@
     ],
     "rating": 7.5,
     "poster": "./assets/posters/411924.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/ed4b6bbb-f755-4977-bf33-005d2c30f67f/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/ed4b6bbb-f755-4977-bf33-005d2c30f67f/300x450",
+    "slogan": "It's not the armor that makes the hero, but the man inside.",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a00000168e5c1479973d3664eeda12a98e3/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/gE4Dd9c9m6cAhy5BKZ6lWJAVSYr.png",
+    "ageRating": 12
   },
   "живой": {
     "kp": 256503,
@@ -1665,7 +1756,10 @@
     "rating": 8,
     "poster": "./assets/posters/1363973.webp",
     "doubt": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/c01ca500-e0b5-486f-a88a-fc1e40ddb08c/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/c01ca500-e0b5-486f-a88a-fc1e40ddb08c/300x450",
+    "slogan": "For Dirty Harry Fans only",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/17735790/ef4de67f-ffe1-4ef9-8393-b68fc478fc41/1344x756",
+    "ageRating": 18
   },
   "заложник": {
     "kp": 11696714,
@@ -1678,7 +1772,9 @@
     ],
     "rating": 7.5,
     "poster": "./assets/posters/11696714.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/84160398-392b-4da4-935d-c522d576eac7/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/84160398-392b-4da4-935d-c522d576eac7/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/13074011/2a0000019d9bdae9c8b3bbbb8680b3c18a02/1344x756",
+    "ageRating": 18
   },
   "замороженный": {
     "kp": 57296,
@@ -1782,7 +1878,9 @@
     ],
     "rating": 4.3,
     "poster": "./assets/posters/256315.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/2e08967b-4759-4078-b5b8-a061f14fb9b3/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/2e08967b-4759-4078-b5b8-a061f14fb9b3/300x450",
+    "slogan": "Every rose has its thorns.",
+    "logo": "https://image.tmdb.org/t/p/original/fjKijPEO6e73BSymGKcLavv0B3K.png"
   },
   "и всякая всячина": {
     "kp": 5452711,
@@ -1827,7 +1925,11 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/635772.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703859/8ac3b989-2556-42bb-9d11-913d42bacc63/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703859/8ac3b989-2556-42bb-9d11-913d42bacc63/300x450",
+    "slogan": "Основано на невероятной, но реальной истории",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/13051577/2a000001900c6d14d65d6157d7290ad66e92/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/knWKYhJhmrJowHyaeVxJsTys3wN.png",
+    "ageRating": 18
   },
   "игра в кальмара": {
     "kp": 1301710,
@@ -1840,7 +1942,11 @@
     ],
     "rating": 7.7,
     "poster": "./assets/posters/1301710.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/b761e3e6-6d70-40c7-9666-0b16f2cc5f45/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/b761e3e6-6d70-40c7-9666-0b16f2cc5f45/300x450",
+    "slogan": "45.6 Billion Won is Child's Play",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/2meX1nMdScFOoV4370rqHWKmXhY.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/zHQK3Ky7BdEOVt7z2qvKt6jhBIy.png",
+    "ageRating": 18
   },
   "игра престолов": {
     "kp": 464963,
@@ -1904,7 +2010,8 @@
     "rating": 6.7,
     "poster": "./assets/posters/1046497.webp",
     "doubt": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/bc4de0e5-b0e7-4214-8323-26687464a866/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/bc4de0e5-b0e7-4214-8323-26687464a866/300x450",
+    "slogan": "You can't control what you don't understand."
   },
   "иная": {
     "kp": 660959,
@@ -1936,7 +2043,11 @@
     ],
     "rating": 8.7,
     "poster": "./assets/posters/258687.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/430042eb-ee69-4818-aed0-a312400a26bf/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/430042eb-ee69-4818-aed0-a312400a26bf/300x450",
+    "slogan": "Следующий шаг человечества станет величайшим",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1531675/2a000001862c40fa5c5394735529ee7e7188/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/8YGHe69tPNbSaMbUwSo3AHkELKJ.png",
+    "ageRating": 18
   },
   "исаев": {
     "kp": 402957,
@@ -1949,7 +2060,9 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/402957.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/d5ffb88b-c9d1-49c9-9dc8-25c03cfa8c5d/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/d5ffb88b-c9d1-49c9-9dc8-25c03cfa8c5d/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/223007/2a00000163c0ee943eb1a4e77501a97f08b2/1344x756",
+    "ageRating": 12
   },
   "кагуя": {
     "kp": 1231054,
@@ -2015,7 +2128,9 @@
     ],
     "rating": 8,
     "poster": "./assets/posters/5233576.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486362/673b3faa-3110-45bb-9d1c-9c1cb6daf807/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486362/673b3faa-3110-45bb-9d1c-9c1cb6daf807/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/htGeuCcNhlBe8GTx3izKOsd8frw.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/31LUHZNTAifFxmT4KqAsxLmaep3.png"
   },
   "каролина в стране кошмаров": {
     "kp": 49166,
@@ -2030,7 +2145,11 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/49166.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/80428d65-9534-4518-974d-bf0d2396c252/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/80428d65-9534-4518-974d-bf0d2396c252/300x450",
+    "slogan": "Бойтесь своих желаний",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a000001612ca7160bf4df419f2a7baada44/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/1rY7rA3w2PbF7Y8GfIjjoguzSpQ.png",
+    "ageRating": 6
   },
   "карпов": {
     "kp": 675488,
@@ -2043,7 +2162,9 @@
     ],
     "rating": 8.4,
     "poster": "./assets/posters/675488.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/1cee6a88-8580-422a-9f7c-2c848867454c/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/1cee6a88-8580-422a-9f7c-2c848867454c/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1672343/2a0000018d89410b818bf497ffed97219691/1344x756",
+    "ageRating": 18
   },
   "квиз": {
     "kp": 85891,
@@ -2088,7 +2209,10 @@
     ],
     "rating": 6.3,
     "poster": "./assets/posters/41833.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/9e166ca4-d443-4cb0-8ea1-3d8bb4c0120d/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/9e166ca4-d443-4cb0-8ea1-3d8bb4c0120d/300x450",
+    "slogan": "Будет больно",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/224348/2a00000199dcf327482fde84a28c0a0676dc/1344x756",
+    "ageRating": 18
   },
   "клетки за работой": {
     "kp": 1172367,
@@ -2137,7 +2261,10 @@
     ],
     "rating": 6.5,
     "poster": "./assets/posters/1184689.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/57f8e37e-af84-45a5-b1ff-f0f71c162c7a/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/57f8e37e-af84-45a5-b1ff-f0f71c162c7a/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/vGY4bcMUhkqUyCaR6SC8s1zPC7O.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/taYIvKmaFJhAqp6IgDhdSvnCm5t.png",
+    "ageRating": 18
   },
   "код гиасс": {
     "kp": 408674,
@@ -2232,7 +2359,10 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/9503.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/762643ba-5d10-4dc9-8830-c3dec43be759/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/762643ba-5d10-4dc9-8830-c3dec43be759/300x450",
+    "slogan": "Поиски Святого Грааля... на улицах Нью-Йорка",
+    "logo": "https://image.tmdb.org/t/p/original/cU3gXLMaxsc9r5fVSnxb7Q1gdAQ.png",
+    "ageRating": 16
   },
   "косяки студсовета": {
     "kp": 493386,
@@ -2303,7 +2433,9 @@
     ],
     "rating": 8.2,
     "poster": "./assets/posters/44940.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/b1645b1b-ceed-4524-ab17-ff2c0246f6dd/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/b1645b1b-ceed-4524-ab17-ff2c0246f6dd/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/17687051/130b8ca3-fe6f-46e4-a0d8-57b01c555a97/1344x756",
+    "ageRating": 0
   },
   "кошмар на ул вязов 3": {
     "kp": 5198,
@@ -2346,7 +2478,10 @@
     ],
     "rating": 8.1,
     "poster": "./assets/posters/8222.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/e90633a0-67b3-4ffb-9240-9bcd8815f3b4/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/e90633a0-67b3-4ffb-9240-9bcd8815f3b4/300x450",
+    "slogan": "A ghoulish tale with wicked humour & stunning animation",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/212840/2a00000169053a39944dc9619252d3d747ae/1344x756",
+    "ageRating": 12
   },
   "красный белый синий": {
     "kp": 4985106,
@@ -2358,7 +2493,9 @@
       "комедия"
     ],
     "rating": 7.2,
-    "poster": ""
+    "poster": "",
+    "logo": "https://image.tmdb.org/t/p/original/lQ8r5MILs6wBoWbXuUZ35p0AVAm.png",
+    "ageRating": 18
   },
   "кровь c": {
     "kp": 624634,
@@ -2420,7 +2557,11 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/103734.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/a9c4698d-7eea-4fe8-8624-4c536c09f7fd/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/a9c4698d-7eea-4fe8-8624-4c536c09f7fd/300x450",
+    "slogan": "Не будите во мне зверя, пожалуйста",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/374297/2a0000016224eb542ead3d433c22bcd2e51c/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/zxCl3LSQfb4D9CrRmnuIIHqVnmZ.png",
+    "ageRating": 6
   },
   "кунг фу панда 2": {
     "kp": 427878,
@@ -2438,7 +2579,10 @@
     ],
     "rating": 7.4,
     "poster": "./assets/posters/427878.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/6f8602bd-3058-40f2-911b-e16b68a634b6/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/6f8602bd-3058-40f2-911b-e16b68a634b6/300x450",
+    "slogan": "Пандамания продолжается",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/223007/2a0000016224f1cb8800f647465204e7b7c7/1344x756",
+    "ageRating": 0
   },
   "кунмин": {
     "kp": 4858872,
@@ -2483,7 +2627,9 @@
     ],
     "rating": 8.2,
     "poster": "./assets/posters/5916296.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/cac5418a-e6d2-4fd3-8e59-0d79c1fc606c/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/cac5418a-e6d2-4fd3-8e59-0d79c1fc606c/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1672343/2a000001940e06cc4b8507e225be4f8e2fb5/1344x756",
+    "ageRating": 18
   },
   "легенда о волках": {
     "kp": 958541,
@@ -2501,7 +2647,9 @@
     ],
     "rating": 8.3,
     "poster": "./assets/posters/958541.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/eb67263e-0e72-4b92-88ec-4a7bc56d68fb/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/eb67263e-0e72-4b92-88ec-4a7bc56d68fb/300x450",
+    "slogan": "Be fierce. Be wild. Be free.",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1531675/f264ab9b-5869-49cb-9128-4af77ce8647d/1344x756"
   },
   "легенда о прайме": {
     "kp": 844118,
@@ -2515,7 +2663,10 @@
     ],
     "rating": 7.2,
     "poster": "./assets/posters/844118.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/23824e6f-bdf1-4e13-802a-06a1d0095fbb/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/23824e6f-bdf1-4e13-802a-06a1d0095fbb/300x450",
+    "slogan": "Героем может стать каждый",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/212840/2a000001635b2f8d7e5d1d3660e83d1183ee/1344x756",
+    "ageRating": 12
   },
   "локи": {
     "kp": 1203039,
@@ -2530,7 +2681,10 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/1203039.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/8daa730d-5b99-4add-adc9-f623db620735/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/8daa730d-5b99-4add-adc9-f623db620735/300x450",
+    "slogan": "«Время Локи пришло»",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/17735790/8a820763-7438-4f98-b91c-83b1e7758ded/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/bWH0RYn6O7y0dKhLlzBOOAhu5eW.png"
   },
   "лоли": {
     "kp": 4747175,
@@ -2646,7 +2800,11 @@
     ],
     "rating": 8,
     "poster": "./assets/posters/6006.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/ce4b0f97-4811-47ea-b3f1-dfc3395f7849/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/ce4b0f97-4811-47ea-b3f1-dfc3395f7849/300x450",
+    "slogan": "Они не были рождены в дикой местности... Их перевезли туда...",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/224348/2a000001622513fc545f99da445c66008268/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/IM776WELhI6DGTx4E2eDsDzx1G.png",
+    "ageRating": 6
   },
   "мадагаскар 2": {
     "kp": 161066,
@@ -2661,7 +2819,10 @@
     ],
     "rating": 7.6,
     "poster": "./assets/posters/161066.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/5a832bd5-387f-4ff0-ae1e-34bd09d0446d/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/5a832bd5-387f-4ff0-ae1e-34bd09d0446d/300x450",
+    "slogan": "Осторожно, звери возвращаются!",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/224348/2a0000016224ebdeb00273da5b7b5fbb7a1e/1344x756",
+    "ageRating": 6
   },
   "марш бросок": {
     "kp": 41601,
@@ -2746,7 +2907,11 @@
     ],
     "rating": 7.6,
     "poster": "./assets/posters/405608.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/ec4dc5fd-3151-4ff7-bd36-2a9ae0b7f558/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/ec4dc5fd-3151-4ff7-bd36-2a9ae0b7f558/300x450",
+    "slogan": "Скверный. Синий. Сверхгениальный",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/224348/2a0000016224f0a9a36466fb6f775949ed7b/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/SnrpWO1vGLpq9ib0MZvKetklVB.png",
+    "ageRating": 0
   },
   "между ангелом и бесом": {
     "kp": 20881,
@@ -2888,7 +3053,9 @@
     ],
     "rating": 8.1,
     "poster": "./assets/posters/258582.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/ad58dfdc-0007-4e0f-bee8-06f2466cb6e3/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/ad58dfdc-0007-4e0f-bee8-06f2466cb6e3/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/6T19aRp9zLMghZo1dTEwoNyreNZ.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/1rIC2ZwmVVrpci61krt94NpRDsM.png"
   },
   "нагаторо": {
     "kp": 1415935,
@@ -2961,7 +3128,10 @@
     ],
     "rating": 8.1,
     "poster": "./assets/posters/1112986.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/ca5330f6-53b1-4c0a-a06f-36842e87199a/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/ca5330f6-53b1-4c0a-a06f-36842e87199a/300x450",
+    "slogan": "\"The sea is calling us.\"",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/gitV0eHjJfuC0aW61QodENeXsWf.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/5xO8yVoOni1w44UPlfreqt0y8wW.png"
   },
   "необычное такси": {
     "kp": 4396993,
@@ -2993,7 +3163,8 @@
     ],
     "rating": 6.6,
     "poster": "./assets/posters/891373.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/317a9947-4297-4685-ace9-86f042321b96/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/317a9947-4297-4685-ace9-86f042321b96/300x450",
+    "logo": "https://image.tmdb.org/t/p/original/fWsZTReKjdVc9p7z9AKlLK6t0dl.png"
   },
   "несколько хороших парней": {
     "kp": 1588,
@@ -3047,7 +3218,10 @@
     ],
     "rating": 6.7,
     "poster": "./assets/posters/85127.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/9cba6b54-a2cc-46eb-a235-ce71286b98de/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/9cba6b54-a2cc-46eb-a235-ce71286b98de/300x450",
+    "slogan": "Очень странное кино",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/223007/2a00000162d4052c48efed29414d11125132/1344x756",
+    "ageRating": 18
   },
   "ночь девственника": {
     "kp": 960324,
@@ -3077,7 +3251,8 @@
     ],
     "rating": 4,
     "poster": "./assets/posters/840128.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/e03f3583-5909-4155-a277-7dae756dccb9/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/e03f3583-5909-4155-a277-7dae756dccb9/300x450",
+    "slogan": "SOMEONE WILL PAY"
   },
   "ньарка": {
     "kp": 484599,
@@ -3109,7 +3284,10 @@
     ],
     "rating": 7.3,
     "poster": "./assets/posters/546.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/ea64cdb1-2cc4-4fd3-b0fa-63512dc270f5/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/ea64cdb1-2cc4-4fd3-b0fa-63512dc270f5/300x450",
+    "slogan": "They have a plan, but not a clue",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1531675/2a0000018ab7b36cddb35715ed4a09608244/1344x756",
+    "ageRating": 18
   },
   "огненный лис": {
     "kp": 5452650,
@@ -3123,7 +3301,10 @@
     ],
     "rating": 8.5,
     "poster": "./assets/posters/5452650.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/8bc0928c-192c-492f-bcff-663c042de9d7/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/8bc0928c-192c-492f-bcff-663c042de9d7/300x450",
+    "slogan": "Самый рыжий фильм года",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1652588/2a000001905ea247d8df0dedb36340beb7be/1344x756",
+    "ageRating": 6
   },
   "одинокий мужчина": {
     "kp": 430593,
@@ -3137,7 +3318,10 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/430593.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/1b840ee8-e448-4fd2-ad3a-19444390ddbe/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/1b840ee8-e448-4fd2-ad3a-19444390ddbe/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a000001612842b87def84f645915a8bcebf/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/asCDX7ghxuoYrvmnXyYYAPN5ZjK.png",
+    "ageRating": 18
   },
   "одиссея нолана": {
     "kp": 6385370,
@@ -3256,7 +3440,10 @@
     ],
     "rating": 6.9,
     "poster": "./assets/posters/79428.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/d1ac0b5c-f345-4395-93e4-fbf38a5e8c55/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/d1ac0b5c-f345-4395-93e4-fbf38a5e8c55/300x450",
+    "slogan": "A New Hero Unleashed.",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/224348/2a00000177625618849a6ca51b51c64e3364/1344x756",
+    "ageRating": 0
   },
   "пацаны": {
     "kp": 460586,
@@ -3306,7 +3493,10 @@
     ],
     "rating": 8.3,
     "poster": "./assets/posters/1312253.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/55c68444-3f39-42bd-bbc6-c40c543d2185/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/55c68444-3f39-42bd-bbc6-c40c543d2185/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/17702706/2a0000019f1d2e7affb2f99b0bd3851f4a97/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/8hKunCjzL8jfiturHHZfRPfdaLA.png",
+    "ageRating": 18
   },
   "перерождение дяди": {
     "kp": 4901752,
@@ -3335,7 +3525,11 @@
     "rating": 7.7,
     "poster": "./assets/posters/7611.webp",
     "doubt": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/e3a2aef6-f545-4bbf-ac98-52f4a9205fe4/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/e3a2aef6-f545-4bbf-ac98-52f4a9205fe4/300x450",
+    "slogan": "Некоторыми мечтами нельзя поделиться",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2439731/2a0000018829ac7eb916dd7e448bf1601f3b/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/p5LjFkpJFhOkJID3z0ru7awV3UT.png",
+    "ageRating": 18
   },
   "пи": {
     "kp": 8486,
@@ -3467,7 +3661,10 @@
     ],
     "rating": 7,
     "poster": "./assets/posters/635.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/8115723a-b8ed-4297-a550-9fd9a090ac09/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/8115723a-b8ed-4297-a550-9fd9a090ac09/300x450",
+    "slogan": "Run, Don't Walk!",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a000001928b2f207fb6274c64de8058519a/1344x756",
+    "ageRating": 0
   },
   "повелитель тайн": {
     "kp": 923115,
@@ -3484,7 +3681,9 @@
     ],
     "rating": 7.6,
     "poster": "./assets/posters/923115.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/eb652277-1de6-435d-b35b-172ea7eedf11/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/eb652277-1de6-435d-b35b-172ea7eedf11/300x450",
+    "slogan": "Rule or be ruled. (season 3)",
+    "logo": "https://image.tmdb.org/t/p/original/2tHAFkKMvwbR22CCMsR5eAFYzP.png"
   },
   "подземелье вкусностей 4 серии": {
     "kp": 5351514,
@@ -3621,7 +3820,9 @@
     ],
     "rating": 6.8,
     "poster": "./assets/posters/980823.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/4878b0d5-4bda-45a2-9dde-df4b0323c95f/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/4878b0d5-4bda-45a2-9dde-df4b0323c95f/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/374297/2a0000016128d84e1b11fe96f5bbbaabb021/1344x756",
+    "ageRating": 18
   },
   "провожающая в последний путь фрирен": {
     "kp": 5401195,
@@ -3715,7 +3916,10 @@
     ],
     "rating": 8.5,
     "poster": "./assets/posters/402955.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10953618/4e891318-53f6-4bf8-b405-374c5d410ce2/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10953618/4e891318-53f6-4bf8-b405-374c5d410ce2/300x450",
+    "slogan": "A new case begins... (second season)",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2439731/2a0000019aeede7ea2d8ccd3e57bd93b53ff/1344x756",
+    "ageRating": 18
   },
   "пчелиная война": {
     "kp": 58352,
@@ -3802,7 +4006,10 @@
     ],
     "rating": 8.1,
     "poster": "./assets/posters/17579.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/ba2f669f-1a65-4e28-9dd6-ef97e4ae1fb8/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/ba2f669f-1a65-4e28-9dd6-ef97e4ae1fb8/300x450",
+    "slogan": "The way it REALLY happened...",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/374297/2a0000016928cc91e2f74187818196555ebb/1344x756",
+    "ageRating": 6
   },
   "розен мэйден": {
     "kp": 5430477,
@@ -3859,7 +4066,10 @@
     ],
     "rating": 7.9,
     "poster": "./assets/posters/417842.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/2b98f5d1-7f0c-4c3c-a329-5cb9fae91eb8/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/2b98f5d1-7f0c-4c3c-a329-5cb9fae91eb8/300x450",
+    "slogan": "Ему суждено стать участником грязных политических интриг, кровавого военного переворота, встретить свою любовь и найти верного друга. Но все потерять...",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/374297/2a0000019452950b8ccffdaba0992b8090d6/1344x756",
+    "ageRating": 18
   },
   "с меня хватит": {
     "kp": 1934,
@@ -3873,7 +4083,10 @@
     ],
     "rating": 7.1,
     "poster": "./assets/posters/1934.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/a4dc652b-3095-4f8c-9d41-db38b369fbf0/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/a4dc652b-3095-4f8c-9d41-db38b369fbf0/300x450",
+    "slogan": "Лучшая защита - это нападение",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/236744/2a0000017768a6cc73df27a0ca8c9408e465/1344x756",
+    "ageRating": 18
   },
   "сaгa о винлaнде": {
     "kp": 462682,
@@ -3941,7 +4154,8 @@
     ],
     "rating": null,
     "poster": "./assets/posters/859402.webp",
-    "posterUrl": "https://image.tmdb.org/t/p/w200/QsupEuBOOJxHbIuWArzIRqzj5x.jpg"
+    "posterUrl": "https://image.tmdb.org/t/p/w200/QsupEuBOOJxHbIuWArzIRqzj5x.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/rltAi9Jqm0VTFbBrh0S5BQAEXTj.jpg"
   },
   "самурай чамплу": {
     "kp": 256147,
@@ -3957,7 +4171,9 @@
     ],
     "rating": 8.4,
     "poster": "./assets/posters/256147.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/99cafc25-df19-4ea6-bdaa-828a01849062/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/99cafc25-df19-4ea6-bdaa-828a01849062/300x450",
+    "slogan": "Death, betrayal, and... hip hop!",
+    "ageRating": 18
   },
   "санка рэа": {
     "kp": 676946,
@@ -4002,7 +4218,10 @@
     ],
     "rating": 6.3,
     "poster": "./assets/posters/842709.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/290a0910-2b6c-4683-a7c2-f13b36732da6/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10671298/290a0910-2b6c-4683-a7c2-f13b36732da6/300x450",
+    "slogan": "Окунись в новое приключение",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/374297/2a00000163d462b3e48951fc19bfe729f788/1344x756",
+    "ageRating": 6
   },
   "светлое будущее": {
     "kp": 5381,
@@ -4064,7 +4283,10 @@
     ],
     "rating": 7.9,
     "poster": "./assets/posters/2333.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/25aad7b9-e78d-4f49-94ef-c652435083cf/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/25aad7b9-e78d-4f49-94ef-c652435083cf/300x450",
+    "slogan": "Cocked, locked, and Ready to Rock!",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1534341/2a0000017881e13291c2391df1788b0e3615/1344x756",
+    "ageRating": 18
   },
   "скупой": {
     "kp": 95357,
@@ -4182,7 +4404,9 @@
     ],
     "rating": 8.1,
     "poster": "./assets/posters/817509.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/24528c82-a544-4008-b974-ba8f5c335871/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/24528c82-a544-4008-b974-ba8f5c335871/300x450",
+    "slogan": "The man without fear",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/pPALpad1Fh14g7ejyQjqKzlhrBw.jpg"
   },
   "сплит": {
     "kp": 930534,
@@ -4276,7 +4500,10 @@
     ],
     "rating": 7.4,
     "poster": "./assets/posters/94111.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/ecd35a94-88f8-462e-9105-cf4879fac8ea/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/ecd35a94-88f8-462e-9105-cf4879fac8ea/300x450",
+    "slogan": "Игры закончились. Теперь настоящий Фандорин в настоящем деле",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1652588/2a000001944fa07ec24a82a05047e94eacd2/1344x756",
+    "ageRating": 18
   },
   "судья дредд": {
     "kp": 437678,
@@ -4308,7 +4535,10 @@
     ],
     "rating": 7.6,
     "poster": "./assets/posters/1078188.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/e1b5b7e0-e993-4de7-a210-f0aeda43cf82/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/e1b5b7e0-e993-4de7-a210-f0aeda43cf82/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/nBgFujL2d5dywKJuW4uZz1xQKpx.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/mU0x6A7e1dCujgnsI6RM3Ze8Ese.png",
+    "ageRating": 18
   },
   "такси": {
     "kp": 14349,
@@ -4516,7 +4746,10 @@
     ],
     "rating": 8.1,
     "poster": "./assets/posters/1032606.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/a3083748-bfab-410f-a223-8d355f4b0c95/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/a3083748-bfab-410f-a223-8d355f4b0c95/300x450",
+    "slogan": "Всё связано",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/75HgaphatW0PDI3XIHQWZUpbhn6.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/q7CRMMZL4xws2JFixtC8bZxtr1w.png"
   },
   "тэнти лишний": {
     "kp": 408457,
@@ -4565,7 +4798,10 @@
     "rating": 8.1,
     "poster": "./assets/posters/944098.webp",
     "doubt": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/9a78d4ef-5b3b-49e5-9390-735167d01fdf/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/9a78d4ef-5b3b-49e5-9390-735167d01fdf/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/374297/2a000001624ece4beb2c1152eabbfc4ed60d/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/xb3n3zvORlCdndljQpt1uEsmyRY.png",
+    "ageRating": 18
   },
   "убийца акамэ": {
     "kp": 841026,
@@ -4595,7 +4831,10 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/79923.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/3648c2b7-ddcc-4bcd-ba37-49c10f7e8535/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/3648c2b7-ddcc-4bcd-ba37-49c10f7e8535/300x450",
+    "slogan": "This is not Just a new season. It is all new and different adventures of your favorite policemen from St. Petersburg",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1652588/2a00000187505e881a3ebe2245395c464127/1344x756",
+    "ageRating": 12
   },
   "удачи веселья не сдохни": {
     "kp": 463492,
@@ -4624,7 +4863,8 @@
     ],
     "rating": 7.7,
     "poster": "./assets/posters/4541515.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703859/d836e442-f2be-47e5-8a39-16e0308db215/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703859/d836e442-f2be-47e5-8a39-16e0308db215/300x450",
+    "slogan": "The truth will surface"
   },
   "улица вязов": {
     "kp": 5198,
@@ -4651,7 +4891,8 @@
     ],
     "rating": 7.1,
     "poster": "./assets/posters/1437647.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/4da66f5a-f707-4d82-9667-17841cefcfbe/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/4da66f5a-f707-4d82-9667-17841cefcfbe/300x450",
+    "logo": "https://image.tmdb.org/t/p/original/9cIPjo6rf8owHZ0RvOasFwmj8BE.png"
   },
   "унеси на луну": {
     "kp": 261127,
@@ -4795,7 +5036,9 @@
     ],
     "rating": 6.6,
     "poster": "./assets/posters/4853046.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/e6789669-26af-421a-bfe9-891d81831c3a/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/e6789669-26af-421a-bfe9-891d81831c3a/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2439731/2a00000188779bcebce5748a6948b7f80ab8/1344x756",
+    "ageRating": 6
   },
   "чародейки": {
     "kp": 279039,
@@ -4814,7 +5057,9 @@
     ],
     "rating": 6.8,
     "poster": "./assets/posters/279039.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/a4317f2f-269e-4c7e-8159-99d4363e9652/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/a4317f2f-269e-4c7e-8159-99d4363e9652/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/71kqBPvacE6FGajjO4LfsaDLlWf.jpg",
+    "ageRating": 0
   },
   "человек оркестр": {
     "kp": 94727,
@@ -4865,7 +5110,10 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/4397580.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/36e1dae2-c4df-488c-affd-4f5aa48690b2/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/36e1dae2-c4df-488c-affd-4f5aa48690b2/300x450",
+    "slogan": "Путь к свободе одного человека лежит через темное прошлое другого.",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/o2C222QdW4dmoyd2dgPlnCcI3cW.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/aaqrAuEt9kRgZJELCUZbaEyyavM.png"
   },
   "шевалье д эон": {
     "kp": 295342,
@@ -4882,7 +5130,9 @@
     ],
     "rating": 6.4,
     "poster": "./assets/posters/295342.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/09dd88af-a422-448d-bc14-d62cbb2b1b55/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/09dd88af-a422-448d-bc14-d62cbb2b1b55/300x450",
+    "slogan": "Their Meeting Marked The Beginning Of The End.",
+    "ageRating": 12
   },
   "шиконоко": {
     "missing": true
@@ -4919,7 +5169,11 @@
     ],
     "rating": 8.2,
     "poster": "./assets/posters/430.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/7ade06a8-4178-4386-9ee2-87fec5a172eb/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/7ade06a8-4178-4386-9ee2-87fec5a172eb/300x450",
+    "slogan": "Its Big!",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2419418/2a000001706322c391c291c8b05829f08a14/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/9u8pZORkcZwY1es2hbhrHD3TXUo.png",
+    "ageRating": 18
   },
   "шрек 4": {
     "kp": 430,
@@ -5033,5 +5287,20 @@
     "rating": 6.5,
     "poster": "./assets/posters/450220.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/1e1bba30-16a5-4ea4-9d4b-bfa6f2d27d93/300x450"
+  },
+  "друг": {
+    "kp": 44302,
+    "name": "Друг",
+    "year": 1987,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "мелодрама"
+    ],
+    "rating": 8.2,
+    "poster": "./assets/posters/44302.webp",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1672343/2a000001a024211d7b4f0739aeb17b8e5290/1344x756",
+    "ageRating": 0,
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/47e29118-238c-4818-af86-035a23a28b12/300x450"
   }
 }

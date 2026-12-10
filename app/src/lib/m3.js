@@ -16,7 +16,8 @@
  *   seed      — "" (цвет стримера) или "#rrggbb"
  *   palette   — tonal | vibrant | expressive | content | neutral | mono (чёрно-белая: ни одного цвета, см. lib/mono.js)
  *   contrast  — 0 | 0.5 | 1
- *   surface   — black (чёрный, как в кино) | material (тёмно-серый, как в Android)
+ *   surface   — zinc (графит: фон #09090B, карточки #121215 — по умолчанию) | black (чёрный, как в кино) |
+ *               material (тёмно-серый, как в Android)
  *   shape     — flat (ровные, по умолчанию: углы 3–10 px) | android (скруглённые, как в Android 16)
  */
 import { argbFromHex, hexFromArgb, Hct, SchemeTonalSpot, SchemeVibrant, SchemeExpressive, SchemeContent, SchemeNeutral, SchemeMonochrome } from "@material/material-color-utilities";
@@ -43,7 +44,7 @@ export const SEEDS = [
    { id: "pink", label: "Розовый", hex: "#984061" },
 ];
 
-export const DEFAULT_PREFS = { seed: "", palette: "tonal", contrast: 0, surface: "black", shape: "flat" };
+export const DEFAULT_PREFS = { seed: "", palette: "tonal", contrast: 0, surface: "zinc", shape: "flat" };
 
 /*
  * Углы. По умолчанию — «Ровные»: интерфейс ровный, скругления лёгкие (3–10 px), кнопки — прямоугольные.
@@ -199,8 +200,21 @@ export function buildScheme(seedHex, prefs = {}) {
    // Чёрно-белая: у SchemeMonochrome серые все роли, кроме error — серыми делаем всё
    if (palette.id === "mono") for (const [role, hex] of Object.entries(roles)) roles[role] = grayHex(hex);
 
+   // Графит (по умолчанию): почти чёрный фон и слоистые карточки — как в Linear и Vercel
+   if (p.surface === "zinc" || !["black", "material"].includes(p.surface)) {
+      Object.assign(roles, {
+         background: "#09090B",
+         surface: "#09090B",
+         surfaceDim: "#09090B",
+         surfaceContainerLowest: "#09090B",
+         surfaceContainerLow: "#0E0E11",
+         surfaceContainer: "#121215",
+         surfaceContainerHigh: "#18181C",
+         surfaceContainerHighest: "#1F1F24",
+      });
+   }
    // Чёрный фон (как в кино и на AMOLED): фон чёрный, плашки на ступень темнее обычных
-   if (p.surface !== "material") {
+   if (p.surface === "black") {
       Object.assign(roles, {
          background: "#000000",
          surface: "#000000",

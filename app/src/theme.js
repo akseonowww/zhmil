@@ -51,8 +51,9 @@ export function createAppTheme(streamerColor, prefs = {}) {
                ::selection { background: ${alpha(r.primary, 0.4)}; }
             `,
          },
-         MuiButtonBase: { defaultProps: { disableRipple: false } },
-         // Кнопки M3: высота 40, круглые; нажал — углы сжимаются (пружина)
+         // Без «ряби» Material: нажатие — лёгкое сжатие кнопки (как в Linear, Vercel, Raycast)
+         MuiButtonBase: { defaultProps: { disableRipple: true } },
+         // Кнопки: высота 40; нажал — кнопка чуть сжимается (scale 0.97), углы — по настройке
          MuiButton: {
             defaultProps: { disableElevation: true },
             styleOverrides: {
@@ -61,21 +62,21 @@ export function createAppTheme(streamerColor, prefs = {}) {
                   minHeight: 40,
                   paddingInline: 20,
                   fontSize: 15,
-                  transition: spring(["border-radius", "background-color", "color", "box-shadow"]),
-                  "&:active": { borderRadius: "var(--r-press)" },
+                  transition: spring(["border-radius", "background-color", "color", "box-shadow", "transform"]),
+                  "&:active": { borderRadius: "var(--r-press)", transform: "scale(0.97)" },
                   variants: [
                      // Тональная кнопка M3 (secondary container) — второе по важности действие
                      { props: { variant: "tonal" }, style: { backgroundColor: r.secondaryContainer, color: r.onSecondaryContainer, "&:hover": { backgroundColor: r.secondaryContainer, backgroundImage: `linear-gradient(${alpha(r.onSecondaryContainer, 0.08)}, ${alpha(r.onSecondaryContainer, 0.08)})` } } },
                   ],
                },
                contained: { "&:hover": { backgroundImage: `linear-gradient(${alpha(r.onPrimary, 0.08)}, ${alpha(r.onPrimary, 0.08)})` } },
-               outlined: { borderColor: r.outline, color: r.primary },
+               outlined: { borderColor: "rgba(255, 255, 255, 0.08)", color: r.primary },
                sizeLarge: { minHeight: 56, paddingInline: 28, fontSize: 17 },
             },
          },
          MuiIconButton: {
             styleOverrides: {
-               root: { borderRadius: "var(--r-btn)", transition: spring(["border-radius", "background-color", "color"]), "&:active": { borderRadius: "var(--r-press)" } },
+               root: { borderRadius: "var(--r-btn)", transition: spring(["border-radius", "background-color", "color", "transform"]), "&:active": { borderRadius: "var(--r-press)", transform: "scale(0.97)" } },
             },
          },
          MuiChip: { styleOverrides: { root: { fontWeight: 600, borderRadius: "var(--r-xs)" } } },
@@ -84,13 +85,14 @@ export function createAppTheme(streamerColor, prefs = {}) {
             defaultProps: { arrow: false, enterDelay: 300 },
             styleOverrides: { tooltip: { fontSize: 12, fontWeight: 500, padding: "6px 10px", borderRadius: 4, backgroundColor: r.inverseSurface, color: r.inverseOnSurface } },
          },
-         MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
+         // Вместо теней (elevation) — тонкая полупрозрачная рамка
+         MuiPaper: { defaultProps: { elevation: 0 }, styleOverrides: { root: { backgroundImage: "none", boxShadow: "none" } } },
          // Меню «Другое ▾» и подсказки не выключают прокрутку страницы — иначе пропадает скроллбар и всё дёргается
          MuiPopover: { defaultProps: { disableScrollLock: true } },
          MuiMenu: {
             defaultProps: { disableScrollLock: true },
             styleOverrides: {
-               paper: { marginTop: 6, backgroundColor: r.surfaceContainer, border: `1px solid ${alpha(r.outlineVariant, 0.4)}`, borderRadius: "var(--r-md)", boxShadow: "0 12px 32px rgba(0,0,0,0.45)" },
+               paper: { marginTop: 6, backgroundColor: r.surfaceContainer, border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "var(--r-md)", boxShadow: "none" },
                list: { padding: 6 },
             },
          },
@@ -99,7 +101,7 @@ export function createAppTheme(streamerColor, prefs = {}) {
          // Окна M3: большие углы, поверхность surface-container-high
          MuiDialog: {
             styleOverrides: {
-               paper: { backgroundColor: r.surfaceContainerHigh, borderRadius: "var(--r-xl)" },
+               paper: { backgroundColor: r.surfaceContainer, border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "var(--r-xl)" },
                paperFullScreen: { borderRadius: 0 },
             },
          },

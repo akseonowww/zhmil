@@ -124,7 +124,7 @@
         }
       ]
     },
-    "avatar": "https://cdn4.telesco.pe/file/nCN2gRH_Xm8NzgZypy89hSDi0eB2cQVezec5BQ4XC9emq_Y_8omjXYnR8-CSw2zruaubpgF9IaxNtzJZuAU4iP6I13XDGmzRbmrJ1SG9e8Z2w-jbX5S_e0Y1eYoJuOSCuAs8awUJ01tqKQSpLDHJGM3InBAGwTGeY1vFWkd0J-tBrcuOjPSjE5M_rajcM4FYW3exbsgxvooW7LGbq1P1J9mVGmtvEUaTW_GFsWszoGzoKmQia9dCHfyRH37uJ79LKHm-udadv_ZphNiPOfqouLWItt-V6q3Y4noxxhqYK3ieAFs2pornPNHo5aebWtApK57k7CoFgJetNV-jnetn4w.jpg",
+    "avatar": "https://cdn4.telesco.pe/file/DgtJvRzhwyBfQefkhi1WVyZsSm35GUzoQ74Xq1eIWhontAiCAuKods8DGXtWnv6rrrkB0THNmRSax2brc2dWNnPkanqX0lSiOQ3JK1HVZ0jAaN0p1sWScCF4whhxZjMkD_ragZ2L-WFTuFeTS9X1t29Te8RjDkff1hPWAR-BwB856td7AlXiyZrCoIwHoKSea_GsFhoVbkvYJCdEL58xCLnsNC2hcmDBZI0iXrufY__h0bPRpDkvE5_l3OVZBcejF9paHAEh-Hxostmi6c_DcTfk0ZxrIBZHiwNnaBn-422JqnBFJbMZFOvImsiosrjQ9kJaVL1g2XwPZXLSLYEt2w.jpg",
     "schedule": {
       "startHour": 12,
       "startMinute": 0,
@@ -313,10 +313,10 @@
       "vote": true
     },
     "counts": {
-      "streams": 1060,
-      "titles": 372
+      "streams": 2266,
+      "titles": 547
     },
-    "updatedAt": "2026-12-10T14:47:05.332Z"
+    "updatedAt": "2026-12-10T20:38:27.256Z"
   },
   {
     "id": "2txt",
@@ -339,7 +339,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.335Z"
+    "updatedAt": "2026-12-10T20:38:27.259Z"
   },
   {
     "id": "dk",
@@ -362,7 +362,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.337Z"
+    "updatedAt": "2026-12-10T20:38:27.262Z"
   },
   {
     "id": "bratishkin",
@@ -397,7 +397,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.339Z"
+    "updatedAt": "2026-12-10T20:38:27.264Z"
   },
   {
     "id": "conway",
@@ -419,7 +419,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.341Z"
+    "updatedAt": "2026-12-10T20:38:27.266Z"
   },
   {
     "id": "deadp47",
@@ -455,7 +455,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.342Z"
+    "updatedAt": "2026-12-10T20:38:27.268Z"
   },
   {
     "id": "maizenberg",
@@ -490,7 +490,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.344Z"
+    "updatedAt": "2026-12-10T20:38:27.270Z"
   },
   {
     "id": "stas",
@@ -513,7 +513,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.346Z"
+    "updatedAt": "2026-12-10T20:38:27.272Z"
   },
   {
     "id": "shtefanov",
@@ -535,7 +535,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.348Z"
+    "updatedAt": "2026-12-10T20:38:27.274Z"
   },
   {
     "id": "itpedia",
@@ -557,7 +557,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.350Z"
+    "updatedAt": "2026-12-10T20:38:27.276Z"
   },
   {
     "id": "jesus",
@@ -598,7 +598,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.352Z"
+    "updatedAt": "2026-12-10T20:38:27.277Z"
   },
   {
     "id": "kuzma",
@@ -620,7 +620,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.354Z"
+    "updatedAt": "2026-12-10T20:38:27.279Z"
   },
   {
     "id": "khovansky",
@@ -656,7 +656,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.356Z"
+    "updatedAt": "2026-12-10T20:38:27.282Z"
   },
   {
     "id": "maddyson",
@@ -679,7 +679,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.358Z"
+    "updatedAt": "2026-12-10T20:38:27.284Z"
   },
   {
     "id": "bettervoice",
@@ -701,6 +701,6 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T14:47:05.360Z"
+    "updatedAt": "2026-12-10T20:38:27.286Z"
   }
 ]

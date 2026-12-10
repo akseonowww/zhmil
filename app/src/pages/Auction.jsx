@@ -10,7 +10,8 @@
  *     Разметка · Правила · Очистить · Настройки (на телефоне — под лотами).
  *   Сверху комментарий, рядом — правила (кнопка «Вывести»), под ними таймер: ▶/⏸ слева, ↺ «Сброс» справа,
  *     ± время под ним. Вручную время не вписывается. Код таймера — auction/Timer.jsx.
- *   Лоты — во всю ширину (auction/Lots.jsx); пустые строки (их число — в настройках) вместо отдельной формы.
+ *   Лоты — во всю ширину (auction/Lots.jsx); новый лот — строка «+» над всеми лотами, ещё пустые строки (их число —
+ *   в настройках) — под лотами.
  *   Выкуп: лот, набравший сумму выкупа (по умолчанию 20 000 ₽, у лота может быть своя), сразу побеждает; кнопка
  *     «Выкупить» у лота — то же вручную.
  *   Конец таймера — сразу экран победителя с салютом (auction/Winner.jsx). Донат после конца — «ПРАВИЛ НЕ ЗНАЛ».
@@ -269,6 +270,8 @@ export default function Auction({ data, streamer }) {
          <TimerControls onAdd={addTime} />
 
          <Box component="ol" ref={listEl} aria-label="Лоты" sx={{ listStyle: "none", m: 0, mt: 0.75, p: 0, display: "flex", flexDirection: "column", gap: 0.875 }}>
+            {/* Новый лот — над всеми лотами */}
+            <BlankLot key={"blank" + blankKeys.current[0]} place={lots.length} adding titles={titles} onAdd={addFromBlank(blankKeys.current[0])} onShowTitle={setShownTitle} />
             {lots.map((lot, i) => (
                <LotRow
                   key={lot.id}
@@ -276,17 +279,15 @@ export default function Auction({ data, streamer }) {
                   place={i}
                   share={total ? lot.sum / total : 0}
                   title={findTitle(titles, lot.name)}
-                  buyout={buyoutOf(lot, settings)}
                   onTitle={setShownTitle}
                   onLink={() => setLotTarget({ name: lot.name, lotId: lot.id })}
-                  onBuyout={() => setBuyoutAsk(lot)}
                   onRename={(value) => (value.trim() ? updateLot(lot.id, { name: value.trim() }) : null)}
                   onSum={(value) => (lateCheck(value - lot.sum, lot.name), updateLot(lot.id, { sum: value }))}
                   onAdd={(value) => (lateCheck(value, lot.name), updateLot(lot.id, { sum: round(lot.sum + value) }))}
                   onRemove={() => commit(state.lots.filter((l) => l.id !== lot.id))}
                />
             ))}
-            {blankKeys.current.slice(0, blankCount).map((key, i) => (
+            {blankKeys.current.slice(1, blankCount).map((key, i) => (
                <BlankLot key={"blank" + key} place={lots.length + i} titles={titles} onAdd={addFromBlank(key)} onShowTitle={setShownTitle} />
             ))}
          </Box>

@@ -150,8 +150,9 @@ export function useInlineVideo({ root, first, positions, mobile }) {
  * кадр заполняет его целиком (видео чуть крупнее блока — края плеера с его кнопками и подписями срезаны;
  * через единицы контейнера cqw/cqh, как object-fit: cover), левый край длинно уходит в чёрное под текст.
  * Пока превью без звука — сверху прозрачный слой: плеер не нажимается и не показывает свои кнопки; нажатие — звук.
- * Включили звук («Смотреть», 🔇) — режим просмотра (theater): кадр раскрывается на всю карточку под верхней
- * строкой, видео целиком (без обрезки), слой убран — у плеера VK/YouTube свои кнопки: пауза, перемотка, качество.
+ * Включили звук («Смотреть», 🔇) — режим просмотра (theater): описание слева просто прячется, кадр остаётся
+ * на своём месте справа (не уезжает в центр), только опускается под верхнюю строку; видео в нём целиком (без обрезки),
+ * слой убран — у плеера VK/YouTube свои кнопки: пауза, перемотка, качество.
  * На весь экран — обычный плеер со своими кнопками. На телефоне — полоса 16:9 сверху.
  * controls — справа внизу на кадре две круглые кнопки: звук и весь экран.
  */
@@ -168,9 +169,9 @@ export function MediaFrame({ v, image, mobile, width = "70%", controls = false, 
                ? { position: "relative", aspectRatio: "16 / 9", width: 1, bgcolor: "#000", overflow: "hidden", containerType: "size" }
                : {
                     position: "absolute",
-                    // Просмотр — во всю карточку под верхней строкой; иначе — справа на width
+                    // Справа на width; при просмотре — там же, только под верхней строкой (в центр не уезжает)
                     top: theater ? theaterTop : 0,
-                    left: full ? 0 : theater ? 0 : `calc(100% - ${width})`,
+                    left: full ? 0 : `calc(100% - ${width})`,
                     right: 0,
                     bottom: 0,
                     bgcolor: "#000",
@@ -302,9 +303,10 @@ export const squareButton = {
    flex: "none",
    color: "#fff",
    borderRadius: "var(--r-btn)",
-   bgcolor: alpha("#fff", 0.12),
+   bgcolor: alpha("#fff", 0.08),
+   border: "1px solid rgba(255, 255, 255, 0.08)",
    backdropFilter: "blur(8px)",
-   transition: "border-radius 350ms var(--md-sys-motion-spring-fast), background-color .2s",
-   "&:hover": { bgcolor: alpha("#fff", 0.2) },
-   "&:active": { borderRadius: "var(--r-press)" },
+   transition: "border-radius 350ms var(--md-sys-motion-spring-fast), background-color .2s, transform .15s",
+   "&:hover": { bgcolor: alpha("#fff", 0.14) },
+   "&:active": { borderRadius: "var(--r-press)", transform: "scale(0.97)" },
 };

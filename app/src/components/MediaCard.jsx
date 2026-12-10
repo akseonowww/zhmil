@@ -2,14 +2,15 @@
  * Карточка — одна на всё: фильм, сериал, игра и запись стрима выглядят и ведут себя одинаково.
  *
  *   ┌──────────────────────────────────────────────────────────────────────────────┐
- *   │ Обзор  Серии  Детали                                         ✎ Править   ✕ │
+ *   │ [О фильме]  Серии  Детали                                    ✎ Править   ✕ │
  *   │ СЕРИАЛ · СМОТРЕЛИ 17 НОЯБРЯ 2026                ┌───── видео без кнопок ─────┐│
  *   │ Пацаны                                          │ (нажал — звук)              ││
  *   │ [КП 8,1] [Ж 9] 2019 · драма · 18+                │                             ││
  *   │ описание в две строки                           │                             ││
  *   │ Сезон 1 2 3   [1][2][3][4]…                     │                             ││
- *   │ [VK Видео · 17.11.26] [▶ @kb_kek · чистая]  👤👤 ещё реагировали            ││
- *   │ [▶ Смотреть] [🔖 Буду смотреть] [≡+]               [🔇] [⛶] └───────────────┘│
+ *   │ [VK @karelian_balsam 2026-11-17] [▶ @kb_kek 2026-11-17 · чистая]           ││
+ *   │ (👤👤👤 Тоха и ещё 5 реакций)                                                ││
+ *   │ [▶ Смотреть] [🔖] [≡+]                             [🔇] [⛶] └───────────────┘│
  *   └──────────────────────────────────────────────────────────────────────────────┘
  *
  * Высота одна (компактно, как экран в зале); вкладки «Серии» и «Детали» открываются в этом же блоке.
@@ -25,7 +26,6 @@ import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
-import AvatarGroup from "@mui/material/AvatarGroup";
 import { alpha } from "@mui/material/styles";
 import { MediaFrame, FullInfo, TOP_BAR, squareButton } from "./InlineShell.jsx";
 import IntroReel from "./IntroReel.jsx";
@@ -34,7 +34,7 @@ import { LinkIcon, StreamerAvatar, color } from "../kit";
 import { useStore, KEYS, setStatus, toggleInList, LATER, listsOf } from "../lib/store.js";
 import { gsap, useGSAP, reducedMotion } from "../lib/gsap.js";
 import { useHeroMode } from "../lib/ui.js";
-import { formatDate, count } from "../lib/format.js";
+import { formatDate, plural, count } from "../lib/format.js";
 import { RiCloseLine, RiPencilLine, RiPlayFill, RiBookmarkLine, RiBookmarkFill, RiExternalLinkLine, RiArrowRightLine, RiContractLeftRightLine, RiInformationLine, RiArrowDownSLine } from "../lib/icons.js";
 
 // Высота карточки на компьютере: компактно, без пустоты (≈ 580 на 1556 — как экран в зале)
@@ -227,11 +227,11 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
 
 export const glass = { borderRadius: "var(--r-btn)", color: "#fff", bgcolor: alpha("#000", 0.5), backdropFilter: "blur(10px)", "&:hover": { bgcolor: alpha("#000", 0.75) } };
 
-// Вкладки карточки: текст и тонкая черта снизу, как в шапке
+// Вкладки карточки: плашками без подчёркивания — выбранная на тёмно-серой подложке, остальные серым текстом
 export function CardTabs({ tabs, tab, onTab }) {
    if (tabs.length < 2) return null;
    return (
-      <Stack direction="row" role="tablist" sx={{ gap: { xs: 2, md: 3 }, overflowX: "auto", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}>
+      <Stack direction="row" role="tablist" sx={{ gap: 0.5, overflowX: "auto", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}>
          {tabs.map((t) => {
             const on = tab === t.id;
             return (
@@ -241,21 +241,23 @@ export function CardTabs({ tabs, tab, onTab }) {
                   aria-selected={on}
                   onClick={() => onTab(t.id)}
                   sx={{
-                     position: "relative",
                      flex: "none",
-                     height: 40,
-                     fontSize: { xs: 15, md: 16 },
-                     fontWeight: 600,
-                     color: on ? "#fff" : alpha("#fff", 0.6),
-                     textShadow: "0 1px 8px rgba(0,0,0,.6)",
-                     transition: "color .2s",
-                     "&:hover": { color: "#fff" },
-                     "&::after": { content: '""', position: "absolute", left: 0, right: 0, bottom: 4, height: 2, borderRadius: "1px", bgcolor: "primary.main", transform: on ? "scaleX(1)" : "scaleX(0)", transformOrigin: "left", transition: "transform .3s cubic-bezier(.2,.7,.2,1)" },
+                     height: 36,
+                     px: 1.75,
+                     borderRadius: "8px",
+                     fontSize: { xs: 14, md: 15 },
+                     fontWeight: 700,
+                     color: on ? "#fff" : alpha("#fff", 0.5),
+                     bgcolor: on ? alpha("#2a2a2e", 0.92) : "transparent",
+                     backdropFilter: on ? "blur(10px)" : "none",
+                     transition: "color .2s, background-color .2s, transform .15s",
+                     "&:hover": { color: "#fff", bgcolor: on ? alpha("#2a2a2e", 0.92) : alpha("#fff", 0.06) },
+                     "&:active": { transform: "scale(0.97)" },
                   }}
                >
                   {t.label}
                   {t.badge != null && (
-                     <Box component="span" sx={{ ml: 0.75, fontSize: 12, color: alpha("#fff", 0.55), fontWeight: 600 }}>
+                     <Box component="span" sx={{ ml: 0.75, fontSize: 12, color: alpha("#fff", on ? 0.6 : 0.45), fontWeight: 600 }}>
                         {t.badge}
                      </Box>
                   )}
@@ -296,75 +298,58 @@ export function watchedLabel(dates) {
  * Где лежит кусок: площадка записи с датой и ещё ссылки из таблицы (ник, метка «чистая»), справа — кто ещё реагировал.
  * sources: [{ url, icon, name, who, label, date, main }]
  */
-// «Реакции»: кто из стримеров смотрел тайтл — аватар и имя сразу видно, без лишнего нажатия.
-// Влезает max, остальное — «+N» (откроет список). Примеры из разработки помечены пунктиром
-export function ReactionsLine({ reactions, onAll, hrefOf, max = 3, compact = false }) {
+// «Реакции» свёрнуты в мини-блок: стопка аватаров и «Тоха и ещё 5 реакций»; нажал — весь список.
+// Примеры из разработки помечены звёздочкой
+export function ReactionsLine({ reactions, onAll, hrefOf, max = 3 }) {
    if (!reactions.length) return null;
-   const shown = reactions.slice(0, max);
-   const rest = reactions.length - shown.length;
+   const [first] = reactions;
+   const rest = reactions.length - 1;
    const sample = reactions.some((r) => r.sample);
+   const single = !onAll && hrefOf ? hrefOf(first) : null;
+   const external = single && /^https?:/.test(single);
    return (
-      <Stack data-anim direction="row" sx={{ alignItems: "center", gap: 0.75, flexWrap: "wrap", minWidth: 0 }}>
-         <Box component="span" title={sample ? "Пример: при npm start подставлены стримеры для вида, на сайте их нет" : undefined} sx={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: alpha("#fff", 0.5), mr: 0.25, cursor: sample ? "help" : undefined }}>
-            Реакции{sample ? "*" : ""}
-         </Box>
-         {shown.map((r) => {
-            const href = hrefOf(r);
-            const external = /^https?:/.test(href);
-            return (
-               <Box
-                  key={r.streamer.id}
-                  component="a"
-                  href={href}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noopener" : undefined}
-                  title={[r.streamer.name, r.year, r.rating != null ? `оценка ${r.rating}` : null].filter(Boolean).join(" · ")}
-                  sx={{
-                     display: "inline-flex",
-                     alignItems: "center",
-                     gap: 0.75,
-                     height: 30,
-                     pl: 0.375,
-                     pr: compact ? 0.375 : 1,
-                     borderRadius: "var(--r-sm)",
-                     bgcolor: alpha("#fff", 0.08),
-                     outline: r.sample ? `1px dashed ${alpha("#fff", 0.22)}` : "none",
-                     outlineOffset: -1,
-                     backdropFilter: "blur(8px)",
-                     color: "inherit",
-                     textDecoration: "none",
-                     fontSize: 13,
-                     fontWeight: 600,
-                     whiteSpace: "nowrap",
-                     transition: "background-color .2s",
-                     "&:hover": { bgcolor: alpha("#fff", 0.16) },
-                  }}
-               >
-                  <StreamerAvatar streamer={r.streamer} size={24} />
-                  {!compact && <span>{r.streamer.name}</span>}
+      <Box data-anim sx={{ minWidth: 0 }}>
+         <ButtonBase
+            {...(onAll ? { onClick: onAll } : single ? { component: "a", href: single, target: external ? "_blank" : undefined, rel: external ? "noopener" : undefined } : {})}
+            aria-label={`Реакции: ${reactions.map((r) => r.streamer.name).join(", ")}`}
+            title={(sample ? "Пример (при npm start): " : "Реакции: ") + reactions.map((r) => r.streamer.name).join(", ")}
+            sx={{
+               maxWidth: 1,
+               height: 34,
+               pl: 0.5,
+               pr: 1.5,
+               gap: 1,
+               borderRadius: 999,
+               bgcolor: alpha("#fff", 0.04),
+               border: `1px ${sample ? "dashed" : "solid"} rgba(255, 255, 255, ${sample ? 0.2 : 0.08})`,
+               backdropFilter: "blur(8px)",
+               color: "inherit",
+               textDecoration: "none",
+               transition: "background-color .2s, border-color .2s, transform .15s",
+               "&:hover": { bgcolor: alpha("#fff", 0.08), borderColor: "rgba(255, 255, 255, 0.16)" },
+               "&:active": { transform: "scale(0.97)" },
+            }}
+         >
+            <Stack direction="row" sx={{ flex: "none" }}>
+               {reactions.slice(0, max).map((r, i) => (
+                  <StreamerAvatar key={r.streamer.id} streamer={r.streamer} size={24} sx={{ ml: i ? "-8px" : 0, borderRadius: "50%", border: `2px solid ${color.bg}`, boxSizing: "content-box", fontSize: 10, zIndex: max - i }} />
+               ))}
+            </Stack>
+            <Box component="span" sx={{ fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>
+               <Box component="span" sx={{ color: "primary.main", fontWeight: 700 }}>
+                  {first.streamer.name}
                </Box>
-            );
-         })}
-         {/* Остальные — стопкой аватаров, нажал — весь список */}
-         {rest > 0 && (
-            <ButtonBase onClick={onAll} aria-label={`Ещё ${rest}`} title={reactions.slice(max).map((r) => r.streamer.name).join(", ")} sx={{ height: 30, pl: 0.5, pr: 1, gap: 0.5, borderRadius: "var(--r-sm)", fontSize: 13, fontWeight: 600, color: alpha("#fff", 0.7), "&:hover": { bgcolor: alpha("#fff", 0.08), color: "#fff" } }}>
-               <Stack direction="row">
-                  {reactions.slice(max, max + 3).map((r, i) => (
-                     <StreamerAvatar key={r.streamer.id} streamer={r.streamer} size={22} sx={{ ml: i ? "-7px" : 0, border: `2px solid ${color.bg}`, boxSizing: "content-box", fontSize: 10, zIndex: 3 - i }} />
-                  ))}
-               </Stack>
-               +{rest}
-            </ButtonBase>
-         )}
-         {rest === 0 && reactions.length > 1 && onAll && (
-            <ButtonBase onClick={onAll} sx={{ height: 30, px: 1, borderRadius: "var(--r-sm)", fontSize: 13, fontWeight: 600, color: alpha("#fff", 0.55), "&:hover": { bgcolor: alpha("#fff", 0.08), color: "#fff" } }}>
-               Все
-            </ButtonBase>
-         )}
-      </Stack>
+               <Box component="span" sx={{ color: alpha("#fff", 0.6), fontWeight: 500 }}>
+                  {rest > 0 ? ` и ещё ${rest} ${plural(rest, "реакция", "реакции", "реакций")}` : " тоже смотрел"}
+                  {sample ? "*" : ""}
+               </Box>
+            </Box>
+         </ButtonBase>
+      </Box>
    );
 }
 
+// Где лежит кусок — плашка на источник: «LOGO @ник 2022-12-23» (+ метка «чистая»). Справа — мини-блок реакций
 export function SourceLine({ sources, reactions = [], onReactions, max = 4 }) {
    if (!sources.length && !reactions.length) return null;
    return (
@@ -382,25 +367,27 @@ export function SourceLine({ sources, reactions = [], onReactions, max = 4 }) {
                   alignItems: "center",
                   gap: 0.75,
                   height: 32,
-                  pl: 0.5,
+                  pl: 0.75,
                   pr: 1.25,
-                  borderRadius: "var(--r-sm)",
-                  bgcolor: alpha("#fff", 0.09),
+                  borderRadius: "8px",
+                  bgcolor: alpha("#fff", 0.05),
+                  border: "1px solid rgba(255, 255, 255, 0.08)",
                   backdropFilter: "blur(8px)",
                   color: "inherit",
                   textDecoration: "none",
                   fontSize: 13,
                   fontWeight: 600,
                   whiteSpace: "nowrap",
-                  transition: "background-color .2s",
-                  "&:hover": { bgcolor: alpha("#fff", 0.18) },
+                  transition: "background-color .2s, border-color .2s, transform .15s",
+                  "&:hover": { bgcolor: alpha("#fff", 0.1), borderColor: "rgba(255, 255, 255, 0.16)" },
+                  "&:active": { transform: "scale(0.97)" },
                }}
             >
-               {s.icon ? <LinkIcon icon={s.icon} size={22} /> : <RiExternalLinkLine size={16} style={{ marginLeft: 4 }} />}
-               <span>{s.who ? (s.who.startsWith("@") || s.main ? s.who : "@" + s.who) : s.name}</span>
+               {s.icon ? <LinkIcon icon={s.icon} size={20} mono /> : <RiExternalLinkLine size={16} />}
+               <span>{nickOf(s)}</span>
                {s.date && (
-                  <Box component="span" sx={{ color: alpha("#fff", 0.55), fontWeight: 500 }}>
-                     {formatDate(s.date, { short: true })}
+                  <Box component="span" sx={{ color: alpha("#fff", 0.5), fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>
+                     {formatDate(s.date)}
                   </Box>
                )}
                {s.label && (
@@ -411,53 +398,46 @@ export function SourceLine({ sources, reactions = [], onReactions, max = 4 }) {
             </Box>
          ))}
          {sources.length > max && <Box sx={{ color: alpha("#fff", 0.5), fontSize: 13, px: 0.5 }}>+{sources.length - max}</Box>}
-         {reactions.length > 0 && (
-            <ButtonBase onClick={onReactions} sx={{ gap: 0.75, height: 32, pl: 0.25, pr: 1, ml: 0.5, borderRadius: "var(--r-sm)", "&:hover": { bgcolor: alpha("#fff", 0.08) } }}>
-               <AvatarGroup max={3} sx={{ "& .MuiAvatar-root": { width: 26, height: 26, borderColor: color.bg, fontSize: 12 } }}>
-                  {reactions.map((r) => (
-                     <StreamerAvatar key={r.streamer.id} streamer={r.streamer} size={26} />
-                  ))}
-               </AvatarGroup>
-               <Typography component="span" sx={{ fontSize: 13, color: alpha("#fff", 0.75), whiteSpace: "nowrap" }}>
-                  {reactions.length === 1 ? `${reactions[0].streamer.name} тоже реагировал` : `ещё ${count(reactions.length, "реакция", "реакции", "реакций")}`}
-               </Typography>
-            </ButtonBase>
-         )}
+         {reactions.length > 0 && <ReactionsLine reactions={reactions} onAll={onReactions} />}
       </Stack>
    );
 }
 
-// «Буду смотреть» одной кнопкой: фильм — статус в библиотеке, запись — плейлист «Смотреть позже»
-export function WatchLater({ statusKey, item, mobile }) {
+// Ник источника с «@»: «karelian_balsam» → «@karelian_balsam»; имени с пробелами «@» не нужна; ника нет — название площадки
+function nickOf(s) {
+   const who = String(s.who || "").trim();
+   if (!who) return s.name;
+   return who.startsWith("@") || /\s/.test(who) ? who : "@" + who;
+}
+
+// «Буду смотреть» — кнопкой-значком без подписи: фильм — статус в библиотеке, запись — плейлист «Смотреть позже»
+export function WatchLater({ statusKey, item }) {
    const statuses = useStore(KEYS.status);
    const lists = listsOf(useStore(KEYS.lists));
    const later = lists.find((l) => l.id === LATER);
    const on = statusKey ? statuses[statusKey] === "watchlist" : Boolean(later && later.items.includes(item));
    const toggle = () => (statusKey ? setStatus(statusKey, on ? null : "watchlist") : toggleInList(LATER, item));
+   const label = statusKey ? (on ? "В «Буду смотреть»" : "Буду смотреть") : on ? "В «Смотреть позже»" : "Смотреть позже";
    return (
-      <Button
-         onClick={toggle}
-         aria-pressed={on}
-         startIcon={on ? <RiBookmarkFill size={20} /> : <RiBookmarkLine size={20} />}
-         sx={{
-            height: 52,
-            px: mobile ? 1.5 : 2.5,
-            flex: mobile ? "1 1 auto" : "none",
-            fontSize: 15,
-            whiteSpace: "nowrap",
-            // M3: выбранная — тональная (secondary container), нет — стеклянная
-            color: on ? "var(--md-sys-color-on-secondary-container)" : "#fff",
-            bgcolor: on ? "var(--md-sys-color-secondary-container)" : alpha("#fff", 0.12),
-            backdropFilter: "blur(8px)",
-            "&:hover": { bgcolor: on ? "var(--md-sys-color-secondary-container)" : alpha("#fff", 0.2) },
-         }}
-      >
-         {on ? "Буду смотреть ✓" : "Буду смотреть"}
-      </Button>
+      <Tooltip title={label}>
+         <IconButton
+            onClick={toggle}
+            aria-pressed={on}
+            aria-label={label}
+            sx={{
+               ...squareButton,
+               color: on ? "var(--md-sys-color-on-secondary-container)" : "#fff",
+               bgcolor: on ? "var(--md-sys-color-secondary-container)" : alpha("#fff", 0.08),
+               "&:hover": { bgcolor: on ? "var(--md-sys-color-secondary-container)" : alpha("#fff", 0.14) },
+            }}
+         >
+            {on ? <RiBookmarkFill size={22} /> : <RiBookmarkLine size={22} />}
+         </IconButton>
+      </Tooltip>
    );
 }
 
-// Кнопки: ▶ Смотреть · Буду смотреть · в плейлист (звук и весь экран — на самом кадре)
+// Кнопки: ▶ Смотреть · значки «Буду смотреть» и «в плейлист» без подписей (звук и весь экран — на самом кадре)
 export function CardActions({ v, canPlay = true, mobile, statusKey, item, chrono, extra }) {
    return (
       <Stack data-anim direction="row" sx={{ gap: 1, flexWrap: mobile ? "wrap" : "nowrap", alignItems: "center" }}>
@@ -471,7 +451,7 @@ export function CardActions({ v, canPlay = true, mobile, statusKey, item, chrono
          >
             {canPlay ? "Смотреть" : "Скоро"}
          </Button>
-         <WatchLater statusKey={statusKey} item={item} mobile={mobile} />
+         <WatchLater statusKey={statusKey} item={item} />
          <SaveToList item={item} chrono={chrono} sx={squareButton} />
          {extra}
       </Stack>

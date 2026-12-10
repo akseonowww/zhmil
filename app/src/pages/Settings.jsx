@@ -80,11 +80,12 @@ export default function Settings({ streamer }) {
                />
             </Row>
 
-            <Row label="Фон" note="Чёрный — как в кино и на AMOLED; тёмно-серый — как в Android">
+            <Row label="Фон" note="Графит — почти чёрный, карточки слоями; чёрный — как в кино и на AMOLED; тёмно-серый — как в Android">
                <Segmented
                   value={p.surface}
                   onChange={(value) => setPref("surface", value)}
                   options={[
+                     { value: "zinc", label: "Графит" },
                      { value: "black", label: "Чёрный" },
                      { value: "material", label: "Тёмно-серый" },
                   ]}

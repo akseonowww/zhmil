@@ -3,7 +3,14 @@
    <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut" />
-      <meta name="theme-color" content="#0b0b0f" />
+      <meta name="theme-color" content="#09090B" />
+      <!-- Установка приложением (PWA): манифест и значки — app/public, сервис-воркер — app/public/sw.js -->
+      <link rel="manifest" href="/manifest.webmanifest" />
+      <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+      <meta name="mobile-web-app-capable" content="yes" />
+      <meta name="apple-mobile-web-app-capable" content="yes" />
+      <meta name="apple-mobile-web-app-title" content="Жмилевский" />
+      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       <title>Жмилевский.РФ</title>
       <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,7 +62,7 @@
          /* Прикол под логотипом — шрифтом Better VCR (только здесь) */
          .splash__joke {
             min-height: 1.2em;
-            font: 400 clamp(14px, 1.6vw, 18px) / 1.2 "Better VCR", monospace;
+            font: 400 clamp(14px, 1.6vw, 18px) / 1.2;
             letter-spacing: 0.04em;
             text-align: center;
             text-transform: uppercase;
@@ -124,7 +131,7 @@
       <script>
          // Приколы на заставке — добавляй свои строки, показывается случайная
          (function () {
-            var jokes = ["Покрути слоты и продолжай"];
+            var jokes = ["Каталог реакций"];
             var el = document.querySelector("[data-joke]");
             if (el) el.textContent = jokes[Math.floor(Math.random() * jokes.length)];
          })();
