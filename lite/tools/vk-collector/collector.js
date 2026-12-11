@@ -1,26 +1,43 @@
 /*
  * Жмилевский.РФ · сборщик VK Видео — часть расширения, работает внутри страниц vkvideo.ru.
  *
- * Сбор запускается из окна расширения: оно открывает канал с меткой #zhmil=update или #zhmil=full.
+ * Сбор запускается из окна расширения: оно открывает «Все видео» канала с меткой #zhmil=update, #zhmil=full
+ * или #zhmil=test. Скрипт встраивается раньше кода VK, поэтому ловит и первую порцию видео (её VK присылает
+ * при загрузке страницы), и все следующие, пока листает.
+ * «Тест» берёт только первые порции (около 40 видео), ничего не запоминает и показывает на странице,
+ * что именно попадёт в streams.js: дату, название, длительность, хэш, описание и таймкоды каждого видео.
  * Скрипт сам ничего у VK не запрашивает: он листает вкладку «Все видео» и читает ответы,
  * которые VK и так присылает странице (по 20 видео, сразу с описанием и таймкодами).
  *
  * Если страница сбросится посреди сбора (перезагрузка, Chrome выгрузил вкладку), скрипт
  * загрузится снова вместе с ней и продолжит сам — до 5 раз подряд. Собранное не теряется:
- * оно сохраняется в IndexedDB браузера каждые несколько порций.
+ * оно сохраняется в хранилище расширения каждые несколько порций (через bridge.js — сам этот скрипт
+ * работает в мире страницы и chrome.storage не видит).
  *
  * Что попадает в streams.js про каждую запись:
  *   id, title, date (ГГГГ-ММ-ДД), duration (сек), image, hash (для плеера на сайте),
+ *   original    — название как на VK, если title переименован (руками или «К одному стилю» в окне «База»);
  *   description — как есть, с таймкодами;
  *   chapters    — [[начало, конец, "название"], …] в секундах: конец главы = начало следующей,
  *                 у последней — конец записи.
  * Клипы и эфир, который идёт прямо сейчас, пропускаются.
+ *
+ * На странице одного видео (vkvideo.ru/video-…) над плеером справа вверху — плитки 44×44:
+ *   [база]  есть ли это видео в базе (зелёная — есть, серая — нет);
+ *   [6 ТК]  сколько таймкодов в базе (оранжевая рамка — на VK описание новее, чем в базе);
+ *   [⟳]     взять описание с таймкодами с VK и обновить базу (одна кнопка);
+ *   [JSON]  скачать всю базу канала файлом streams.json.
+ * База — та же, что у сборщика и окна «База», так что «Обновить» и «Всё» видят эти правки.
+ * Окно расширения на странице видео показывает тот же статус и умеет то же обновление.
+ *
+ * Названия: в базе всегда есть original — как на VK. Если название переименовали (руками в окне «База»
+ * или кнопкой «К одному стилю»), сборщик его не трогает, пока на VK не поменяют исходное.
  */
 (() => {
    if (window.__zhmilCollector) return;
    window.__zhmilCollector = true;
 
-   const DB_NAME = "zhmil-collector"; // IndexedDB: localStorage VK стирает при каждой загрузке
+   const Titles = window.ZhmilTitles || { normalize: (title) => title }; // titles.js — подключается перед этим файлом
    const JOB_KEY = "__job"; // текущий сбор — чтобы продолжить после сброса страницы
    const RESUME_WITHIN = 10 * 60 * 1000; // продолжаем, только если сбор шёл последние 10 минут
    const MAX_RESUMES = 5; // столько раз подряд продолжаем после сброса, потом сохраняем что есть
@@ -30,28 +47,43 @@
    const NUDGE_AFTER_SECONDS = 6; // VK медлит — подталкиваем прокрутку
    const SAME_PAGES_TO_STOP = 2; // «Обновить»: столько порций подряд без изменений — дальше всё уже есть
    const SAVE_EVERY_PAGES = 5; // как часто сохранять собранное по ходу
+   const TEST_PAGES = 2; // «Тест»: столько порций по 20 видео
    const MAX_DESCRIPTION = 3000;
 
    // ---------- Перехват ответов VK: ставим сразу, до кода самой страницы ----------
-   let onResponse = null; // есть, только пока идёт сбор
+   // Первую порцию «Все видео» VK присылает при загрузке (catalog.getVideo), следующие — при прокрутке
+   // (catalog.getSection). Пока сбор не начался, ответы на странице канала копятся в early
+   let onResponse = null;
+   const early = [];
    const originalFetch = window.fetch;
    window.fetch = function (input) {
       const promise = originalFetch.apply(this, arguments);
-      if (onResponse) {
-         const url = typeof input === "string" ? input : (input && input.url) || String(input || "");
-         if (/\/method\/catalog\.getSection\b/.test(url)) {
-            promise
-               .then((response) => response.clone().json())
-               .then((json) => onResponse && onResponse(json))
-               .catch(() => {});
-         }
+      const url = typeof input === "string" ? input : (input && input.url) || String(input || "");
+      if (/\/method\/catalog\.(getVideo|getSection)\b/.test(url) && (onResponse || (channelHandle() && early.length < 10))) {
+         promise
+            .then((response) => response.clone().json())
+            .then((json) => (onResponse ? onResponse(json) : early.push(json)))
+            .catch(() => {});
+      }
+      // Страница видео: VK присылает само видео — с описанием, таймкодами, хэшем и обложкой
+      if (/\/method\/video\.getByIds\b/.test(url)) {
+         promise
+            .then((response) => response.clone().json())
+            .then(rememberVideos)
+            .catch(() => {});
       }
       return promise;
    };
 
-   // Метка запуска из окна расширения: #zhmil=update или #zhmil=full
-   const trigger = (location.hash.match(/zhmil=(update|full)/) || [])[1];
+   // Метка запуска из окна расширения: #zhmil=update, #zhmil=full или #zhmil=test
+   const trigger = (location.hash.match(/zhmil=(update|full|test)/) || [])[1];
    if (trigger) history.replaceState(history.state, "", location.pathname + location.search);
+
+   // Страница видео — плитки над плеером
+   whenReady(() => {
+      watchVideoPage();
+      setInterval(watchVideoPage, 1000);
+   });
 
    whenReady(async () => {
       const handle = channelHandle();
@@ -59,8 +91,10 @@
       let job = await dbGet(JOB_KEY);
       if (trigger) {
          job = { handle, mode: trigger, resumes: 0, reached: 0, updatedAt: Date.now() };
-      } else if (job && job.handle === handle && Date.now() - job.updatedAt < RESUME_WITHIN) {
-         job.resumes = (job.resumes || 0) + 1; // страница сбросилась посреди сбора — продолжаем
+      } else if (job && job.handle === handle && (job.mode !== "test" || job.navigating) && Date.now() - job.updatedAt < RESUME_WITHIN) {
+         // Сами открыли «Все видео» — продолжаем; страница сбросилась посреди сбора — тоже, но считаем попытки
+         if (job.navigating) job.navigating = false;
+         else job.resumes = (job.resumes || 0) + 1;
       } else {
          return;
       }
@@ -84,7 +118,6 @@
       let total = 0;
       let lastError = null;
       let lastPageAt = Date.now();
-      let listId = null;
       let owner = null;
       let pages = 0;
       let hasMore = true;
@@ -104,7 +137,9 @@
          panel.status(
             (job.resumes
                ? "Страница сбросилась — продолжаю (попытка " + job.resumes + " из " + MAX_RESUMES + ")."
-               : mode === "full"
+               : mode === "test"
+                  ? "Тест: беру первые " + TEST_PAGES * 20 + " видео и покажу, что сохранится."
+                  : mode === "full"
                   ? "Собираю всё заново."
                   : saved.complete
                      ? "Обновляю (уже знаю " + known + " видео)."
@@ -113,23 +148,23 @@
                         : "Обновляю — в этом браузере ещё не собирал, пройду весь канал.") + "\nОткрываю «Все видео»…"
          );
 
-         // ---------- Переходим на «Все видео» внутри сайта, чтобы VK заново прислал первую порцию ----------
-         const homePath = "/" + handle;
-         const allPath = homePath + "/all";
+         // ---------- Сбор идёт на вкладке «Все видео» ----------
+         const allPath = "/" + handle + "/all";
+         if (!giveUp && currentPath() !== allPath) {
+            // Открываем её — страница загрузится заново, и сбор продолжится сам
+            job.navigating = true;
+            job.updatedAt = Date.now();
+            await dbPut(JOB_KEY, job);
+            panel.status("Открываю «Все видео»…");
+            location.assign(allPath);
+            return;
+         }
          if (!giveUp) {
-            await waitFor(() => findLink(allPath), 15000); // ждём, пока VK нарисует страницу канала
-            if (currentPath() !== homePath && findLink(homePath)) {
-               findLink(homePath).click();
-               await sleep(2500);
-            }
-            const all = await waitFor(() => findLink(allPath), 10000);
-            if (!all) throw new Error("Не нашёл вкладку «Все видео» на странице канала. Обнови страницу и запусти сбор ещё раз.");
             onResponse = (json) => (json && json.error ? onApiError(json.error) : onSection(json));
-            all.click();
-
+            early.splice(0).forEach(onResponse);
             const waitUntil = Date.now() + FIRST_PAGE_TIMEOUT;
             while (!pages && Date.now() < waitUntil) await sleep(300);
-            if (!pages) throw new Error("VK не прислал список видео. Обнови страницу и запусти сбор ещё раз.");
+            if (!pages) throw new Error("VK не прислал список видео. Обнови страницу (F5) — сбор продолжится — или запусти его ещё раз.");
          }
 
          // ---------- Листаем, пока VK присылает новые порции ----------
@@ -139,6 +174,7 @@
          let stalled = false;
          let caughtUp = false; // «Обновить» дошло до записей, которые уже есть и не менялись
          while (!giveUp && !stopped && hasMore) {
+            if (mode === "test" && pages >= TEST_PAGES) break;
             if (mode === "update" && saved.complete && samePagesInRow >= SAME_PAGES_TO_STOP) {
                caughtUp = true;
                break;
@@ -182,15 +218,33 @@
          onResponse = null;
          await saving;
 
+         // ---------- «Тест»: ничего не запоминаем, показываем, что попадёт в файл ----------
+         if (mode === "test") {
+            await dbDelete(JOB_KEY);
+            const sample = [...collected.values()];
+            console.log("[zhmil] Тест: так эти " + sample.length + " видео попадут в streams.js");
+            console.table(
+               sample.map((s) => ({
+                  дата: s.date,
+                  название: s.title,
+                  длительность: clock(s.duration),
+                  хэш: s.hash ? "есть" : "нет",
+                  обложка: s.image ? "есть" : "нет",
+                  описание: s.description.length + " симв.",
+                  таймкодов: s.chapters.length,
+               }))
+            );
+            console.log("[zhmil] Полностью (раскрой стрелкой):", sample);
+            panel.remove();
+            showReport(handle, sample, total, () => download("streams-test.js", buildFile(handle, sample)));
+            return;
+         }
+
          // ---------- Собираем файл ----------
          const reachedEnd = !giveUp && !hasMore;
-         const merged = reachedEnd && mode === "full" ? {} : Object.assign({}, saved.streams);
-         collected.forEach((stream, id) => (merged[id] = stream));
-         const streams = Object.values(merged).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-         const cacheSaved = await dbPut(handle, {
-            complete: saved.complete || reachedEnd || caughtUp,
-            streams: merged,
-         });
+         const result = await writeChannel(reachedEnd && mode === "full", saved.complete || reachedEnd || caughtUp);
+         const streams = Object.values(result.streams).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+         const cacheSaved = result.ok;
          await dbDelete(JOB_KEY);
 
          const text = buildFile(handle, streams);
@@ -214,7 +268,8 @@
                   : "") +
                (cacheSaved ? "" : "Браузер не дал сохранить результат — в следующий раз сбор пройдёт весь канал.\n") +
                "Файл streams.js скачан — положи его в lite/data/ (или в lite/data/streamers/<id>/ для другого стримера).",
-            text
+            text,
+            buildJson(streams)
          );
       } catch (error) {
          onResponse = null;
@@ -228,27 +283,29 @@
 
       // ---------- Разбор ответов VK ----------
 
+      // Порция «Все видео»: catalog.getSection — { section, videos }, catalog.getVideo — { catalog: { sections }, videos }.
+      // Свой раздел узнаём по адресу …/@канал/all (рекомендации и другие вкладки пропускаем)
       function onSection(json) {
          const response = json && json.response;
-         if (!response || !response.section) return;
+         if (!response) return;
+         const section = response.section || (response.catalog && (response.catalog.sections || []).find((s) => isAllUrl(s.url) && (s.blocks || []).length));
+         if (!section || !isAllUrl(section.url)) return;
          const videos = (response.videos || []).filter(isRecording);
-
-         if (!listId) {
+         if (!owner) {
             if (!videos.length) return;
-            listId = response.section.id;
             owner = mostCommonOwner(videos);
          }
-         if (response.section.id !== listId) return;
 
          pages++;
          lastPageAt = Date.now();
          lastError = null;
-         hasMore = Boolean(response.section.next_from);
+         hasMore = Boolean(section.next_from);
 
          let changed = false;
          videos.forEach((video) => {
             if (String(video.owner_id) !== owner) return;
-            const stream = toStream(video);
+            const fresh = toStream(video);
+            const stream = applyTitle(saved.streams[fresh.id], fresh, saved.style);
             if (!sameStream(saved.streams[stream.id], stream)) {
                changed = true;
                changedIds.add(stream.id);
@@ -260,17 +317,33 @@
          samePagesInRow = changed ? 0 : samePagesInRow + 1;
          readTotal();
          console.log("[zhmil] " + progressText());
-         if (pages % SAVE_EVERY_PAGES === 0) saving = saving.then(saveProgress);
+         if (mode !== "test" && pages % SAVE_EVERY_PAGES === 0) saving = saving.then(saveProgress);
+      }
+
+      // Записываем собранное в базу канала. Читаем её заново: пока шёл сбор, в окне «База» могли переименовать видео
+      async function writeChannel(reset, complete) {
+         const latest = (await dbGet(handle)) || {};
+         const before = latest.streams || saved.streams || {};
+         const streams = reset ? {} : Object.assign({}, before);
+         collected.forEach((stream, id) => (streams[id] = applyTitle(before[id], Object.assign({}, stream), latest.style)));
+         const ok = await dbPut(handle, Object.assign({}, latest, { complete: Boolean(complete), streams }));
+         return { ok, streams };
       }
 
       // Сохраняем по ходу: если страница сбросится, начнём не с нуля
       async function saveProgress() {
-         const merged = Object.assign({}, saved.streams);
-         collected.forEach((stream, id) => (merged[id] = stream));
-         await dbPut(handle, { complete: saved.complete, streams: merged });
+         await writeChannel(false, saved.complete);
          job.reached = Math.max(job.reached || 0, collected.size);
          job.updatedAt = Date.now();
          await dbPut(JOB_KEY, job);
+      }
+
+      function isAllUrl(url) {
+         try {
+            return decodeURIComponent(new URL(url, location.href).pathname).replace(/\/$/, "") === "/" + handle + "/all";
+         } catch (e) {
+            return false;
+         }
       }
 
       function onApiError(error) {
@@ -310,6 +383,7 @@
       return {
          id: video.owner_id + "_" + video.id,
          title,
+         original: title,
          date: dateFromTitle(title) || dateFromUnix(video.date),
          duration,
          image: pickImage(video.image),
@@ -355,6 +429,23 @@
       return (good || list[list.length - 1] || {}).url || "";
    }
 
+   // Название записи: переименованное раньше (руками или «К одному стилю») оставляем, пока на VK то же исходное.
+   // Новое — как на VK, а если для канала включён один стиль — сразу приводим к нему
+   function applyTitle(old, fresh, style) {
+      const raw = fresh.original || fresh.title;
+      const oldRaw = old ? old.original || old.title : null;
+      fresh.original = raw;
+      delete fresh.renamed;
+      if (old && oldRaw === raw && old.title && (old.title !== raw || old.renamed === "manual")) {
+         fresh.title = old.title;
+         if (old.renamed) fresh.renamed = old.renamed; // "manual" — руками, "style" — «К одному стилю»
+      } else if (style && Titles.normalize(raw, fresh.date) !== raw) {
+         fresh.title = Titles.normalize(raw, fresh.date);
+         fresh.renamed = "style";
+      } else fresh.title = raw;
+      return fresh;
+   }
+
    function sameStream(a, b) {
       if (!a) return false;
       return ["title", "description", "duration", "hash"].every((key) => a[key] === b[key]) &&
@@ -378,14 +469,24 @@
          " */\n" +
          "window.STREAMS = [\n" +
          streams
-            .map((s) => {
-               const copy = Object.assign({}, s);
-               delete copy.ts;
-               return "   " + JSON.stringify(copy);
-            })
+            .map((s) => "   " + JSON.stringify(forFile(s)))
             .join(",\n") +
          "\n];\n"
       );
+   }
+
+   // Та же база файлом JSON: массив записей с теми же полями, что в streams.js
+   function buildJson(streams) {
+      return JSON.stringify(streams.map(forFile), null, 1);
+   }
+
+   // В файл: без служебных ts и renamed, а original — только если название переименовано
+   function forFile(stream) {
+      const copy = Object.assign({}, stream);
+      delete copy.ts;
+      delete copy.renamed;
+      if (!copy.original || copy.original === copy.title) delete copy.original;
+      return copy;
    }
 
    function clean(text, keepLines) {
@@ -418,16 +519,6 @@
       return decodeURIComponent(location.pathname).replace(/\/$/, "");
    }
 
-   function findLink(path) {
-      return [...document.querySelectorAll("a[href]")].find((link) => {
-         try {
-            return decodeURIComponent(new URL(link.href, location.href).pathname).replace(/\/$/, "") === path;
-         } catch (e) {
-            return false;
-         }
-      });
-   }
-
    function scrollDown() {
       window.scrollTo(0, document.documentElement.scrollHeight);
    }
@@ -452,9 +543,9 @@
       return style;
    }
 
-   function download(name, text) {
+   function download(name, text, type = "text/javascript") {
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+      link.href = URL.createObjectURL(new Blob([text], { type }));
       link.download = name;
       document.body.appendChild(link);
       link.click();
@@ -466,60 +557,287 @@
       else fn();
    }
 
-   async function waitFor(check, timeout) {
-      const until = Date.now() + timeout;
-      while (Date.now() < until) {
-         const value = check();
-         if (value) return value;
-         await sleep(300);
-      }
-      return null;
-   }
-
    function sleep(ms) {
       return new Promise((resolve) => setTimeout(resolve, ms));
    }
 
-   // ================= Хранилище (IndexedDB страницы vkvideo.ru) =================
+   // ================= Хранилище расширения (через bridge.js) =================
 
-   function openDb() {
-      return new Promise((resolve, reject) => {
-         const request = indexedDB.open(DB_NAME, 1);
-         request.onupgradeneeded = () => request.result.createObjectStore("cache");
-         request.onsuccess = () => resolve(request.result);
-         request.onerror = () => reject(request.error);
+   // Сборщик живёт в мире страницы, chrome.storage ему не виден — просим bridge.js через postMessage
+   const storeWaiting = new Map();
+   let storeSeq = 0;
+
+   window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (event.source !== window || !data || data.zhmil !== "bridge") return;
+      if (data.reply != null) {
+         const done = storeWaiting.get(data.reply);
+         if (done) done(data.result);
+      } else if (data.command) {
+         onCommand(data.command)
+            .catch((error) => ({ page: "error", error: String(error && error.message || error) }))
+            .then((result) => window.postMessage({ zhmil: "main", op: "answer", id: data.id, result }, location.origin));
+      }
+   });
+
+   function storeCall(op, key, value) {
+      return new Promise((resolve) => {
+         const id = ++storeSeq;
+         const timer = setTimeout(() => {
+            storeWaiting.delete(id);
+            console.warn("[zhmil] Расширение не отвечает — обнови вкладку (F5). Если не поможет — перезагрузи расширение.");
+            resolve(op === "get" ? undefined : false);
+         }, 20000);
+         storeWaiting.set(id, (result) => {
+            clearTimeout(timer);
+            storeWaiting.delete(id);
+            resolve(result);
+         });
+         window.postMessage({ zhmil: "main", id, op, key, value }, location.origin);
       });
    }
 
-   async function dbRequest(mode, action) {
-      try {
-         const db = await openDb();
-         const result = await new Promise((resolve, reject) => {
-            const tx = db.transaction("cache", mode);
-            const request = action(tx.objectStore("cache"));
-            let value;
-            request.onsuccess = () => (value = request.result);
-            tx.oncomplete = () => resolve(mode === "readonly" ? value : true);
-            tx.onerror = tx.onabort = () => reject(tx.error);
-         });
-         db.close();
-         return result;
-      } catch (e) {
-         console.warn("[zhmil] Хранилище недоступно:", e);
-         return mode === "readonly" ? undefined : false;
-      }
-   }
-
    function dbGet(key) {
-      return dbRequest("readonly", (store) => store.get(key));
+      return storeCall("get", key);
    }
 
    function dbPut(key, value) {
-      return dbRequest("readwrite", (store) => store.put(value, key));
+      return storeCall("put", key, value);
    }
 
    function dbDelete(key) {
-      return dbRequest("readwrite", (store) => store.delete(key));
+      return storeCall("delete", key);
+   }
+
+   // ================= Страница одного видео =================
+
+   const VIDEO_PATH = /\/video(-?\d+_\d+)/;
+   const seenVideos = new Map(); // "-170567511_456247046" → видео из ответа VK
+   let overlay = null; // { id, el, tiles, key }
+
+   function rememberVideos(json) {
+      const items = (json && json.response && json.response.items) || [];
+      for (const video of items) {
+         if (!video || !video.id || !video.owner_id) continue;
+         seenVideos.set(video.owner_id + "_" + video.id, video);
+         if (seenVideos.size > 50) seenVideos.delete(seenVideos.keys().next().value);
+      }
+      if (overlay) overlay.key = ""; // пришли свежие данные — перерисовать плитки
+   }
+
+   // Раз в секунду: открыто видео — плитки на месте и свежие; ушли со страницы видео — убираем
+   function watchVideoPage() {
+      const match = location.pathname.match(VIDEO_PATH);
+      const id = match ? match[1] : null;
+      if (overlay && (overlay.id !== id || !overlay.el.isConnected)) {
+         overlay.el.remove();
+         overlay = null;
+      }
+      if (!id) return;
+      if (!overlay) overlay = mountOverlay(id);
+      if (!overlay) return; // плеер ещё не нарисован
+      const handle = ownerHandle();
+      const key = [id, handle, seenVideos.has(id), Boolean(document.querySelector('[data-testid="showmoretext-in"]'))].join("|");
+      if (key !== overlay.key) {
+         overlay.key = key;
+         renderOverlay(overlay, handle);
+      }
+   }
+
+   // Канал видео — по ссылке на автора под плеером: «/@karelian_balsam» → «@karelian_balsam»
+   function ownerHandle() {
+      const link = document.querySelector('[data-testid="video_owner"], [data-testid="video_owner_icon"]');
+      if (!link) return "";
+      try {
+         const first = decodeURIComponent(new URL(link.href, location.href).pathname).split("/")[1] || "";
+         return first.startsWith("@") ? first : "";
+      } catch (e) {
+         return "";
+      }
+   }
+
+   // Видео как запись базы: из ответа VK, а если его не поймали — со страницы (название, описание, длительность)
+   function pageStream(id) {
+      if (seenVideos.has(id)) return toStream(seenVideos.get(id));
+      const titleEl = document.querySelector('[data-testid="video_page_title"]');
+      const descEl = document.querySelector('[data-testid="video-page-info"] [data-testid="showmoretext-in"], [data-testid="showmoretext-in"]');
+      if (!titleEl) return null;
+      const title = clean(titleEl.textContent);
+      const description = descEl ? clean(descEl.innerText, true).slice(0, MAX_DESCRIPTION) : "";
+      const duration = playerDuration();
+      return { id, title, original: title, date: dateFromTitle(title), duration, image: "", hash: "", description, chapters: chaptersFromText(description, duration), ts: 0 };
+   }
+
+   // Длительность из плеера VK («14:02:40»), он рисуется в shadow DOM
+   function playerDuration() {
+      const player = document.querySelector("vk-video-player");
+      const root = player && (player.shadowRoot || player.querySelector(".shadow-root-container"));
+      const el = root && root.querySelector('[data-testid="video_duration"]');
+      const parts = el ? el.textContent.trim().split(":").map(Number) : [];
+      return parts.length && parts.every(Number.isFinite) ? parts.reduce((sum, n) => sum * 60 + n, 0) : 0;
+   }
+
+   // Новое поверх старого, но пустые поля (нет хэша, обложки) старые не затирают
+   function mergeStream(old, fresh) {
+      const out = Object.assign({}, old);
+      for (const [key, value] of Object.entries(fresh)) {
+         const empty = value === "" || value === 0 || value == null || (Array.isArray(value) && !value.length && key !== "chapters");
+         if (!empty || !(key in out)) out[key] = value;
+      }
+      return out;
+   }
+
+   const ICONS = {
+      db: "M5 12.5c0 .31.46.86 1.53 1.39C7.91 14.59 9.88 15 12 15s4.09-.41 5.47-1.11c1.07-.53 1.53-1.08 1.53-1.39v-2.17C17.35 11.35 14.83 12 12 12s-5.35-.65-7-1.67zm14 2.83C17.35 16.35 14.83 17 12 17s-5.35-.65-7-1.67v2.17c0 .31.46.86 1.53 1.39C7.91 19.59 9.88 20 12 20s4.09-.41 5.47-1.11c1.07-.53 1.53-1.08 1.53-1.39zM3 17.5v-10C3 5.02 7.03 3 12 3s9 2.02 9 4.5v10c0 2.49-4.03 4.5-9 4.5s-9-2.01-9-4.5m9-7.5c2.12 0 4.09-.41 5.47-1.11C18.54 8.36 19 7.81 19 7.5s-.46-.86-1.53-1.39C16.09 5.41 14.12 5 12 5s-4.09.41-5.47 1.11C5.46 6.64 5 7.19 5 7.5s.46.86 1.53 1.39C7.91 9.59 9.88 10 12 10",
+      sync: "M5.46 4.43A9.96 9.96 0 0 1 12 2c5.52 0 10 4.48 10 10 0 2.14-.67 4.12-1.81 5.74L17 12h3A8 8 0 0 0 6.46 6.23zm13.08 15.14A9.96 9.96 0 0 1 12 22C6.48 22 2 17.52 2 12c0-2.14.67-4.12 1.81-5.74L7 12H4a8 8 0 0 0 13.54 5.77z",
+      download: "M13 10h5l-6 6-6-6h5V3h2zm-9 9h16v-7h2v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-8h2z",
+      check: "M10 15.17 19.19 6l1.42 1.41L10 18 3.64 11.64l1.41-1.41z",
+   };
+
+   function svg(name, size = 22) {
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>';
+   }
+
+   // Плитки над плеером справа вверху: 44×44, скругление 8px, тёмное стекло
+   function mountOverlay(id) {
+      const player = document.querySelector("vk-video-player");
+      const host = player && player.parentElement;
+      if (!host) return null;
+      if (getComputedStyle(host).position === "static") host.style.position = "relative";
+      const el = document.createElement("div");
+      el.dataset.zhmilOverlay = "";
+      el.style.cssText = "position:absolute;top:12px;right:12px;z-index:20;display:flex;gap:6px;font:600 12px/1 Arial,sans-serif;color:#fff";
+      // Нажатия по плиткам — не в плеер (иначе он ставит паузу)
+      ["click", "pointerdown", "mousedown", "dblclick"].forEach((type) => el.addEventListener(type, (e) => e.stopPropagation()));
+      const tile = (tag) => {
+         const node = document.createElement(tag);
+         node.style.cssText =
+            "position:relative;width:44px;height:44px;box-sizing:border-box;display:grid;place-items:center;border-radius:8px;" +
+            "background:rgba(9,9,11,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);" +
+            "color:#fff;padding:0;font:inherit;transition:transform .15s,background-color .2s,border-color .2s";
+         if (tag === "button") {
+            node.type = "button";
+            node.style.cursor = "pointer";
+            node.onpointerenter = () => (node.style.background = "rgba(40,40,46,.85)");
+            node.onpointerleave = () => (node.style.background = "rgba(9,9,11,.72)");
+            node.onpointerdown = () => (node.style.transform = "scale(0.94)");
+            node.onpointerup = () => (node.style.transform = "");
+         }
+         el.appendChild(node);
+         return node;
+      };
+      const tiles = { db: tile("div"), chapters: tile("div"), sync: tile("button"), json: tile("button") };
+      tiles.sync.innerHTML = svg("sync");
+      tiles.json.innerHTML = '<span style="display:grid;place-items:center;gap:2px">' + svg("download", 18) + '<span style="font-size:9px;letter-spacing:.04em">JSON</span></span>';
+      tiles.sync.onclick = () => syncVideo(id);
+      tiles.json.onclick = () => downloadJson();
+      host.appendChild(el);
+      return { id, el, tiles, key: "" };
+   }
+
+   // Что известно о видео: есть ли в базе, сколько таймкодов там и на VK, отстаёт ли база
+   async function videoStatus(id, handle) {
+      const fresh = pageStream(id);
+      const saved = handle ? (await dbGet(handle)) || { streams: {} } : { streams: {} };
+      const entry = (saved.streams && saved.streams[id]) || null;
+      // Описание на VK отличается от базы — пора обновить
+      const outdated = Boolean(entry && fresh && (entry.description !== fresh.description || JSON.stringify(entry.chapters) !== JSON.stringify(fresh.chapters)));
+      return { fresh, entry, outdated, total: Object.keys(saved.streams || {}).length, vkCount: fresh ? fresh.chapters.length : null };
+   }
+
+   // Команды из окна расширения: статус открытого видео и «обновить из VK»
+   async function onCommand(command) {
+      const match = location.pathname.match(VIDEO_PATH);
+      if (!match) return { page: "other" };
+      const id = match[1];
+      if (command === "sync") await syncVideo(id);
+      const handle = ownerHandle();
+      const { fresh, entry, outdated, total, vkCount } = await videoStatus(id, handle);
+      return {
+         page: "video",
+         id,
+         handle,
+         title: entry ? entry.title : fresh ? fresh.title : "",
+         inDb: Boolean(entry),
+         dbChapters: entry ? entry.chapters.length : 0,
+         vkChapters: vkCount,
+         outdated,
+         total,
+         ready: Boolean(handle && fresh),
+      };
+   }
+
+   async function renderOverlay(state, handle) {
+      const { tiles, id } = state;
+      if (!handle) {
+         setTile(tiles.db, svg("db"), "Жду, пока VK покажет канал видео…", "rgba(255,255,255,.14)", null);
+         return;
+      }
+      const { fresh, entry, outdated, total, vkCount } = await videoStatus(id, handle);
+      if (state !== overlay) return; // пока читали базу, открыли другое видео
+
+      setTile(
+         tiles.db,
+         svg("db"),
+         entry ? "Есть в базе " + handle + " (" + total + " видео)" : "Нет в базе " + handle + (total ? " (там " + total + " видео)" : "") + " — нажми ⟳, чтобы добавить",
+         entry ? "rgba(59,179,59,.7)" : "rgba(255,255,255,.14)",
+         entry ? "#3BB33B" : "#8a8a92"
+      );
+      const shown = entry ? entry.chapters.length : 0;
+      setTile(
+         tiles.chapters,
+         '<span style="display:grid;place-items:center;gap:3px"><span style="font-size:17px;font-variant-numeric:tabular-nums">' + (entry ? shown : "—") + '</span><span style="font-size:9px;letter-spacing:.06em;opacity:.65">ТК</span></span>',
+         (entry ? "Таймкодов в базе: " + shown : "В базе этого видео нет") +
+            (vkCount != null ? ". На VK сейчас: " + vkCount : "") +
+            (outdated ? " — описание на VK новее, нажми ⟳" : ""),
+         outdated ? "rgba(255,153,0,.9)" : entry && shown ? "rgba(59,179,59,.7)" : "rgba(255,255,255,.14)",
+         outdated ? "#ff9900" : null
+      );
+      tiles.sync.title = fresh ? "Взять описание с таймкодами (" + vkCount + ") и обновить базу" : "Жду, пока VK покажет описание…";
+      tiles.sync.disabled = !fresh;
+      tiles.sync.style.opacity = fresh ? "1" : ".5";
+      tiles.json.title = total ? "Скачать базу " + handle + " (" + total + " видео) — streams.json" : "База " + handle + " пока пустая";
+   }
+
+   function setTile(node, html, title, border, dot) {
+      node.innerHTML = html + (dot ? '<span style="position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:' + dot + '"></span>' : "");
+      node.title = title;
+      node.setAttribute("aria-label", title);
+      node.style.borderColor = border;
+   }
+
+   // ⟳ — описание с таймкодами с VK → в базу канала
+   async function syncVideo(id) {
+      const handle = ownerHandle();
+      const fresh = pageStream(id);
+      if (!handle || !fresh) return false;
+      const saved = (await dbGet(handle)) || { complete: false, streams: {} };
+      if (!saved.streams) saved.streams = {};
+      const old = saved.streams[id];
+      saved.streams[id] = mergeStream(old || {}, applyTitle(old, fresh, saved.style));
+      const ok = await dbPut(handle, saved);
+      console.log("[zhmil] " + (ok ? "В базе " + handle + ": " : "Не удалось сохранить: ") + saved.streams[id].title + " — таймкодов " + fresh.chapters.length, saved.streams[id]);
+      if (!overlay || overlay.id !== id) return ok;
+      // Галочка на секунду — сохранено
+      const button = overlay.tiles.sync;
+      button.innerHTML = svg(ok ? "check" : "sync");
+      button.style.borderColor = ok ? "rgba(59,179,59,.9)" : "rgba(255,80,80,.9)";
+      setTimeout(() => {
+         if (!overlay) return;
+         button.innerHTML = svg("sync");
+         overlay.key = "";
+      }, 1200);
+      return ok;
+   }
+
+   // JSON — вся база канала одним файлом
+   async function downloadJson() {
+      const handle = ownerHandle();
+      if (!handle) return;
+      const saved = (await dbGet(handle)) || { streams: {} };
+      const streams = Object.values(saved.streams || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0) || String(b.date).localeCompare(String(a.date)));
+      if (!streams.length) return;
+      download("streams.json", buildJson(streams), "application/json");
    }
 
    // ================= Панель =================
@@ -559,12 +877,84 @@
          onStop(handler) {
             button("Стоп, сохранить", handler, false, "stop");
          },
-         done(text, fileText) {
+         done(text, fileText, jsonText) {
             statusEl.textContent = text;
             buttons.innerHTML = "";
             if (fileText) button("Скачать ещё раз", () => download("streams.js", fileText), true, "again");
+            if (jsonText) button("JSON", () => download("streams.json", jsonText, "application/json"), false, "json");
             button("Закрыть", () => box.remove(), false, "close");
          },
+         remove() {
+            box.remove();
+         },
       };
+   }
+
+   // ================= Отчёт «Теста» =================
+
+   // 5025 → «1:23:45»
+   function clock(seconds) {
+      const s = Math.max(0, Math.round(seconds || 0));
+      return Math.floor(s / 3600) + ":" + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+   }
+
+   // Окно со всем, что сохранится: сводка сверху, ниже каждое видео — дата, длительность, хэш, описание, таймкоды
+   function showReport(channel, sample, total, onDownload) {
+      const el = (tag, css, text) => {
+         const node = document.createElement(tag);
+         if (css) node.style.cssText = css;
+         if (text != null) node.textContent = text;
+         return node;
+      };
+      const count = (fn) => sample.filter(fn).length;
+      const box = el(
+         "div",
+         "position:fixed;right:16px;bottom:16px;z-index:2147483647;width:min(760px,calc(100vw - 32px));max-height:min(78vh,900px);" +
+            "display:flex;flex-direction:column;background:#09090B;color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:16px;" +
+            "font:14px/1.45 Arial,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.6)"
+      );
+      const head = el("div", "padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)");
+      head.append(
+         el("div", "font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.5;font-size:12px", "Тест сборщика · " + channel),
+         el("div", "margin-top:6px;font-size:16px;font-weight:700", "Первые " + sample.length + " видео" + (total ? " из " + total : "") + " — так они попадут в streams.js"),
+         el(
+            "div",
+            "margin-top:4px;color:rgba(255,255,255,.65)",
+            "с описанием — " + count((s) => s.description) + ", с таймкодами — " + count((s) => s.chapters.length) +
+               ", с хэшем для плеера — " + count((s) => s.hash) + ", с обложкой — " + count((s) => s.image) + ". Тест ничего не запоминает."
+         ),
+         el("div", "margin-top:4px;color:rgba(255,255,255,.45);font-size:12px", "Поля: id, title, date, duration, image, hash, description, chapters [начало, конец, название]. Полностью — в консоли (F12).")
+      );
+
+      const list = el("div", "overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px");
+      for (const s of sample) {
+         const card = el("div", "padding:10px 12px;border-radius:12px;background:#121215;border:1px solid rgba(255,255,255,.08)");
+         const meta = [s.date || "без даты", clock(s.duration), s.hash ? "хэш ✓" : "хэша нет", s.image ? "обложка ✓" : "обложки нет", s.description ? "описание " + s.description.length + " симв." : "описания нет"];
+         card.append(el("div", "font-size:12px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums", meta.join(" · ")), el("div", "margin-top:2px;font-weight:700", s.title || "(без названия)"));
+         if (s.chapters.length) {
+            const chapters = el("div", "margin-top:6px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px");
+            for (const [start, end, name] of s.chapters) {
+               chapters.append(el("span", "color:#ff6b61;font-variant-numeric:tabular-nums;white-space:nowrap", clock(start) + "–" + clock(end)), el("span", "color:rgba(255,255,255,.85)", name));
+            }
+            card.append(chapters);
+         } else if (s.description) {
+            card.append(el("div", "margin-top:6px;font-size:13px;color:rgba(255,255,255,.55);white-space:pre-wrap", s.description.slice(0, 240) + (s.description.length > 240 ? "…" : "")));
+         } else {
+            card.append(el("div", "margin-top:6px;font-size:13px;color:rgba(255,255,255,.35)", "Таймкодов нет: в описании видео на VK их нет."));
+         }
+         list.append(card);
+      }
+
+      const foot = el("div", "display:flex;gap:8px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)");
+      const btn = (label, onClick, accent) => {
+         const b = el("button", "flex:1;height:36px;border:none;border-radius:8px;cursor:pointer;font:600 14px Arial,sans-serif;" + (accent ? "background:#fe0000;color:#fff" : "background:#212223;color:#eee"), label);
+         b.onclick = onClick;
+         foot.append(b);
+      };
+      btn("Скачать тест-файл", onDownload, true);
+      btn("Закрыть", () => box.remove());
+
+      box.append(head, list, foot);
+      document.body.appendChild(box);
    }
 })();

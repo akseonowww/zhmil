@@ -2,26 +2,39 @@
    box-sizing: border-box;
 }
 
+[hidden] {
+   display: none !important;
+}
+
 body {
-   width: 340px;
+   width: 380px;
    margin: 0;
-   padding: 16px;
-   background: #000;
-   color: #fff;
-   font: 14px/1.4 Arial, sans-serif;
+   padding: 14px;
+   background: #09090b;
+   color: #fafafa;
+   font: 14px/1.4 Roboto, "Segoe UI", system-ui, sans-serif;
+}
+
+header {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 10px;
+   margin-bottom: 12px;
 }
 
 .eyebrow {
    font-weight: 700;
-   letter-spacing: 1px;
+   letter-spacing: 0.08em;
    text-transform: uppercase;
-   opacity: 0.5;
-   font-size: 12px;
+   color: #71717a;
+   font-size: 10.5px;
 }
 
 h1 {
-   margin: 2px 0 12px;
-   font-size: 18px;
+   margin: 2px 0 0;
+   font-size: 17px;
+   font-weight: 600;
 }
 
 ul {
@@ -32,15 +45,19 @@ ul {
    gap: 6px;
 }
 
+li,
+.card {
+   padding: 8px;
+   background: #121215;
+   border: 1px solid rgba(255, 255, 255, 0.08);
+   border-radius: 8px;
+}
+
 li {
    display: grid;
-   grid-template-columns: 1fr auto auto auto;
+   grid-template-columns: 1fr auto auto auto auto;
    align-items: center;
    gap: 6px;
-   padding: 8px;
-   background: #111;
-   border: 1px solid #272727;
-   border-radius: 6px;
 }
 
 .title {
@@ -56,34 +73,141 @@ li {
 }
 
 .title span {
-   opacity: 0.5;
+   color: #71717a;
+   font-size: 11.5px;
+}
+
+/* Карточка открытого видео */
+.card {
+   display: grid;
+   gap: 8px;
+   margin-bottom: 12px;
+   padding: 10px;
+}
+
+.video-title {
+   font-size: 13.5px;
+   line-height: 1.35;
+   display: -webkit-box;
+   -webkit-line-clamp: 3;
+   -webkit-box-orient: vertical;
+   overflow: hidden;
+}
+
+.video-title .sep {
+   color: #71717a;
+}
+
+.video-title.bad {
+   color: #f87171;
+}
+
+.chips {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 6px;
+}
+
+.chip {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   height: 24px;
+   padding: 0 8px;
+   border: 1px solid rgba(255, 255, 255, 0.14);
+   border-radius: 6px;
    font-size: 12px;
+   color: #a1a1aa;
+}
+
+.chip i {
+   width: 7px;
+   height: 7px;
+   border-radius: 2px;
+   background: #71717a;
+}
+
+.chip.ok {
+   color: #fafafa;
+   border-color: rgba(74, 222, 128, 0.5);
+}
+
+.chip.ok i {
+   background: #4ade80;
+}
+
+.chip.warn {
+   color: #fafafa;
+   border-color: rgba(251, 191, 36, 0.7);
+}
+
+.chip.warn i {
+   background: #fbbf24;
+}
+
+.chip.bad {
+   color: #f87171;
+   border-color: rgba(248, 113, 113, 0.5);
+}
+
+.chip.bad i {
+   background: #f87171;
+}
+
+.row {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+}
+
+.note {
+   font-size: 12px;
+   color: #a1a1aa;
 }
 
 button {
    height: 32px;
    padding: 0 10px;
-   border: none;
+   border: 1px solid rgba(255, 255, 255, 0.08);
    border-radius: 6px;
    cursor: pointer;
-   font: 600 13px Arial, sans-serif;
-   background: #212223;
-   color: #eee;
+   font: 500 13px Roboto, "Segoe UI", system-ui, sans-serif;
+   background: #1f1f24;
+   color: #fafafa;
+   white-space: nowrap;
+   flex: none;
+   transition: transform 0.1s, filter 0.15s;
+}
+
+button:active {
+   transform: scale(0.97);
+}
+
+button:disabled {
+   opacity: 0.45;
+   cursor: default;
 }
 
 button.accent {
    background: #fe0000;
+   border-color: #fe0000;
    color: #fff;
+}
+
+button.ghost {
+   background: transparent;
+   border-color: rgba(255, 255, 255, 0.14);
 }
 
 button.remove {
    width: 32px;
    padding: 0;
    background: transparent;
-   color: #888;
+   border-color: transparent;
+   color: #71717a;
 }
 
-button:hover {
+button:hover:not(:disabled) {
    filter: brightness(1.2);
 }
 
@@ -95,26 +219,26 @@ form {
 input {
    height: 34px;
    padding: 0 10px;
-   border: 1px solid #272727;
+   border: 1px solid rgba(255, 255, 255, 0.14);
    border-radius: 6px;
-   background: #111;
+   background: #0e0e11;
    color: #fff;
-   font: 14px Arial, sans-serif;
+   font: 14px Roboto, "Segoe UI", system-ui, sans-serif;
 }
 
 input:focus {
    outline: none;
-   border-color: #fe0000;
+   border-color: rgba(255, 255, 255, 0.4);
 }
 
 #error {
    margin: 0;
-   color: #ff6b6b;
+   color: #f87171;
    font-size: 12px;
 }
 
 .hint {
    margin: 12px 0 0;
-   opacity: 0.5;
+   color: #71717a;
    font-size: 12px;
 }

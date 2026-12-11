@@ -1,0 +1,797 @@
+/* База VK Видео — компактно, в духе MUI-темы сайта (app/src/theme.js): фон #09090B, карточки #121215,
+   рамки вместо теней, небольшие скругления, без ряби, нажатие — scale(0.97) */
+
+:root {
+   --bg: #09090b;
+   --paper: #0e0e11;
+   --card: #121215;
+   --raised: #18181c;
+   --high: #1f1f24;
+   --line: rgba(255, 255, 255, 0.08);
+   --line-strong: rgba(255, 255, 255, 0.14);
+   --text: #fafafa;
+   --muted: #a1a1aa;
+   --dim: #71717a;
+   --accent: #fe0000;
+   --bad: #f87171;
+   --warn: #fbbf24;
+   --ok: #4ade80;
+   --radius: 8px;
+   --font: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+   --mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+   color-scheme: dark;
+}
+
+* {
+   box-sizing: border-box;
+}
+
+[hidden] {
+   display: none !important;
+}
+
+html,
+body {
+   margin: 0;
+   background: var(--bg);
+   color: var(--text);
+   font: 14px/1.4 var(--font);
+   -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+   font: inherit;
+   color: inherit;
+}
+
+/* ---------- Шапка ---------- */
+
+.bar {
+   position: sticky;
+   top: 0;
+   z-index: 10;
+   display: flex;
+   align-items: center;
+   gap: 16px;
+   padding: 10px 20px;
+   background: rgba(9, 9, 11, 0.86);
+   backdrop-filter: blur(12px);
+   border-bottom: 1px solid var(--line);
+}
+
+.brand {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   flex: none;
+}
+
+.logo {
+   display: grid;
+   place-items: center;
+   width: 32px;
+   height: 32px;
+   border-radius: 6px;
+   background: var(--accent);
+   font: 800 17px/1 var(--font);
+}
+
+.eyebrow {
+   font-size: 10.5px;
+   font-weight: 700;
+   letter-spacing: 0.08em;
+   text-transform: uppercase;
+   color: var(--dim);
+}
+
+h1 {
+   margin: 0;
+   font-size: 15px;
+   font-weight: 600;
+   letter-spacing: -0.01em;
+}
+
+.tabs {
+   display: flex;
+   gap: 2px;
+   padding: 2px;
+   border: 1px solid var(--line);
+   border-radius: var(--radius);
+   background: var(--paper);
+   overflow-x: auto;
+   flex: none;
+   max-width: 40vw;
+}
+
+.tabs:empty {
+   display: none;
+}
+
+.tab {
+   display: flex;
+   align-items: center;
+   gap: 6px;
+   height: 28px;
+   padding: 0 10px;
+   border: 0;
+   border-radius: 6px;
+   background: transparent;
+   color: var(--muted);
+   cursor: pointer;
+   white-space: nowrap;
+   font-size: 13px;
+   font-weight: 500;
+}
+
+.tab:hover {
+   color: var(--text);
+}
+
+.tab[aria-selected="true"] {
+   background: var(--high);
+   color: var(--text);
+   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.tab small {
+   font: 500 11px var(--mono);
+   color: var(--dim);
+}
+
+.search {
+   position: relative;
+   display: flex;
+   align-items: center;
+   flex: 1;
+   min-width: 180px;
+   max-width: 420px;
+   height: 34px;
+   padding: 0 8px 0 32px;
+   border: 1px solid var(--line-strong);
+   border-radius: var(--radius);
+   background: var(--paper);
+   transition: border-color 0.15s;
+}
+
+.search:focus-within {
+   border-color: rgba(255, 255, 255, 0.4);
+}
+
+.search svg {
+   position: absolute;
+   left: 10px;
+   width: 15px;
+   height: 15px;
+   fill: var(--dim);
+}
+
+.search input {
+   flex: 1;
+   min-width: 0;
+   height: 100%;
+   border: 0;
+   outline: 0;
+   background: none;
+   font-size: 13px;
+}
+
+.search input::placeholder {
+   color: var(--dim);
+}
+
+.search input::-webkit-search-cancel-button {
+   filter: invert(1) opacity(0.5);
+}
+
+kbd {
+   padding: 1px 6px;
+   border: 1px solid var(--line-strong);
+   border-radius: 4px;
+   font: 500 11px var(--mono);
+   color: var(--dim);
+}
+
+.search:focus-within kbd {
+   display: none;
+}
+
+.actions {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   margin-left: auto;
+   flex: none;
+}
+
+/* ---------- Кнопки (MUI Button без ряби) ---------- */
+
+.btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 6px;
+   height: 32px;
+   padding: 0 12px;
+   border: 1px solid var(--line-strong);
+   border-radius: 6px;
+   background: var(--card);
+   color: var(--text);
+   font-size: 13px;
+   font-weight: 500;
+   cursor: pointer;
+   white-space: nowrap;
+   transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.btn:hover {
+   background: var(--high);
+}
+
+.btn:active {
+   transform: scale(0.97);
+}
+
+.btn:disabled {
+   opacity: 0.4;
+   cursor: default;
+   transform: none;
+}
+
+.btn.contained {
+   background: var(--text);
+   border-color: var(--text);
+   color: #09090b;
+}
+
+.btn.contained:hover {
+   background: #e4e4e7;
+}
+
+.btn.outlined {
+   background: transparent;
+}
+
+.btn.outlined:hover:not(:disabled) {
+   background: rgba(255, 255, 255, 0.06);
+}
+
+.btn.text {
+   border-color: transparent;
+   background: transparent;
+}
+
+.btn.small {
+   height: 28px;
+   padding: 0 10px;
+   font-size: 12.5px;
+}
+
+.btn .count {
+   font: 500 11px var(--mono);
+   color: var(--muted);
+}
+
+/* ---------- Переключатель (MUI Switch, компактный) ---------- */
+
+.switch {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   font-size: 12.5px;
+   color: var(--muted);
+   cursor: pointer;
+   user-select: none;
+   white-space: nowrap;
+}
+
+.switch input {
+   position: absolute;
+   opacity: 0;
+   pointer-events: none;
+}
+
+.switch .track {
+   position: relative;
+   width: 30px;
+   height: 18px;
+   border-radius: 5px;
+   background: var(--high);
+   border: 1px solid var(--line-strong);
+   transition: background-color 0.15s;
+}
+
+.switch .thumb {
+   position: absolute;
+   top: 2px;
+   left: 2px;
+   width: 12px;
+   height: 12px;
+   border-radius: 3px;
+   background: var(--muted);
+   transition: transform 0.15s, background-color 0.15s;
+}
+
+.switch input:checked + .track {
+   background: var(--text);
+   border-color: var(--text);
+}
+
+.switch input:checked + .track .thumb {
+   transform: translateX(12px);
+   background: #09090b;
+}
+
+.switch input:focus-visible + .track {
+   outline: 2px solid rgba(255, 255, 255, 0.5);
+   outline-offset: 2px;
+}
+
+/* ---------- Фильтры (MUI Chip) ---------- */
+
+.filters {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 6px;
+   padding: 10px 20px;
+   border-bottom: 1px solid var(--line);
+}
+
+.chip {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   height: 26px;
+   padding: 0 10px;
+   border: 1px solid var(--line-strong);
+   border-radius: 6px;
+   background: transparent;
+   color: var(--muted);
+   font-size: 12.5px;
+   cursor: pointer;
+   transition: background-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.chip:hover {
+   color: var(--text);
+   background: rgba(255, 255, 255, 0.04);
+}
+
+.chip:active {
+   transform: scale(0.97);
+}
+
+.chip[aria-pressed="true"] {
+   background: var(--high);
+   border-color: rgba(255, 255, 255, 0.3);
+   color: var(--text);
+}
+
+.chip b {
+   font: 500 11.5px var(--mono);
+   color: var(--dim);
+}
+
+.chip[aria-pressed="true"] b {
+   color: var(--muted);
+}
+
+.chip .dot {
+   width: 7px;
+   height: 7px;
+   border-radius: 2px;
+}
+
+.stats {
+   margin-left: auto;
+   font: 12px var(--mono);
+   color: var(--dim);
+}
+
+/* ---------- Список (MUI List, dense) ---------- */
+
+main {
+   padding: 8px 12px 80px;
+}
+
+.list {
+   display: grid;
+}
+
+.row {
+   display: grid;
+   grid-template-columns: 82px minmax(0, 1fr) 40px 30px;
+   align-items: start;
+   gap: 0 14px;
+   padding: 9px 10px 10px;
+   border-radius: var(--radius);
+   border: 1px solid transparent;
+   cursor: pointer;
+   transition: background-color 0.12s;
+}
+
+.row + .row {
+   margin-top: 1px;
+}
+
+.row:hover {
+   background: var(--card);
+}
+
+.row.open {
+   background: var(--card);
+   border-color: var(--line);
+   margin: 6px 0;
+   cursor: default;
+}
+
+/* Название без тем — красным */
+.row.bad {
+   box-shadow: inset 2px 0 0 var(--bad);
+   background: rgba(248, 113, 113, 0.05);
+}
+
+.row.bad:hover,
+.row.bad.open {
+   background: rgba(248, 113, 113, 0.09);
+}
+
+.when {
+   display: grid;
+   gap: 2px;
+   padding-top: 1px;
+   font: 12px/1.35 var(--mono);
+   color: var(--muted);
+}
+
+.when .dur {
+   color: var(--dim);
+   font-size: 11px;
+}
+
+.body {
+   min-width: 0;
+}
+
+.title {
+   font-size: 13.5px;
+   line-height: 1.4;
+   display: -webkit-box;
+   -webkit-line-clamp: 2;
+   -webkit-box-orient: vertical;
+   overflow: hidden;
+   overflow-wrap: anywhere;
+}
+
+.row.open .title {
+   -webkit-line-clamp: unset;
+}
+
+.part {
+   color: var(--c);
+   border-radius: 4px;
+   padding: 0 2px;
+   margin: 0 -2px;
+   transition: background-color 0.12s, opacity 0.12s;
+}
+
+.sep {
+   color: var(--dim);
+}
+
+.row.bad .title {
+   color: var(--bad);
+}
+
+.badge {
+   display: inline-flex;
+   align-items: center;
+   height: 18px;
+   margin-left: 6px;
+   padding: 0 6px;
+   border-radius: 4px;
+   font-size: 11px;
+   font-weight: 600;
+   vertical-align: 1px;
+   white-space: nowrap;
+}
+
+.badge.bad {
+   color: var(--bad);
+   background: rgba(248, 113, 113, 0.14);
+}
+
+.badge.muted {
+   color: var(--muted);
+   background: rgba(255, 255, 255, 0.06);
+   font-weight: 500;
+}
+
+/* Линия таймкодов: части записи по времени, цвет — как у части названия */
+.line {
+   position: relative;
+   height: 4px;
+   margin-top: 7px;
+   border-radius: 2px;
+   background: rgba(255, 255, 255, 0.06);
+}
+
+.seg {
+   position: absolute;
+   top: 0;
+   bottom: 0;
+   border-radius: 2px;
+   background: var(--c, rgba(255, 255, 255, 0.26));
+   box-shadow: 1px 0 0 var(--bg);
+   cursor: pointer;
+   transition: opacity 0.12s, transform 0.12s;
+}
+
+.seg::before {
+   /* Цель для мыши побольше, чем 4px */
+   content: "";
+   position: absolute;
+   inset: -6px 0;
+}
+
+.row:hover .seg {
+   box-shadow: 1px 0 0 var(--card);
+}
+
+/* Наведение на часть названия ↔ её куски на линии */
+.row.focus .seg {
+   opacity: 0.18;
+}
+
+.row.focus .seg.on {
+   opacity: 1;
+   transform: scaleY(1.75);
+}
+
+.row.focus .part {
+   opacity: 0.4;
+}
+
+.row.focus .part.on {
+   opacity: 1;
+   background: color-mix(in srgb, var(--c) 18%, transparent);
+}
+
+.tk {
+   display: grid;
+   justify-items: center;
+   gap: 1px;
+   padding-top: 1px;
+   font: 600 13px/1.2 var(--mono);
+   color: var(--text);
+}
+
+.tk small {
+   font: 600 9px/1 var(--font);
+   letter-spacing: 0.06em;
+   color: var(--dim);
+}
+
+.tk.zero {
+   color: var(--bad);
+}
+
+.vk {
+   display: grid;
+   place-items: center;
+   width: 28px;
+   height: 28px;
+   margin-top: -4px;
+   border-radius: 6px;
+   color: var(--dim);
+   transition: background-color 0.12s, color 0.12s;
+}
+
+.vk:hover {
+   color: var(--text);
+   background: var(--high);
+}
+
+.vk svg {
+   width: 16px;
+   height: 16px;
+   fill: currentColor;
+}
+
+/* ---------- Подробности ---------- */
+
+.details {
+   grid-column: 2 / -1;
+   display: grid;
+   gap: 12px;
+   margin-top: 12px;
+   padding-top: 12px;
+   border-top: 1px solid var(--line);
+   cursor: auto;
+}
+
+.field {
+   display: grid;
+   gap: 6px;
+}
+
+.label {
+   font-size: 11px;
+   font-weight: 600;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--dim);
+}
+
+.edit {
+   display: flex;
+   gap: 6px;
+}
+
+.edit input {
+   flex: 1;
+   min-width: 0;
+   height: 32px;
+   padding: 0 10px;
+   border: 1px solid var(--line-strong);
+   border-radius: 6px;
+   background: var(--paper);
+   outline: 0;
+   font-size: 13px;
+}
+
+.edit input:focus {
+   border-color: rgba(255, 255, 255, 0.4);
+}
+
+.note {
+   font-size: 12.5px;
+   color: var(--muted);
+   overflow-wrap: anywhere;
+}
+
+.note b {
+   font-weight: 500;
+   color: var(--text);
+}
+
+.note .styled {
+   color: var(--ok);
+}
+
+.chapters {
+   display: grid;
+   gap: 2px;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+}
+
+.chapters li {
+   display: grid;
+   grid-template-columns: 10px max-content minmax(0, 1fr);
+   align-items: center;
+   gap: 8px;
+   padding: 3px 6px;
+   border-radius: 5px;
+   font-size: 13px;
+}
+
+.chapters li:hover,
+.chapters li.on {
+   background: rgba(255, 255, 255, 0.05);
+}
+
+.chapters i {
+   width: 8px;
+   height: 8px;
+   border-radius: 2px;
+   background: var(--c, rgba(255, 255, 255, 0.26));
+}
+
+.chapters a {
+   min-width: 136px;
+   white-space: nowrap;
+   font: 12px var(--mono);
+   color: var(--muted);
+   text-decoration: none;
+}
+
+.chapters a:hover {
+   color: var(--text);
+   text-decoration: underline;
+}
+
+.desc {
+   max-height: 180px;
+   margin: 0;
+   padding: 10px 12px;
+   overflow: auto;
+   border: 1px solid var(--line);
+   border-radius: 6px;
+   background: var(--paper);
+   font: 12.5px/1.5 var(--font);
+   color: var(--muted);
+   white-space: pre-wrap;
+   overflow-wrap: anywhere;
+}
+
+.meta {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 6px 14px;
+   font: 11.5px var(--mono);
+   color: var(--dim);
+}
+
+.empty {
+   padding: 64px 20px;
+   text-align: center;
+   color: var(--muted);
+}
+
+.empty b {
+   display: block;
+   margin-bottom: 4px;
+   color: var(--text);
+   font-size: 15px;
+}
+
+#sentinel {
+   height: 1px;
+}
+
+/* ---------- Подсказка и snackbar ---------- */
+
+.tip {
+   position: fixed;
+   z-index: 30;
+   max-width: 360px;
+   padding: 6px 9px;
+   border: 1px solid var(--line-strong);
+   border-radius: 6px;
+   background: var(--high);
+   font-size: 12.5px;
+   pointer-events: none;
+}
+
+.tip time {
+   display: block;
+   font: 11.5px var(--mono);
+   color: var(--muted);
+}
+
+.snack {
+   position: fixed;
+   left: 20px;
+   bottom: 20px;
+   z-index: 30;
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   max-width: min(560px, calc(100vw - 40px));
+   padding: 8px 8px 8px 14px;
+   border: 1px solid var(--line-strong);
+   border-radius: var(--radius);
+   background: var(--high);
+   font-size: 13px;
+}
+
+.snack button:empty {
+   display: none;
+}
+
+@media (max-width: 1100px) {
+   .bar {
+      flex-wrap: wrap;
+   }
+
+   .actions {
+      margin-left: 0;
+   }
+
+   .switch span:last-child {
+      display: none;
+   }
+}

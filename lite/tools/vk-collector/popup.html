@@ -7,9 +7,23 @@
    </head>
    <body>
       <header>
-         <div class="eyebrow">Жмилевский.РФ</div>
-         <h1>Сборщик VK Видео</h1>
+         <div>
+            <div class="eyebrow">Жмилевский.РФ</div>
+            <h1>Сборщик VK Видео</h1>
+         </div>
+         <button id="openDb" class="ghost" type="button" title="Вся база: названия, таймкоды, один стиль">База</button>
       </header>
+
+      <!-- Открыто видео на VK — его статус в базе -->
+      <section id="video" class="card" hidden>
+         <div class="eyebrow">Это видео</div>
+         <div id="videoTitle" class="video-title"></div>
+         <div id="videoChips" class="chips"></div>
+         <div class="row">
+            <button id="sync" class="accent" type="button">Обновить из VK</button>
+            <span id="videoNote" class="note"></span>
+         </div>
+      </section>
 
       <ul id="channels"></ul>
 
@@ -22,9 +36,11 @@
 
       <p class="hint">
          «Обновить» — только новые записи и свежие таймкоды. «Всё» — весь канал заново.
+         «Тест» — первые 40 видео: покажет на странице, что сохранится, ничего не запоминая.
          Пока идёт сбор, оставайся на вкладке VK. В конце скачается streams.js.
       </p>
 
+      <script src="titles.js"></script>
       <script src="popup.js"></script>
    </body>
 </html>
