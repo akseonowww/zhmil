@@ -138,8 +138,8 @@ export default [
          link: { name: "Telegram", url: "https://t.me/zhmilGOOOOOL" },
          // Кто делает сайт и контент — строка в подвале
          credits: [
-            { role: "Рисовка", name: "Лера" },
-            { role: "Нарезки и хайлайты", name: "Маркин" },
+            // { role: "Рисовка", name: "Лера" },
+            // { role: "Нарезки и хайлайты", name: "Маркин" },
          ],
       },
       vote: true, // true — взять вопрос и кандидатов из ../lite/data/config.js, числа из ../lite/data/vote.json

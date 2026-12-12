@@ -17,6 +17,7 @@
  */
 import { useSyncExternalStore } from "react";
 import CatLinks from "./links.js";
+import { DEV } from "./dev.js";
 
 export const APP = String(import.meta.env.BASE_URL || "/app/").replace(/\/+$/, "") || "";
 export const CAT = APP + "/cat";
@@ -70,7 +71,8 @@ export function parseRoute(loc = window.location, state = window.history.state) 
       const found = cat.nick ? CatLinks.findStreamer(cat.nick, streamerList) : null;
       // Запись, открытая кликом в каталоге, остаётся блоком в каталоге; по ссылке — страница записи
       const inCatalog = state && state.view === "catalog";
-      const page = cat.kind === "records" ? "records" : cat.kind === "stream" && !inCatalog ? "watch" : "catalog";
+      // «Все записи» — только в разработке; на сайте этот адрес показывает каталог с тем же поиском и тегом
+      const page = cat.kind === "records" ? (DEV ? "records" : "catalog") : cat.kind === "stream" && !inCatalog ? "watch" : "catalog";
       return {
          page,
          cat,

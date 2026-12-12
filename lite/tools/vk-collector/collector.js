@@ -18,9 +18,17 @@
  *   id, title, date (ГГГГ-ММ-ДД), duration (сек), image, hash (для плеера на сайте),
  *   original    — название как на VK, если title переименован (руками или «К одному стилю» в окне «База»);
  *   description — как есть, с таймкодами;
- *   chapters    — [[начало, конец, "название"], …] в секундах: конец главы = начало следующей,
- *                 у последней — конец записи.
+ *   chapters    — [[начало, конец, "название", "что"?], …] в секундах: конец главы = начало следующей,
+ *                 у последней — конец записи. Если таймкоды поправлены в «Базе» — свои, сборщик их не трогает;
+ *   quality     — лучшее качество, которое есть у видео на VK (1080 = FullHD; 0 — видео нет, эфир не записался);
+ *   live        — запись эфира: "postlive" (есть запись) или "failed" (не записалась); у загруженных видео нет;
+ *   start, end  — начало и конец эфира по Москве («2026-09-29T14:15:23+03:00»); у загруженных видео start — время загрузки;
+ *   kinds       — свои категории частей названия из «Базы»: { "еретик": "кино" }.
+ *   paid        — видео по подписке VK Donut: цена в ₽/мес (или true, если цену VK не показал).
  * Клипы и эфир, который идёт прямо сейчас, пропускаются.
+ * Платные видео (VK Donut) лежат в отдельном разделе канала: после «Все видео» сборщик проходит и его (…/donut).
+ * Их видно, только если в VK выполнен вход; без входа раздел пустой — сборщик просто идёт дальше.
+ * Ещё сборщик запоминает канал (лого, название, id, сколько видео на VK) — его видно в «Базе».
  *
  * На странице одного видео (vkvideo.ru/video-…) над плеером справа вверху — плитки 44×44:
  *   [база]  есть ли это видео в базе (зелёная — есть, серая — нет);
@@ -49,6 +57,7 @@
    const SAVE_EVERY_PAGES = 5; // как часто сохранять собранное по ходу
    const TEST_PAGES = 2; // «Тест»: столько порций по 20 видео
    const MAX_DESCRIPTION = 3000;
+   const owners = new Map(); // "-170567511" → { id, name, photo, screen, members } — из ответов VK (groups/profiles)
 
    // ---------- Перехват ответов VK: ставим сразу, до кода самой страницы ----------
    // Первую порцию «Все видео» VK присылает при загрузке (catalog.getVideo), следующие — при прокрутке
@@ -62,14 +71,22 @@
       if (/\/method\/catalog\.(getVideo|getSection)\b/.test(url) && (onResponse || (channelHandle() && early.length < 10))) {
          promise
             .then((response) => response.clone().json())
-            .then((json) => (onResponse ? onResponse(json) : early.push(json)))
+            .then((json) => {
+               rememberOwners(json);
+               if (onResponse) onResponse(json);
+               else early.push(json);
+            })
             .catch(() => {});
       }
-      // Страница видео: VK присылает само видео — с описанием, таймкодами, хэшем и обложкой
-      if (/\/method\/video\.getByIds\b/.test(url)) {
+      // Страница видео: VK присылает само видео — с описанием, таймкодами, хэшем, обложкой и файлами (качество).
+      // groups.getById — канал: название, лого
+      if (/\/method\/(video\.getByIds|groups\.getById)\b/.test(url)) {
          promise
             .then((response) => response.clone().json())
-            .then(rememberVideos)
+            .then((json) => {
+               rememberOwners(json);
+               if (/getByIds/.test(url)) rememberVideos(json);
+            })
             .catch(() => {});
       }
       return promise;
@@ -124,6 +141,10 @@
       let samePagesInRow = 0;
       let stopped = false;
       let saving = Promise.resolve();
+      let sectionEmpty = false; // раздел пустой (например, «VK Донат» без входа в VK)
+      let donutPrice = 0; // цена подписки VK Donut с карточек на странице
+      const section = job.section === "donut" ? "donut" : "all"; // «Все видео», потом платные
+      const sectionName = section === "donut" ? "платные (VK Донат)" : "«Все видео»";
 
       try {
          readTotal();
@@ -145,26 +166,27 @@
                      ? "Обновляю (уже знаю " + known + " видео)."
                      : known
                         ? "Обновляю — прошлый сбор не дошёл до конца, пройду весь канал."
-                        : "Обновляю — в этом браузере ещё не собирал, пройду весь канал.") + "\nОткрываю «Все видео»…"
+                        : "Обновляю — в этом браузере ещё не собирал, пройду весь канал.") + "\nОткрываю " + sectionName + "…"
          );
 
-         // ---------- Сбор идёт на вкладке «Все видео» ----------
-         const allPath = "/" + handle + "/all";
-         if (!giveUp && currentPath() !== allPath) {
+         // ---------- Сбор идёт на вкладке «Все видео», потом — «VK Донат» ----------
+         const sectionPath = "/" + handle + "/" + section;
+         if (!giveUp && currentPath() !== sectionPath) {
             // Открываем её — страница загрузится заново, и сбор продолжится сам
             job.navigating = true;
             job.updatedAt = Date.now();
             await dbPut(JOB_KEY, job);
-            panel.status("Открываю «Все видео»…");
-            location.assign(allPath);
+            panel.status("Открываю " + sectionName + "…");
+            location.assign(sectionPath);
             return;
          }
          if (!giveUp) {
             onResponse = (json) => (json && json.error ? onApiError(json.error) : onSection(json));
             early.splice(0).forEach(onResponse);
             const waitUntil = Date.now() + FIRST_PAGE_TIMEOUT;
-            while (!pages && Date.now() < waitUntil) await sleep(300);
-            if (!pages) throw new Error("VK не прислал список видео. Обнови страницу (F5) — сбор продолжится — или запусти его ещё раз.");
+            while (!pages && !sectionEmpty && Date.now() < waitUntil) await sleep(300);
+            if (!pages && section === "donut") sectionEmpty = true; // платных нет или нет входа в VK — не страшно
+            else if (!pages) throw new Error("VK не прислал список видео. Обнови страницу (F5) — сбор продолжится — или запусти его ещё раз.");
          }
 
          // ---------- Листаем, пока VK присылает новые порции ----------
@@ -173,7 +195,7 @@
          let hiddenWarned = false;
          let stalled = false;
          let caughtUp = false; // «Обновить» дошло до записей, которые уже есть и не менялись
-         while (!giveUp && !stopped && hasMore) {
+         while (!giveUp && !stopped && hasMore && !sectionEmpty) {
             if (mode === "test" && pages >= TEST_PAGES) break;
             if (mode === "update" && saved.complete && samePagesInRow >= SAME_PAGES_TO_STOP) {
                caughtUp = true;
@@ -200,6 +222,7 @@
             }
             if (idleSeconds >= NUDGE_AFTER_SECONDS) nudge();
             else scrollDown();
+            markPaidFromPage();
             await sleep(SCROLL_PAUSE);
             panel.status(
                progressText() +
@@ -227,7 +250,9 @@
                sample.map((s) => ({
                   дата: s.date,
                   название: s.title,
+                  начало: s.ts ? mskIso(s.ts).replace("T", " ").slice(0, 19) : "",
                   длительность: clock(s.duration),
+                  качество: qualityLabel(s.quality),
                   хэш: s.hash ? "есть" : "нет",
                   обложка: s.image ? "есть" : "нет",
                   описание: s.description.length + " симв.",
@@ -240,9 +265,26 @@
             return;
          }
 
-         // ---------- Собираем файл ----------
+         // ---------- «Все видео» готово — дальше платные (VK Донат) ----------
+         markPaidFromPage();
          const reachedEnd = !giveUp && !hasMore;
-         const result = await writeChannel(reachedEnd && mode === "full", saved.complete || reachedEnd || caughtUp);
+         if (section === "all" && !stopped && !giveUp) {
+            await writeChannel(reachedEnd && mode === "full", saved.complete || reachedEnd || caughtUp);
+            job.section = "donut";
+            job.navigating = true;
+            job.resumes = 0;
+            job.reached = 0;
+            job.allChanged = changedIds.size;
+            job.allStalled = stalled;
+            job.updatedAt = Date.now();
+            await dbPut(JOB_KEY, job);
+            panel.status("«Все видео» собраны (" + collected.size + "). Теперь платные — VK Донат…");
+            location.assign("/" + handle + "/donut");
+            return;
+         }
+
+         // ---------- Собираем файл ----------
+         const result = await writeChannel(section === "all" && reachedEnd && mode === "full", section === "all" ? saved.complete || reachedEnd || caughtUp : saved.complete);
          const streams = Object.values(result.streams).sort((a, b) => (b.ts || 0) - (a.ts || 0));
          const cacheSaved = result.ok;
          await dbDelete(JOB_KEY);
@@ -251,12 +293,14 @@
          download("streams.js", text);
 
          const chaptersCount = streams.filter((s) => s.chapters.length).length;
-         const summary = "Готово: " + streams.length + (total ? " из " + total : "") + " видео, с таймкодами — " + chaptersCount + ".";
+         const paidCount = streams.filter((s) => s.paid).length;
+         const summary = "Готово: " + streams.length + (total ? " из " + total : "") + " видео, с таймкодами — " + chaptersCount + (paidCount ? ", платных — " + paidCount : "") + ".";
          console.log("[zhmil] " + summary);
          panel.done(
             summary + "\n" +
                (reachedEnd && total > streams.length ? "Разница со счётчиком канала — клипы и идущий эфир, их сборщик пропускает.\n" : "") +
-               (Object.keys(saved.streams).length && !job.resumes ? "Новых или изменившихся с прошлого раза: " + changedIds.size + ".\n" : "") +
+               (Object.keys(saved.streams).length && !job.resumes ? "Новых или изменившихся с прошлого раза: " + ((job.allChanged || 0) + changedIds.size) + ".\n" : "") +
+               (section === "donut" && sectionEmpty ? "Платных видео не нашлось — если они есть, войди в VK в этом браузере и обнови ещё раз.\n" : "") +
                (stalled
                   ? "VK перестал присылать видео" + (lastError ? " (ответ VK: " + lastError.error_msg + ")" : "") +
                     ". Если на странице проверка «Вы не робот» — пройди её. Собранное сохранено — нажми «Обновить» ещё раз.\n"
@@ -288,24 +332,29 @@
       function onSection(json) {
          const response = json && json.response;
          if (!response) return;
-         const section = response.section || (response.catalog && (response.catalog.sections || []).find((s) => isAllUrl(s.url) && (s.blocks || []).length));
-         if (!section || !isAllUrl(section.url)) return;
+         const part = response.section || (response.catalog && (response.catalog.sections || []).find((s) => isSectionUrl(s.url) && (s.blocks || []).length));
+         if (!part || !isSectionUrl(part.url)) return;
          const videos = (response.videos || []).filter(isRecording);
          if (!owner) {
-            if (!videos.length) return;
+            if (!videos.length) {
+               if (!part.next_from) sectionEmpty = true; // «Видео пока нет»
+               return;
+            }
             owner = mostCommonOwner(videos);
          }
 
          pages++;
          lastPageAt = Date.now();
          lastError = null;
-         hasMore = Boolean(section.next_from);
+         hasMore = Boolean(part.next_from);
+         readDonutPrice();
 
          let changed = false;
          videos.forEach((video) => {
             if (String(video.owner_id) !== owner) return;
             const fresh = toStream(video);
-            const stream = applyTitle(saved.streams[fresh.id], fresh, saved.style);
+            if (section === "donut") fresh.paid = donutPrice || fresh.paid || true; // всё в разделе «VK Донат» — по подписке
+            const stream = applyUser(saved.streams[fresh.id], fresh, saved.style);
             if (!sameStream(saved.streams[stream.id], stream)) {
                changed = true;
                changedIds.add(stream.id);
@@ -325,8 +374,18 @@
          const latest = (await dbGet(handle)) || {};
          const before = latest.streams || saved.streams || {};
          const streams = reset ? {} : Object.assign({}, before);
-         collected.forEach((stream, id) => (streams[id] = applyTitle(before[id], Object.assign({}, stream), latest.style)));
-         const ok = await dbPut(handle, Object.assign({}, latest, { complete: Boolean(complete), streams }));
+         collected.forEach((stream, id) => (streams[id] = applyUser(before[id], Object.assign({}, stream), latest.style)));
+         readTotal();
+         // Канал: лого, название, id, сколько видео на VK, подписка VK Donut — для «Базы»
+         const channel = Object.assign(
+            {},
+            latest.channel,
+            owner ? owners.get(owner) || { id: Number(owner) } : {},
+            total ? { total } : {},
+            donutPrice ? { donut: { price: donutPrice, url: "https://vkvideo.ru/" + handle + "/donut" } } : {},
+            { handle, updatedAt: Date.now() }
+         );
+         const ok = await dbPut(handle, Object.assign({}, latest, { complete: Boolean(complete), streams, channel }));
          return { ok, streams };
       }
 
@@ -338,12 +397,36 @@
          await dbPut(JOB_KEY, job);
       }
 
-      function isAllUrl(url) {
+      function isSectionUrl(url) {
          try {
-            return decodeURIComponent(new URL(url, location.href).pathname).replace(/\/$/, "") === "/" + handle + "/all";
+            return decodeURIComponent(new URL(url, location.href).pathname).replace(/\/$/, "") === "/" + handle + "/" + section;
          } catch (e) {
             return false;
          }
+      }
+
+      // Цена подписки с плашки на карточке: aria-label «100 рублей в месяц», текст «По подписке за 100 ₽/мес»
+      function readDonutPrice() {
+         const badge = document.querySelector('[data-testid="video_card_donut_badge"]');
+         const text = badge ? (badge.getAttribute("aria-label") || "") + " " + badge.textContent : "";
+         const n = Number((text.match(/(\d[\d\s]*)\s*(?:руб|₽)/) || [])[1] || 0);
+         if (n) donutPrice = Number(String(n).replace(/\s/g, ""));
+      }
+
+      // Платные в «Все видео» (если VK их там показывает): плашка «По подписке» на карточке → по названию
+      function markPaidFromPage() {
+         readDonutPrice();
+         document.querySelectorAll('[data-testid="video_card_donut_badge"]').forEach((badge) => {
+            const card = badge.closest('[data-testid="catalog_item_video"], [data-testid="grid-item"]');
+            const titleEl = card && card.querySelector('[data-testid="video_card_title"] [title]');
+            const title = titleEl ? clean(titleEl.getAttribute("title")) : "";
+            if (!title) return;
+            collected.forEach((stream) => {
+               if ((stream.original || stream.title) !== title || stream.paid) return;
+               stream.paid = donutPrice || true;
+               changedIds.add(stream.id);
+            });
+         });
       }
 
       function onApiError(error) {
@@ -360,6 +443,7 @@
 
       function progressText() {
          const count = collected.size;
+         if (section === "donut") return "Платные (VK Донат): собрано " + count + (donutPrice ? ", подписка " + donutPrice + " ₽/мес" : "");
          return (
             "Собрано " + count +
             (total ? " из " + total + " (" + Math.min(100, Math.round((count / total) * 100)) + "%)" : "") +
@@ -390,8 +474,54 @@
          hash: (String(video.player || "").match(/[?&]hash=(\w+)/) || [])[1] || "",
          description,
          chapters: chapters.length ? chapters : chaptersFromText(description, duration),
-         ts: Number(video.date) || 0, // только для сортировки, в файл не попадает
+         quality: videoQuality(video),
+         live: String(video.live_status || ""),
+         paid: paidFromVideo(video),
+         ts: Number(video.date) || 0, // у эфира — время начала, у загруженного видео — время загрузки; в файл идёт как start
       };
+   }
+
+   // Лучшее качество из файлов плеера VK: mp4_1080 → 1080. Только failover_host — видео нет (эфир не записался) → 0.
+   // Файлов в ответе нет — null: качество неизвестно, плеер возьмёт FullHD
+   function videoQuality(video) {
+      const files = video && video.files;
+      if (!files || typeof files !== "object") return null;
+      const mp4 = Object.keys(files)
+         .map((key) => Number((key.match(/^mp4_(\d+)$/) || [])[1]))
+         .filter(Boolean);
+      if (mp4.length) return Math.max.apply(null, mp4);
+      if (files.hls || files.dash_sep || files.hls_fmp4 || files.dash_uni || files.hls_ondemand) {
+         const w = Number(video.width) || 0;
+         const h = Number(video.height) || 0;
+         return w && h ? Math.min(w, h) : 1080;
+      }
+      return 0;
+   }
+
+   // Платное видео (VK Donut) по полям ответа VK — если они там есть: что-то про donut или ограничение «для донов».
+   // Цена — если VK её прислал; иначе true (цену возьмём с плашки на странице)
+   function paidFromVideo(video) {
+      if (!video) return null;
+      const donutKeys = Object.keys(video).filter((key) => /donut/i.test(key) && video[key] && !(typeof video[key] === "object" && !Object.keys(video[key]).length));
+      const restriction = video.restriction ? JSON.stringify(video.restriction) : "";
+      if (!donutKeys.length && !/donut|дон|подписк/i.test(restriction)) return null;
+      const found = JSON.stringify(donutKeys.map((key) => video[key])).match(/"(?:price|amount)"\s*:\s*"?(\d+)/);
+      return found ? Number(found[1]) : true;
+   }
+
+   // Канал из ответов VK: groups (сообщества) и profiles (люди)
+   function rememberOwners(json) {
+      const r = json && json.response;
+      if (!r) return;
+      const groups = Array.isArray(r) ? r : r.groups || [];
+      groups.forEach((g) => {
+         if (!g || !g.id || !g.name) return;
+         owners.set(String(-Math.abs(g.id)), { id: -Math.abs(g.id), name: g.name, photo: g.photo_200 || g.photo_100 || "", screen: g.screen_name || "", members: Number(g.members_count) || 0 });
+      });
+      (Array.isArray(r) ? [] : r.profiles || []).forEach((p) => {
+         if (!p || !p.id || !p.first_name) return;
+         owners.set(String(p.id), { id: p.id, name: [p.first_name, p.last_name].filter(Boolean).join(" "), photo: p.photo_200 || p.photo_100 || "", screen: p.screen_name || "", members: 0 });
+      });
    }
 
    // VK присылает таймкоды уже разобранными: [{ time: 3826, text: "Аукцион" }, …]
@@ -446,10 +576,34 @@
       return fresh;
    }
 
+   // Всё, что поправлено в «Базе», переживает сбор: название (applyTitle), свои таймкоды, категории частей.
+   // Свои таймкоды остаются, пока их не вернут «Как на VK»; таймкоды с VK лежат рядом — в vkChapters
+   function applyUser(old, fresh, style) {
+      applyTitle(old, fresh, style);
+      const vk = fresh.chaptersEdited ? fresh.vkChapters || [] : fresh.chapters || [];
+      delete fresh.vkChapters;
+      delete fresh.chaptersEdited;
+      if (old && old.chaptersEdited) {
+         fresh.chapters = old.chapters || [];
+         fresh.vkChapters = vk;
+         fresh.chaptersEdited = true;
+      } else fresh.chapters = vk;
+      if (old && old.kinds && Object.keys(old.kinds).length) fresh.kinds = old.kinds;
+      else delete fresh.kinds;
+      if (!fresh.paid && old && old.paid) fresh.paid = old.paid; // платное узнаём в разделе «VK Донат» — не теряем в «Все видео»
+      return fresh;
+   }
+
+   // Таймкоды с VK (свои не считаются — они меняются только в «Базе»)
+   function vkChaptersOf(stream) {
+      return (stream.chaptersEdited ? stream.vkChapters : stream.chapters) || [];
+   }
+
    function sameStream(a, b) {
-      if (!a) return false;
-      return ["title", "description", "duration", "hash"].every((key) => a[key] === b[key]) &&
-         JSON.stringify(a.chapters) === JSON.stringify(b.chapters);
+      if (!a || !("quality" in a) || !("live" in a)) return false; // старые записи — без качества и времени эфира: дописать
+      return ["title", "description", "duration", "hash", "quality", "live"].every((key) => a[key] === b[key]) &&
+         (a.paid || null) === (b.paid || null) &&
+         JSON.stringify(vkChaptersOf(a)) === JSON.stringify(vkChaptersOf(b));
    }
 
    function mostCommonOwner(videos) {
@@ -465,7 +619,8 @@
          " * Записи стримов с vkvideo.ru/" + handle + "\n" +
          " * Собрано: " + now + ", видео: " + streams.length + "\n" +
          " * Файл создаёт расширение lite/tools/vk-collector — руками не правь, просто собери ещё раз.\n" +
-         " * chapters: [начало, конец, название] в секундах.\n" +
+         " * chapters: [начало, конец, название, что?] в секундах; quality — лучшее качество на VK (0 — видео нет);\n" +
+         " * start/end — начало и конец эфира по Москве; original — название на VK, если переименовано.\n" +
          " */\n" +
          "window.STREAMS = [\n" +
          streams
@@ -480,13 +635,25 @@
       return JSON.stringify(streams.map(forFile), null, 1);
    }
 
-   // В файл: без служебных ts и renamed, а original — только если название переименовано
+   // В файл: без служебных полей, original — только если название переименовано, время — по Москве
    function forFile(stream) {
       const copy = Object.assign({}, stream);
-      delete copy.ts;
-      delete copy.renamed;
+      ["ts", "renamed", "vkChapters", "chaptersEdited"].forEach((key) => delete copy[key]);
       if (!copy.original || copy.original === copy.title) delete copy.original;
+      if (copy.quality == null) delete copy.quality;
+      if (!copy.live) delete copy.live;
+      if (!copy.kinds || !Object.keys(copy.kinds).length) delete copy.kinds;
+      if (!copy.paid) delete copy.paid;
+      if (stream.ts) {
+         copy.start = mskIso(stream.ts);
+         if (stream.live && stream.duration) copy.end = mskIso(stream.ts + stream.duration);
+      }
       return copy;
+   }
+
+   // 1796979561 → "2026-12-11T09:39:21+03:00"
+   function mskIso(seconds) {
+      return new Date((Number(seconds) + 3 * 3600) * 1000).toISOString().slice(0, 19) + "+03:00";
    }
 
    function clean(text, keepLines) {
@@ -741,7 +908,7 @@
       const saved = handle ? (await dbGet(handle)) || { streams: {} } : { streams: {} };
       const entry = (saved.streams && saved.streams[id]) || null;
       // Описание на VK отличается от базы — пора обновить
-      const outdated = Boolean(entry && fresh && (entry.description !== fresh.description || JSON.stringify(entry.chapters) !== JSON.stringify(fresh.chapters)));
+      const outdated = Boolean(entry && fresh && (entry.description !== fresh.description || JSON.stringify(vkChaptersOf(entry)) !== JSON.stringify(fresh.chapters)));
       return { fresh, entry, outdated, total: Object.keys(saved.streams || {}).length, vkCount: fresh ? fresh.chapters.length : null };
    }
 
@@ -814,7 +981,9 @@
       const saved = (await dbGet(handle)) || { complete: false, streams: {} };
       if (!saved.streams) saved.streams = {};
       const old = saved.streams[id];
-      saved.streams[id] = mergeStream(old || {}, applyTitle(old, fresh, saved.style));
+      saved.streams[id] = mergeStream(old || {}, applyUser(old, fresh, saved.style));
+      const ownerId = id.split("_")[0];
+      if (owners.has(ownerId)) saved.channel = Object.assign({}, saved.channel, owners.get(ownerId), { handle });
       const ok = await dbPut(handle, saved);
       console.log("[zhmil] " + (ok ? "В базе " + handle + ": " : "Не удалось сохранить: ") + saved.streams[id].title + " — таймкодов " + fresh.chapters.length, saved.streams[id]);
       if (!overlay || overlay.id !== id) return ok;
@@ -892,10 +1061,16 @@
 
    // ================= Отчёт «Теста» =================
 
-   // 5025 → «1:23:45»
+   // 5025 → «01:23:45» — всегда в одном виде
    function clock(seconds) {
       const s = Math.max(0, Math.round(seconds || 0));
-      return Math.floor(s / 3600) + ":" + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+      return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, "0")).join(":");
+   }
+
+   function qualityLabel(q) {
+      if (q == null) return "FullHD (по умолчанию)";
+      if (q === 0) return "видео нет";
+      return q >= 2160 ? "4K" : q >= 1440 ? "2K" : q >= 1080 ? "FullHD" : q >= 720 ? "HD" : q >= 360 ? "SD " + q + "p" : "обрабатывается";
    }
 
    // Окно со всем, что сохранится: сводка сверху, ниже каждое видео — дата, длительность, хэш, описание, таймкоды
@@ -923,18 +1098,20 @@
             "с описанием — " + count((s) => s.description) + ", с таймкодами — " + count((s) => s.chapters.length) +
                ", с хэшем для плеера — " + count((s) => s.hash) + ", с обложкой — " + count((s) => s.image) + ". Тест ничего не запоминает."
          ),
-         el("div", "margin-top:4px;color:rgba(255,255,255,.45);font-size:12px", "Поля: id, title, date, duration, image, hash, description, chapters [начало, конец, название]. Полностью — в консоли (F12).")
+         el("div", "margin-top:4px;color:rgba(255,255,255,.45);font-size:12px", "Поля: id, title, date, duration, image, hash, description, chapters [начало, конец, название], quality, live, start, end. Полностью — в консоли (F12).")
       );
 
       const list = el("div", "overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px");
       for (const s of sample) {
          const card = el("div", "padding:10px 12px;border-radius:12px;background:#121215;border:1px solid rgba(255,255,255,.08)");
-         const meta = [s.date || "без даты", clock(s.duration), s.hash ? "хэш ✓" : "хэша нет", s.image ? "обложка ✓" : "обложки нет", s.description ? "описание " + s.description.length + " симв." : "описания нет"];
+         const start = s.ts ? mskIso(s.ts).slice(11, 16) : "";
+         const end = s.ts && s.live && s.duration ? mskIso(s.ts + s.duration).slice(11, 16) : "";
+         const meta = [s.date || "без даты", start ? (end ? "эфир " + start + "-" + end + " МСК" : "загружено " + start + " МСК") : "", clock(s.duration), qualityLabel(s.quality), s.hash ? "хэш ✓" : "хэша нет", s.image ? "обложка ✓" : "обложки нет", s.description ? "описание " + s.description.length + " симв." : "описания нет"].filter(Boolean);
          card.append(el("div", "font-size:12px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums", meta.join(" · ")), el("div", "margin-top:2px;font-weight:700", s.title || "(без названия)"));
          if (s.chapters.length) {
             const chapters = el("div", "margin-top:6px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px");
             for (const [start, end, name] of s.chapters) {
-               chapters.append(el("span", "color:#ff6b61;font-variant-numeric:tabular-nums;white-space:nowrap", clock(start) + "–" + clock(end)), el("span", "color:rgba(255,255,255,.85)", name));
+               chapters.append(el("span", "color:#ff6b61;font-variant-numeric:tabular-nums;white-space:nowrap", clock(start) + " - " + clock(end)), el("span", "color:rgba(255,255,255,.85)", name));
             }
             card.append(chapters);
          } else if (s.description) {

@@ -24,6 +24,7 @@ import OverlayScrollbar from "./components/OverlayScrollbar.jsx";
 import { Loader as PageLoader, EmptyState, StreamerAvatar, color } from "./kit";
 import { gsap, ScrollTrigger, reducedMotion } from "./lib/gsap.js";
 import { useStore, KEYS } from "./lib/store.js";
+import { DEV, DevBadge, devMark, devOnly, pageAllowed } from "./lib/dev.js";
 
 // Каждая страница — отдельный файл сборки: на главной не грузится код каталога и плеера
 const Home = lazy(() => import("./pages/Home.jsx"));
@@ -39,6 +40,7 @@ const Base = lazy(() => import("./pages/Base.jsx"));
 const Settings = lazy(() => import("./pages/Settings.jsx"));
 const SearchDialog = lazy(() => import("./components/SearchDialog.jsx"));
 
+// UI-кит, «Все записи» и База — только в разработке (lib/dev.js): на сайте в интернете их нет
 const PAGES = { home: Home, catalog: Catalog, records: Records, watch: Watch, auction: Auction, kit: Kit, history: History, chrono: Chronology, franchise: Franchise, base: Base, settings: Settings };
 // Страницы, которым для первого показа нужны записи и каталог — заставка ждёт и их
 const NEEDS_DATA = new Set(["catalog", "records", "watch", "history", "chrono", "franchise"]);
@@ -200,7 +202,7 @@ export default function App() {
       return () => window.removeEventListener("keydown", onKey);
    }, []);
 
-   const Page = PAGES[route.page];
+   const Page = pageAllowed(route.page) ? PAGES[route.page] : null;
 
    return (
       <CacheProvider value={mono ? monoEmotionCache() : normalEmotionCache()}>
@@ -220,6 +222,7 @@ export default function App() {
                <Suspense fallback={<PageLoader />}>
                   {/* Каждая новая страница появляется мягко (класс page-in в styles.css) */}
                   <Box key={pageKey} className="page-in" sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", "& > *": { flexShrink: 0 } }}>
+                     {Page && devOnly(route.page) && <DevPageNote />}
                      {Page ? (
                         <Page key={pageKey} streamer={streamer} streamers={streamers} data={data} route={route} scope={route.cat && route.all ? "" : streamer.id} playlists={playlists} />
                      ) : (
@@ -271,14 +274,27 @@ function Footer({ streamer }) {
             <Box component="a" href={LEGACY_URL} sx={{ color: "inherit" }}>
                Лёгкая версия
             </Box>
-            <Box component="a" href={href(streamer.id, "kit")} sx={{ color: "inherit" }}>
-               UI-кит
-            </Box>
+            {DEV && (
+               <Box component="a" href={href(streamer.id, "kit")} sx={{ color: "inherit", ...devMark, px: 0.5 }}>
+                  UI-кит
+                  <DevBadge />
+               </Box>
+            )}
             <Box component="a" href={href(streamer.id, "settings")} sx={{ color: "inherit" }}>
                Настройки
             </Box>
             {streamer.updatedAt && <span>данные от {formatDate(isoDay(streamer.updatedAt))}</span>}
          </Stack>
+      </Box>
+   );
+}
+
+// Полоска над страницей только для разработки — чтобы не забыть, что на сайте её не будет
+function DevPageNote() {
+   return (
+      <Box sx={{ mx: "var(--page-pad)", mt: 1.5, mb: 0.5, px: 1.5, py: 1, ...devMark, display: "flex", alignItems: "center", gap: 1, fontSize: 13, color: "#ffc24d" }}>
+         <DevBadge sx={{ marginLeft: 0 }} />
+         Эта страница только для разработки (npm start) — на сайте в интернете её нет.
       </Box>
    );
 }

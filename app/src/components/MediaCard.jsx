@@ -14,6 +14,8 @@
  *   └──────────────────────────────────────────────────────────────────────────────┘
  *
  * Высота одна (компактно, как экран в зале); вкладки «Серии» и «Детали» открываются в этом же блоке.
+ * «Смотреть» — описание остаётся слева, видео целиком справа, высота кадра та же. Навёл на видео и нажал —
+ * видео на всю ширину карточки, описание уходит под него, остаётся только логотип (нажал на него — описание вернулось).
  * hero — карточка вместо главного слайдера: заезжает под шапку, как сам слайдер. Слайдер (Hero.jsx) собран в той же
  * геометрии (высота, колонка текста, кадр справа) — открыл «О фильме» или «Смотреть», и ничего не сдвигается.
  * На телефоне: вкладки и закрыть сверху, видео 16:9, ниже текст.
@@ -28,14 +30,16 @@ import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import { alpha } from "@mui/material/styles";
 import { MediaFrame, FullInfo, TOP_BAR, squareButton } from "./InlineShell.jsx";
+import { ZhLogo } from "../kit/media.jsx";
 import IntroReel from "./IntroReel.jsx";
 import SaveToList from "./SaveToList.jsx";
 import { LinkIcon, StreamerAvatar, color } from "../kit";
 import { useStore, KEYS, setStatus, toggleInList, LATER, listsOf } from "../lib/store.js";
 import { gsap, useGSAP, reducedMotion } from "../lib/gsap.js";
+import { primeSound } from "../lib/sound.js";
 import { useHeroMode } from "../lib/ui.js";
 import { formatDate, plural, count } from "../lib/format.js";
-import { RiCloseLine, RiPencilLine, RiPlayFill, RiBookmarkLine, RiBookmarkFill, RiExternalLinkLine, RiArrowRightLine, RiContractLeftRightLine, RiInformationLine, RiArrowDownSLine } from "../lib/icons.js";
+import { RiCloseLine, RiPencilLine, RiPlayFill, RiBookmarkLine, RiBookmarkFill, RiExternalLinkLine, RiArrowRightLine, RiArrowLeftLine, RiInformationLine, RiMovie2Line, RiEyeLine, RiEyeFill } from "../lib/icons.js";
 
 // Высота карточки на компьютере: компактно, без пустоты (≈ 580 на 1556 — как экран в зале)
 export const CARD_H = "clamp(520px, 38vw, 660px)";
@@ -58,7 +62,10 @@ export const aboutColumn = (top) => ({
    zIndex: 2,
 });
 
-export default function MediaCard({ root, v, mobile, hero = false, image, tabs, tab, onTab, onClose, onEdit, page, full, about, other, slider = null, children }) {
+// otherScroll={false} — вкладка листает себя сама (у «Деталей» свои прокрутки у описания и у таблицы)
+// full — что показать на весь экран: { poster, logo, title, label, rating, onRate, letter, name } (InlineShell.FullInfo)
+// endCard — экран «что дальше», когда кусок дошёл до конца (поверх видео, и на весь экран тоже)
+export default function MediaCard({ root, v, mobile, hero = false, image, tabs, tab, onTab, onClose, onEdit, page, full, about, other, otherScroll = true, endCard = null, slider = null, children }) {
    const box = useRef(null);
    const showAbout = tab === "about" || v.full;
    useHeroMode(hero); // на месте слайдера шапка остаётся прозрачной поверх кадра
@@ -73,15 +80,37 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
    );
 
 
-   // Смотрят со звуком — кадр во всю карточку. Описание не пропадает: сворачивается в строку сверху
-   // («ⓘ Казино ▾»), нажал — раскрывается поверх видео, ещё раз — снова свёрнуто.
-   // Нажали вкладку или «Свернуть» — звук выкл., всё как было
+   // Смотрят со звуком — описание остаётся, видео справа целиком. Навёл на видео и нажал (фокус уходит в плеер) —
+   // focus: видео на всю ширину, описание уходит под него, виден только логотип. Нажали вкладку — звук выкл., всё как было
    const theater = v.theater && !mobile;
-   const [infoOpen, setInfoOpen] = useState(false);
+   const [focus, setFocus] = useState(false);
+   const [hoverVideo, setHoverVideo] = useState(false);
+   const hoverRef = useRef(false);
+   const onHover = (on) => {
+      hoverRef.current = on;
+      setHoverVideo(on);
+   };
    useEffect(() => {
-      if (!theater) setInfoOpen(false);
+      if (!theater) setFocus(false);
    }, [theater]);
-   const infoShown = !theater || infoOpen;
+   // Нажатие внутри плеера (VK / YouTube — чужой iframe) само до нас не доходит: окно теряет фокус, а фокус у iframe
+   useEffect(() => {
+      if (!theater || focus || !showAbout) return;
+      const onBlur = () =>
+         setTimeout(() => {
+            const el = document.activeElement;
+            if (hoverRef.current && el && el.tagName === "IFRAME" && root.current && root.current.contains(el)) setFocus(true);
+         }, 0);
+      window.addEventListener("blur", onBlur);
+      return () => window.removeEventListener("blur", onBlur);
+   }, [theater, focus, showAbout, root]);
+   useEffect(() => {
+      if (!focus) return;
+      const onKey = (e) => e.key === "Escape" && setFocus(false);
+      window.addEventListener("keydown", onKey);
+      return () => window.removeEventListener("keydown", onKey);
+   }, [focus]);
+
    const tabsBar = (
       <CardTabs
          tabs={tabs}
@@ -94,10 +123,10 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
    );
    const tools = (
       <Stack direction="row" sx={{ gap: 1, alignItems: "center", flex: "none" }}>
-         {theater && (
-            <Tooltip title="Выключить звук и вернуть описание">
-               <Button onClick={v.toggleSound} startIcon={<RiContractLeftRightLine size={18} />} sx={{ ...glass, height: 40, px: 1.75, fontSize: 14 }}>
-                  Свернуть
+         {theater && showAbout && (
+            <Tooltip title={focus ? "Вернуть описание (Esc)" : "Видео на всю карточку — или просто нажми на видео"}>
+               <Button onClick={() => setFocus(!focus)} startIcon={focus ? <RiInformationLine size={18} /> : <RiMovie2Line size={18} />} sx={{ ...glass, height: 40, px: 1.75, fontSize: 14 }}>
+                  {focus ? "Описание" : "Только видео"}
                </Button>
             </Tooltip>
          )}
@@ -116,7 +145,7 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
                </IconButton>
             </Tooltip>
          )}
-         {onClose && (
+         {onClose && !mobile && (
             <IconButton aria-label="Закрыть" onClick={onClose} sx={{ ...glass, width: 40, height: 40 }}>
                <RiCloseLine size={26} />
             </IconButton>
@@ -124,13 +153,18 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
       </Stack>
    );
    const intro = v.intro && <IntroReel info={v.intro} onDone={v.finishIntro} />;
-   const fullInfo = v.full && <FullInfo poster={full.poster} title={full.title} label={full.label} onExit={v.toggleFullscreen} />;
+   const fullInfo = v.full && !v.intro && <FullInfo {...full} onExit={v.toggleFullscreen} />;
 
-   // ---------- телефон ----------
+   // ---------- телефон: как отдельная страница — слева «назад», дальше вкладки ----------
    if (mobile) {
       return (
          <Box ref={root} sx={{ position: "relative", bgcolor: color.bg }}>
-            <Stack direction="row" sx={{ alignItems: "center", gap: 1, px: 1.5, py: 1 }}>
+            <Stack direction="row" sx={{ position: "sticky", top: 0, zIndex: 5, alignItems: "center", gap: 0.5, px: 1, py: 1, bgcolor: color.bg }}>
+               {onClose && (
+                  <IconButton aria-label="Назад" onClick={onClose} sx={{ width: 40, height: 40, color: "#fff", flex: "none" }}>
+                     <RiArrowLeftLine size={24} />
+                  </IconButton>
+               )}
                <Box sx={{ flex: 1, minWidth: 0 }}>{tabsBar}</Box>
                {tools}
             </Stack>
@@ -140,6 +174,7 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
                {tab === "about" ? about : other}
             </Box>
             {intro}
+            {endCard}
             {children}
          </Box>
       );
@@ -160,7 +195,7 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
          }}
       >
          {showAbout ? (
-            <MediaFrame v={v} image={image} controls theaterTop={`calc(${top} + ${TOP_BAR}px)`} />
+            <MediaFrame v={v} image={image} controls theaterTop={`calc(${top} + ${TOP_BAR}px)`} focus={focus} onHover={theater ? onHover : undefined} />
          ) : (
             <Box aria-hidden sx={{ position: "absolute", inset: 0, overflow: "hidden" }}>
                {image && <Box component="img" src={image} alt="" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover", filter: "blur(36px) brightness(.32)", transform: "scale(1.15)" }} />}
@@ -172,27 +207,29 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
                <Stack ref={box} direction="row" sx={{ position: "absolute", top, left: 0, right: 0, height: TOP_BAR, alignItems: "center", gap: 2, px: "var(--page-pad)", zIndex: 3 }}>
                   <Stack direction="row" sx={{ flex: 1, minWidth: 0, alignItems: "center", gap: 2 }}>
                      {tabsBar}
-                     {/* Свёрнутое описание во время просмотра */}
-                     {theater && showAbout && (
-                        <ButtonBase onClick={() => setInfoOpen((o) => !o)} aria-expanded={infoOpen} sx={{ ...glass, height: 36, px: 1.5, gap: 0.75, fontSize: 14, fontWeight: 600, maxWidth: 360, minWidth: 0 }}>
-                           <RiInformationLine size={18} style={{ flex: "none" }} />
-                           <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                              {full && full.title ? full.title : "Описание"}
-                           </Box>
-                           <RiArrowDownSLine size={18} style={{ flex: "none", transform: infoOpen ? "rotate(180deg)" : "none", transition: "transform .25s" }} />
-                        </ButtonBase>
-                     )}
                   </Stack>
                   {tools}
                </Stack>
                {showAbout ? (
-                  <>
-                     {/* Раскрыли описание поверх видео — под ним затемнение слева */}
-                     <Box aria-hidden sx={{ position: "absolute", inset: 0, zIndex: 1, pointerEvents: "none", background: "linear-gradient(90deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.6) 38%, rgba(0,0,0,0) 62%)", opacity: theater && infoOpen ? 1 : 0, transition: "opacity .35s" }} />
-                     <Box data-tab="about" aria-hidden={!infoShown || undefined} sx={{ ...aboutColumn(top), opacity: infoShown ? 1 : 0, visibility: infoShown ? "visible" : "hidden", transform: infoShown ? "none" : "translateY(-16px)", transition: "opacity .35s, visibility .35s, transform .45s cubic-bezier(.2,.8,.2,1)" }}>
-                        {about}
-                     </Box>
-                  </>
+                  <Box
+                     data-tab="about"
+                     onClick={focus ? () => setFocus(false) : undefined}
+                     title={focus ? "Вернуть описание" : undefined}
+                     sx={{
+                        ...aboutColumn(top),
+                        // Навёл на видео — описание чуть гаснет (нажмёшь — уйдёт под видео); focus — виден только логотип
+                        opacity: theater && hoverVideo && !focus ? 0.55 : 1,
+                        transition: "opacity .35s",
+                        pointerEvents: focus ? "none" : "auto",
+                        ...(theater && { "& [data-anim]": { transition: "opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1)" } }),
+                        ...(focus && {
+                           "& [data-anim]:not([data-keep])": { opacity: 0, transform: "translateY(24px)", pointerEvents: "none" },
+                           "& [data-keep]": { pointerEvents: "auto", cursor: "pointer" },
+                        }),
+                     }}
+                  >
+                     {about}
+                  </Box>
                ) : (
                   // Остальные вкладки — в той же высоте; что не влезло, листается внутри (низ плавно гаснет)
                   <Box
@@ -204,14 +241,18 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        overflowY: "auto",
-                        overscrollBehavior: "contain",
                         px: "var(--page-pad)",
                         pt: 1,
-                        pb: 5,
-                        scrollbarWidth: "thin",
-                        scrollbarColor: `${alpha("#fff", 0.25)} transparent`,
-                        maskImage: "linear-gradient(180deg, #000 calc(100% - 48px), transparent)",
+                        ...(otherScroll
+                           ? {
+                                overflowY: "auto",
+                                overscrollBehavior: "contain",
+                                pb: 5,
+                                scrollbarWidth: "thin",
+                                scrollbarColor: `${alpha("#fff", 0.25)} transparent`,
+                                maskImage: "linear-gradient(180deg, #000 calc(100% - 48px), transparent)",
+                             }
+                           : { overflow: "hidden", pb: 3, display: "flex", flexDirection: "column" }),
                      }}
                   >
                      {other}
@@ -220,6 +261,7 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
             </>
          )}
          {intro}
+         {endCard}
          {children}
       </Box>
    );
@@ -314,19 +356,16 @@ export function ReactionsLine({ reactions, onAll, hrefOf, max = 3 }) {
             aria-label={`Реакции: ${reactions.map((r) => r.streamer.name).join(", ")}`}
             title={(sample ? "Пример (при npm start): " : "Реакции: ") + reactions.map((r) => r.streamer.name).join(", ")}
             sx={{
+               // Без фона и рамки — просто аватарки и текст; наведи — текст ярче
                maxWidth: 1,
                height: 34,
-               pl: 0.5,
-               pr: 1.5,
+               pr: 0.5,
                gap: 1,
-               borderRadius: 999,
-               bgcolor: alpha("#fff", 0.04),
-               border: `1px ${sample ? "dashed" : "solid"} rgba(255, 255, 255, ${sample ? 0.2 : 0.08})`,
-               backdropFilter: "blur(8px)",
+               borderRadius: "var(--r-xs)",
                color: "inherit",
                textDecoration: "none",
-               transition: "background-color .2s, border-color .2s, transform .15s",
-               "&:hover": { bgcolor: alpha("#fff", 0.08), borderColor: "rgba(255, 255, 255, 0.16)" },
+               transition: "transform .15s",
+               "&:hover .reactions-rest": { color: "#fff" },
                "&:active": { transform: "scale(0.97)" },
             }}
          >
@@ -339,7 +378,7 @@ export function ReactionsLine({ reactions, onAll, hrefOf, max = 3 }) {
                <Box component="span" sx={{ color: "primary.main", fontWeight: 700 }}>
                   {first.streamer.name}
                </Box>
-               <Box component="span" sx={{ color: alpha("#fff", 0.6), fontWeight: 500 }}>
+               <Box component="span" className="reactions-rest" sx={{ color: alpha("#fff", 0.6), fontWeight: 500, transition: "color .2s" }}>
                   {rest > 0 ? ` и ещё ${rest} ${plural(rest, "реакция", "реакции", "реакций")}` : " тоже смотрел"}
                   {sample ? "*" : ""}
                </Box>
@@ -437,22 +476,117 @@ export function WatchLater({ statusKey, item }) {
    );
 }
 
-// Кнопки: ▶ Смотреть · значки «Буду смотреть» и «в плейлист» без подписей (звук и весь экран — на самом кадре)
-export function CardActions({ v, canPlay = true, mobile, statusKey, item, chrono, extra }) {
+/*
+ * Два плейлиста тайтла — «Буду смотреть» и «Смотреть сейчас» (статус в библиотеке, во «Моё» — двумя рядами).
+ * Одна кнопка на плейлист; нажал ещё раз — убрал. На телефоне с подписями, на компьютере значки с подсказкой.
+ */
+export function StatusButtons({ statusKey, mobile }) {
+   const statuses = useStore(KEYS.status);
+   const status = statuses[statusKey] || "";
+   const items = [
+      { id: "watchlist", label: "Буду смотреть", on: RiBookmarkFill, off: RiBookmarkLine },
+      { id: "watching", label: "Смотреть сейчас", on: RiEyeFill, off: RiEyeLine },
+   ];
+   return items.map((it) => {
+      const on = status === it.id;
+      const Icon = on ? it.on : it.off;
+      const button = (
+         <Button
+            key={it.id}
+            onClick={() => setStatus(statusKey, on ? null : it.id)}
+            aria-pressed={on}
+            aria-label={it.label}
+            sx={{
+               ...squareButton,
+               width: mobile ? "auto" : 52,
+               minWidth: 52,
+               px: mobile ? 1.5 : 0,
+               gap: 0.75,
+               fontSize: 14,
+               fontWeight: 600,
+               color: on ? "var(--md-sys-color-on-secondary-container)" : "#fff",
+               bgcolor: on ? "var(--md-sys-color-secondary-container)" : alpha("#fff", 0.08),
+               "&:hover": { bgcolor: on ? "var(--md-sys-color-secondary-container)" : alpha("#fff", 0.14) },
+            }}
+         >
+            <Icon size={22} />
+            {mobile && it.label}
+         </Button>
+      );
+      return mobile ? (
+         button
+      ) : (
+         <Tooltip key={it.id} title={on ? `В «${it.label}» — убрать` : it.label}>
+            {button}
+         </Tooltip>
+      );
+   });
+}
+
+// Оценка стримера — плиткой рядом с плейлистами: «Ж 8». Нет оценки — пунктир «Ж +» (поставить в «Править»)
+export function ScoreTile({ value, letter = "Ж", name = "стримера", onEdit }) {
+   if (value == null && !onEdit) return null;
+   const n = Number(String(value).replace(",", "."));
+   const empty = value == null;
+   const logo = letter === "Ж" ? <ZhLogo size={12} /> : <Box component="span" sx={{ fontSize: 16, fontWeight: 800 }}>{letter}</Box>;
+   return (
+      <Tooltip title={empty ? `Оценки ${name} ещё нет — поставить` : `Оценка ${name}`}>
+         <ButtonBase
+            onClick={empty ? onEdit : undefined}
+            component={empty ? "button" : "span"}
+            disableRipple={!empty}
+            aria-label={empty ? `Поставить оценку ${name}` : `Оценка ${name}: ${value}`}
+            sx={{
+               ...squareButton,
+               width: "auto",
+               px: 1.5,
+               gap: 0.75,
+               fontSize: 18,
+               fontWeight: 700,
+               fontVariantNumeric: "tabular-nums",
+               cursor: empty ? "pointer" : "default",
+               ...(empty
+                  ? { bgcolor: "transparent", border: "2px dashed", borderColor: (t) => alpha(t.palette.primary.main, 0.55), color: alpha("#fff", 0.6), "&:hover": { color: "#fff", borderColor: "primary.main" } }
+                  : { "&:hover": { bgcolor: alpha("#fff", 0.08) }, "&:active": { transform: "none", borderRadius: "var(--r-btn)" } }),
+            }}
+         >
+            <Box component="span" sx={{ display: "flex", color: "primary.main" }}>
+               {logo}
+            </Box>
+            {empty ? "+" : <Box component="span" sx={{ color: Number.isFinite(n) ? (n >= 7 ? "#3BB33B" : n >= 5 ? "#cfcfcf" : "#FF5500") : "#fff" }}>{String(value).replace(".", ",")}</Box>}
+         </ButtonBase>
+      </Tooltip>
+   );
+}
+
+// Кнопки: ▶ Смотреть · у тайтла — «Буду смотреть», «Смотреть сейчас» и оценка стримера;
+// у записи — «Смотреть позже» и «в плейлист» (звук и весь экран — на самом кадре)
+export function CardActions({ v, canPlay = true, mobile, statusKey, item, chrono, extra, score }) {
    return (
       <Stack data-anim direction="row" sx={{ gap: 1, flexWrap: mobile ? "wrap" : "nowrap", alignItems: "center" }}>
          <Button
             variant="contained"
             size="large"
-            onClick={() => v.watch()}
+            // «Смотреть» — сразу на весь экран: заставка со звуком, потом видео (звук будим здесь, пока это нажатие)
+            onClick={() => {
+               primeSound();
+               v.watch({ fullscreen: true });
+            }}
             disabled={!canPlay}
             startIcon={<RiPlayFill />}
             sx={{ minWidth: mobile ? 0 : 168, flex: mobile ? "1 1 100%" : "none", height: 52, fontSize: 17, fontWeight: 700 }}
          >
             {canPlay ? "Смотреть" : "Скоро"}
          </Button>
-         <WatchLater statusKey={statusKey} item={item} />
-         <SaveToList item={item} chrono={chrono} sx={squareButton} />
+         {statusKey ? (
+            <StatusButtons statusKey={statusKey} mobile={mobile} />
+         ) : (
+            <>
+               <WatchLater statusKey={statusKey} item={item} />
+               <SaveToList item={item} chrono={chrono} sx={squareButton} />
+            </>
+         )}
+         {score}
          {extra}
       </Stack>
    );

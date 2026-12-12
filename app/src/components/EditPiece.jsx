@@ -59,9 +59,9 @@ function Form({ piece, pieces, current, onPick, streamer, now, onClose }) {
    const edits = useEdits();
    const target = useMemo(() => {
       const row = w.row || (table ? (findRow(table, { s: w.stream.id, key: title.key }) || {}).row : null) || null;
-      return { row, s: w.stream.id, key: title.key, t0: w.start || 0 };
+      return { row, s: w.stream.id, key: title.key, t0: (w.t0 ?? w.start) || 0 };
    }, [w, title, table]);
-   const edit = editFor(edits.items, { row: target.row, s: w.stream.id, t: w.start || 0 }, title.key) || edits.items[editId(target)] || null;
+   const edit = editFor(edits.items, { row: target.row, s: w.stream.id, t: (w.t0 ?? w.start) || 0 }, title.key) || edits.items[editId(target)] || null;
    const tableRow = table && target.row ? table.rows.find((r) => r.row === target.row) : null;
    const { base, values: initial } = useMemo(() => valuesOf({ table, row: tableRow, piece: w, title, edit }), [table, tableRow, w, title, edit]);
    const [values, setValues] = useState(initial);
@@ -104,7 +104,7 @@ function Form({ piece, pieces, current, onPick, streamer, now, onClose }) {
       const has = list.some((x) => x.toLowerCase().startsWith(word));
       set("warn", (has ? list.filter((x) => !x.toLowerCase().startsWith(word)) : [...list, word]).join(", "));
    };
-   const hidden = /^(true|истина|1|да|x|х|\+|yes)$/i.test(String(values.hide || "").trim());
+   const hidden = /^(true|ист xина|1|да|x|х|\+|yes)$/i.test(String(values.hide || "").trim());
 
    return (
       <Box sx={{ p: { xs: 2, sm: 3 } }}>

@@ -1,6 +1,6 @@
 /*
  * UI-кит: карточки витрины, как на Кинопоиске —
- *   TopTile        «Топ-10 за месяц»: огромная цифра и постер внахлёст
+ *   TopTile        «Топ-10 за месяц»: огромная узкая цифра (шрифт Sexsmith) и постер внахлёст
  *   FranchiseTile  франшиза: веер постеров, название, сколько фильмов и видео
  *   ChronoTile     хронология: кадр, линия времени с точками, сколько видео и за какие годы
  *   MediaCounts    «▶ 12 видео · 3 источника» — счётчики под названием
@@ -14,7 +14,7 @@ import Typography from "@mui/material/Typography";
 import ButtonBase from "@mui/material/ButtonBase";
 import { alpha } from "@mui/material/styles";
 import { color, font, radius } from "./tokens.js";
-import { LinkIcon } from "./media.jsx";
+import { LinkIcon, NoTimecodes } from "./media.jsx";
 import { count } from "../lib/format.js";
 import { reducedMotion } from "../lib/gsap.js";
 import { RiPlayFill, RiStackFill, RiRoadMapLine, RiLinksLine } from "../lib/icons.js";
@@ -26,11 +26,19 @@ const coverHover = {
 
 // ---------------- Топ-10 ----------------
 
+// Ширина цифр шрифта Sexsmith (на 1000 единиц кегля) — он узкий, поэтому цифра занимает в 2 раза меньше места,
+// чем жирный Golos, и на ширину экрана влезает больше обложек
+const SEXSMITH_DIGITS = { 0: 397, 1: 233, 2: 320, 3: 303, 4: 303, 5: 314, 6: 319, 7: 263, 8: 332, 9: 315 };
+const TOP_FONT = 129; // кегль в единицах рисунка: высота цифры ≈ 100 (заглавные у Sexsmith — 0,775 кегля)
+const TOP_STROKE = 9;
+
 export const TopTile = memo(function TopTile({ rank, title, href, onClick, active = false }) {
-   // Цифра «врезана» в обложку: большая, с чёрной обводкой цвета фона — край постера будто вырезан под неё.
+   // Цифра «врезана» в обложку: высокая узкая (Sexsmith), с обводкой цвета фона — край постера будто вырезан под неё.
    // Плитка компактная: цифра заходит на постер почти наполовину
-   const two = rank >= 10;
-   const vw = two ? 132 : 74; // ширина цифры в единицах рисунка (высота — 100)
+   const advance = String(rank)
+      .split("")
+      .reduce((sum, d) => sum + (SEXSMITH_DIGITS[d] || 320), 0);
+   const vw = Math.round((advance * TOP_FONT) / 1000) + TOP_STROKE + 2; // ширина цифры в единицах рисунка (высота — 100)
    return (
       <ButtonBase
          component="a"
@@ -73,6 +81,7 @@ export const TopTile = memo(function TopTile({ rank, title, href, onClick, activ
                   {title.title}
                </Box>
             )}
+            {(title.watch || []).length > 0 && !title.watch.some((w) => w.start || w.end) && <NoTimecodes />}
          </Box>
          {/* Цифра поверх края постера: светлая заливка, толстая обводка цвета фона = «вырез» */}
          <Box
@@ -89,15 +98,14 @@ export const TopTile = memo(function TopTile({ rank, title, href, onClick, activ
             </defs>
             <text
                x={vw / 2}
-               y="96"
+               y="99"
                textAnchor="middle"
-               fontFamily="Golos Text, system-ui, sans-serif"
-               fontWeight="900"
-               fontSize="124"
-               letterSpacing={two ? -8 : 0}
+               fontFamily="Sexsmith, Golos Text, sans-serif"
+               fontWeight="400"
+               fontSize={TOP_FONT}
                fill={`url(#top-fill-${rank})`}
                stroke="var(--md-sys-color-background)"
-               strokeWidth="9"
+               strokeWidth={TOP_STROKE}
                strokeLinejoin="round"
                paintOrder="stroke"
             >

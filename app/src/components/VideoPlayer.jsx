@@ -4,6 +4,10 @@
  * Снаружи управляется через ref: seek(секунды), play(), pause(), mute(), unmute(), fullscreen().
  * onTime(секунды) — раз в несколько секунд, чтобы сохранить место просмотра; onPlaying() — видео пошло (первый кадр).
  * clean — без обвеса плеера (для карточек: у YouTube без кнопок, вместо заставки-отсчёта — прозрачный фон).
+ * start — с какой секунды: уходит в адрес (t у VK, start у YouTube), а если площадка всё равно начала с нуля —
+ *   на первом кадре перематываем сами. autoplay — после загрузки ещё и жмём «play», пока видео не пойдёт.
+ * muted — VK не всегда слушается muted в адресе (после нажатия на сайте браузер разрешает звук, и превью играло
+ *   со звуком, а значок показывал «без звука»), поэтому глушим ещё и командой плеера и следим, чтобы не включился.
  * autoplay={false} + ref.play() позже — так включается видео после заставки «ЖМИЛЕВСКИЙ.РФ представляет».
  *
  * VK пишет «Видео недоступно», если открыть сайт файлом (file://) — запускай через npm run dev.
@@ -75,12 +79,26 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
    // Колбэки в ref — чтобы не пересоздавать плеер при каждом рендере родителя
    const callbacks = useRef({ onTime, onEnded, onPlaying });
    callbacks.current = {
+      // Плеер сообщил, что звук есть, а сайт просил без звука — глушим снова
+      onVolume: (isMuted) => {
+         if (isMuted === false && mutedRef.current) enforceMute();
+      },
       onTime: (t) => {
          if (!started.current) {
             started.current = true;
+            enforceMute();
             if (wantPlay.current) clearInterval(wantPlay.current);
             wantPlay.current = null;
             if (callbacks.current.onPlaying) callbacks.current.onPlaying();
+         }
+         // Площадка не поняла время из адреса (VK иногда играет с нуля) — перематываем на начало куска сами
+         const target = pendingSeek.current;
+         if (target != null) {
+            pendingSeek.current = null;
+            if (t < target - 8) {
+               seekTo(target);
+               return;
+            }
          }
          lastTime.current = t;
          if (onTime) onTime(t);
@@ -94,17 +112,81 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
    const startRef = useRef(start);
    startRef.current = start;
    const lastTime = useRef(null);
+   const pendingSeek = useRef(null); // куда перемотать на первом кадре, если площадка начала не с того места
+   const autoplayRef = useRef(autoplay);
+   autoplayRef.current = autoplay;
+   const mutedRef = useRef(muted); // что хочет сайт; меняется сразу в mute()/unmute(), не дожидаясь рендера
+   const mutedProp = useRef(muted);
+   if (mutedProp.current !== muted) {
+      mutedProp.current = muted;
+      mutedRef.current = muted;
+   }
+   const enforceMute = () => {
+      if (!mutedRef.current) return;
+      if (youtube) ytCommand(frame, "mute");
+      else if (vkPlayer.current) {
+         try {
+            vkPlayer.current.mute();
+         } catch {
+            // ещё не готов — повторим на первом кадре
+         }
+      }
+   };
+   const from = lastTime.current != null ? lastTime.current : startRef.current;
    const src = useMemo(
-      () => embedUrl(stream, { start: lastTime.current != null ? lastTime.current : startRef.current, autoplay, muted, clean }),
+      () => embedUrl(stream, { start: from, autoplay, muted, clean }),
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [stream.id, stream.hash, youtube && clean]
    );
+   const srcStart = useRef({ src: null, at: 0 });
+   if (srcStart.current.src !== src) srcStart.current = { src, at: from };
+
+   const seekTo = (seconds) => {
+      if (youtube) {
+         ytCommand(frame, "seekTo", [seconds, true]);
+         ytCommand(frame, "playVideo");
+      } else if (vkPlayer.current) {
+         try {
+            vkPlayer.current.seek(seconds);
+            vkPlayer.current.play();
+         } catch {
+            // плеер ещё не готов
+         }
+      }
+   };
+
+   // Включить, пока не пойдёт: VK и YouTube не всегда слушаются autoplay в адресе — жмём «play» сами
+   const kick = () => {
+      const tryPlay = () => {
+         if (youtube) ytCommand(frame, "playVideo");
+         else if (vkPlayer.current) {
+            try {
+               vkPlayer.current.play();
+            } catch {
+               // плеер ещё не готов — следующая попытка
+            }
+         }
+      };
+      tryPlay();
+      if (started.current || wantPlay.current) return;
+      let tries = 0;
+      wantPlay.current = setInterval(() => {
+         if (started.current || ++tries > 20) {
+            clearInterval(wantPlay.current);
+            wantPlay.current = null;
+            return;
+         }
+         tryPlay();
+      }, 600);
+   };
 
    useEffect(() => () => wantPlay.current && clearInterval(wantPlay.current), []);
 
    useEffect(() => {
       setLoading(true);
       started.current = false;
+      const at = srcStart.current.at || 0;
+      pendingSeek.current = at > 5 ? at : null;
       if (youtube) return listenYoutube(frame, callbacks);
       let cancelled = false;
       ensureVkApi()
@@ -114,6 +196,15 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
             vkPlayer.current = player;
             player.on("timeupdate", (payload) => callbacks.current.onTime && callbacks.current.onTime(payload.time));
             player.on("ended", () => callbacks.current.onEnded && callbacks.current.onEnded());
+            try {
+               player.on("volumechange", (payload) => callbacks.current.onVolume(payload && typeof payload.muted === "boolean" ? payload.muted : payload && payload.volume === 0));
+               player.on("inited", enforceMute);
+               player.on("started", enforceMute);
+            } catch {
+               // старая версия API без этих событий — хватит глушения на первом кадре
+            }
+            enforceMute();
+            if (autoplayRef.current) kick();
          })
          .catch((error) => console.warn("[zhmil]", error.message));
       return () => {
@@ -131,46 +222,23 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
       ref,
       () => ({
          seek(seconds) {
-            if (youtube) {
-               ytCommand(frame, "seekTo", [seconds, true]);
-               ytCommand(frame, "playVideo");
-            } else if (vkPlayer.current) {
-               vkPlayer.current.seek(seconds);
-               vkPlayer.current.play();
-            }
+            pendingSeek.current = null;
+            seekTo(seconds);
          },
          play() {
-            const tryPlay = () => {
-               if (youtube) ytCommand(frame, "playVideo");
-               else if (vkPlayer.current) {
-                  try {
-                     vkPlayer.current.play();
-                  } catch {
-                     // плеер ещё не готов — следующая попытка
-                  }
-               }
-            };
-            tryPlay();
-            if (started.current || wantPlay.current) return;
-            let tries = 0;
-            wantPlay.current = setInterval(() => {
-               if (started.current || ++tries > 20) {
-                  clearInterval(wantPlay.current);
-                  wantPlay.current = null;
-                  return;
-               }
-               tryPlay();
-            }, 600);
+            kick();
          },
          pause() {
             if (youtube) ytCommand(frame, "pauseVideo");
             else if (vkPlayer.current) vkPlayer.current.pause();
          },
          mute() {
+            mutedRef.current = true;
             if (youtube) ytCommand(frame, "mute");
             else if (vkPlayer.current) vkPlayer.current.mute();
          },
          unmute() {
+            mutedRef.current = false;
             if (youtube) ytCommand(frame, "unMute");
             else if (vkPlayer.current) vkPlayer.current.unmute();
          },
@@ -197,7 +265,11 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock"
             onLoad={() => {
                setLoading(false);
-               if (youtube) ytCommand(frame, "listening", null, true);
+               if (youtube) {
+                  ytCommand(frame, "listening", null, true);
+                  enforceMute();
+                  if (autoplayRef.current) kick();
+               }
             }}
             sx={{ position: "absolute", inset: 0, width: 1, height: 1, border: 0 }}
          />
@@ -277,6 +349,7 @@ function listenYoutube(frame, callbacks) {
             last = t;
          }
          if (data.info.playerState === 0 && callbacks.current.onEnded) callbacks.current.onEnded();
+         if (typeof data.info.muted === "boolean" && callbacks.current.onVolume) callbacks.current.onVolume(data.info.muted);
       }
    };
    window.addEventListener("message", onMessage);

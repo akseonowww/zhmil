@@ -211,8 +211,10 @@ function prepare(rawStreams, catalog, streamerId) {
          const watch = (t.watch || [])
             // start / end — кусок записи из Google Таблицы (секунды), sources — ещё ссылки на этот кусок
             // row — строка Google Таблицы, warn — «мат, курение» для заставки, edited — есть правка с сайта
-            .map((w) => ({ stream: streamById.get(w.s), season: w.season || null, episodes: w.ep || [], start: w.t || 0, end: w.e || 0, sources: w.src || [], row: w.row || null, warn: w.warn || "", edited: Boolean(w.edited) }))
+            // t0 — начало из таблицы как есть (по нему находятся правки), даже если start потом взят из таймкодов записи
+            .map((w) => ({ stream: streamById.get(w.s), season: w.season || null, episodes: w.ep || [], start: w.t || 0, end: w.e || 0, t0: w.t || 0, sources: w.src || [], row: w.row || null, warn: w.warn || "", edited: Boolean(w.edited) }))
             .filter((w) => w.stream);
+         fillFromChapters(t, watch);
          return {
             ...t,
             poster: asset(t.poster),
@@ -236,6 +238,55 @@ function prepare(rawStreams, catalog, streamerId) {
    }
 
    return { streams, streamById, titles, titleByKey, titlesByStream, tags: catalog.tags || [] };
+}
+
+/*
+ * С и По пустые в Google Таблице — берём из таймкодов записи (chapters сборщика VK: [начало, конец, «х/ф Сплит»]).
+ * Глава подходит, если в её названии есть название тайтла (или оригинальное) целым словом.
+ * У серий в главе бывает «(1: 5-8)» — сезон и серии: такой кусок берёт главу со своими сериями.
+ * Остальные куски одного тайтла в записи разбирают главы по порядку. fromChapters — пометка «время из таймкодов».
+ */
+function chapterEpisodes(name) {
+   const m = String(name).match(/\((\d+)\s*:\s*([^)]*)\)/);
+   if (!m) return null;
+   const episodes = new Set();
+   for (const part of m[2].split(/[,\s]+/)) {
+      const r = part.match(/^(\d+)(?:[-–](\d+))?$/);
+      if (!r) continue;
+      const a = Number(r[1]);
+      const b = Number(r[2] || r[1]);
+      for (let i = a; i <= b && i - a < 500; i++) episodes.add(i);
+   }
+   return { season: Number(m[1]), episodes };
+}
+
+function fillFromChapters(title, watch) {
+   const names = [title.title, title.original].map(simplify).filter((n) => n.length >= 2);
+   if (!names.length) return;
+   const taken = new Map(); // id записи → Set(начало главы), уже отданных кускам
+   for (const w of watch) {
+      if (w.start || w.end || !Array.isArray(w.stream.chapters) || !w.stream.chapters.length) continue;
+      const matches = w.stream.chapters.filter(([, , name]) => {
+         const padded = " " + simplify(name) + " ";
+         return names.some((n) => padded.includes(" " + n + " "));
+      });
+      if (!taken.has(w.stream.id)) taken.set(w.stream.id, new Set());
+      const used = taken.get(w.stream.id);
+      const free = matches.filter((c) => !used.has(c[0]));
+      const first = w.episodes.length ? Math.min(...w.episodes) : null;
+      const bySeries =
+         first != null &&
+         free.find((c) => {
+            const info = chapterEpisodes(c[2]);
+            return info && info.season === (w.season || 1) && info.episodes.has(first);
+         });
+      const chapter = bySeries || free[0];
+      if (!chapter) continue;
+      used.add(chapter[0]);
+      w.start = Number(chapter[0]) || 0;
+      w.end = Number(chapter[1]) || 0;
+      w.fromChapters = true;
+   }
 }
 
 // Сезоны → серии → запись, где их смотрели: Map(1 → Map(5 → { stream }))

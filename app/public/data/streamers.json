@@ -112,19 +112,9 @@
       "link": {
         "name": "Telegram",
         "url": "https://t.me/zhmilGOOOOOL"
-      },
-      "credits": [
-        {
-          "role": "Рисовка",
-          "name": "Лера"
-        },
-        {
-          "role": "Нарезки и хайлайты",
-          "name": "Маркин"
-        }
-      ]
+      }
     },
-    "avatar": "https://cdn4.telesco.pe/file/DgtJvRzhwyBfQefkhi1WVyZsSm35GUzoQ74Xq1eIWhontAiCAuKods8DGXtWnv6rrrkB0THNmRSax2brc2dWNnPkanqX0lSiOQ3JK1HVZ0jAaN0p1sWScCF4whhxZjMkD_ragZ2L-WFTuFeTS9X1t29Te8RjDkff1hPWAR-BwB856td7AlXiyZrCoIwHoKSea_GsFhoVbkvYJCdEL58xCLnsNC2hcmDBZI0iXrufY__h0bPRpDkvE5_l3OVZBcejF9paHAEh-Hxostmi6c_DcTfk0ZxrIBZHiwNnaBn-422JqnBFJbMZFOvImsiosrjQ9kJaVL1g2XwPZXLSLYEt2w.jpg",
+    "avatar": "https://yt3.ggpht.com/Ngpwowsrdib8NeoDTV6vD3fTk8eb3chzLhYRFnKDFYCNONDOQZSfxbQrW1tzd2-H-06yUkc1=s800-c-k-c0x00ffffff-no-rj",
     "schedule": {
       "startHour": 12,
       "startMinute": 0,
@@ -308,15 +298,22 @@
       "youtube": "https://www.youtube.com/@Жмиль",
       "telegram": "https://t.me/KB_Announcments"
     },
+    "youtube": {
+      "id": "UCmSImlPUez2i1wvsctTB0Gw",
+      "title": "Жмиль",
+      "avatar": "https://yt3.ggpht.com/Ngpwowsrdib8NeoDTV6vD3fTk8eb3chzLhYRFnKDFYCNONDOQZSfxbQrW1tzd2-H-06yUkc1=s800-c-k-c0x00ffffff-no-rj",
+      "subscribers": 137000,
+      "uploads": "UUmSImlPUez2i1wvsctTB0Gw"
+    },
     "has": {
       "telegram": true,
       "vote": true
     },
     "counts": {
-      "streams": 2266,
-      "titles": 547
+      "streams": 2467,
+      "titles": 556
     },
-    "updatedAt": "2026-12-10T20:38:27.256Z"
+    "updatedAt": "2026-12-11T11:48:56.930Z"
   },
   {
     "id": "2txt",
@@ -339,7 +336,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.259Z"
+    "updatedAt": "2026-12-11T11:48:56.934Z"
   },
   {
     "id": "dk",
@@ -362,7 +359,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.262Z"
+    "updatedAt": "2026-12-11T11:48:56.938Z"
   },
   {
     "id": "bratishkin",
@@ -397,7 +394,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.264Z"
+    "updatedAt": "2026-12-11T11:48:56.940Z"
   },
   {
     "id": "conway",
@@ -419,7 +416,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.266Z"
+    "updatedAt": "2026-12-11T11:48:56.944Z"
   },
   {
     "id": "deadp47",
@@ -455,7 +452,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.268Z"
+    "updatedAt": "2026-12-11T11:48:56.946Z"
   },
   {
     "id": "maizenberg",
@@ -490,7 +487,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.270Z"
+    "updatedAt": "2026-12-11T11:48:56.950Z"
   },
   {
     "id": "stas",
@@ -513,7 +510,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.272Z"
+    "updatedAt": "2026-12-11T11:48:56.954Z"
   },
   {
     "id": "shtefanov",
@@ -535,7 +532,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.274Z"
+    "updatedAt": "2026-12-11T11:48:56.962Z"
   },
   {
     "id": "itpedia",
@@ -557,7 +554,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.276Z"
+    "updatedAt": "2026-12-11T11:48:56.966Z"
   },
   {
     "id": "jesus",
@@ -598,7 +595,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.277Z"
+    "updatedAt": "2026-12-11T11:48:56.969Z"
   },
   {
     "id": "kuzma",
@@ -620,7 +617,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.279Z"
+    "updatedAt": "2026-12-11T11:48:56.972Z"
   },
   {
     "id": "khovansky",
@@ -656,7 +653,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.282Z"
+    "updatedAt": "2026-12-11T11:48:56.975Z"
   },
   {
     "id": "maddyson",
@@ -679,7 +676,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.284Z"
+    "updatedAt": "2026-12-11T11:48:56.977Z"
   },
   {
     "id": "bettervoice",
@@ -701,6 +698,6 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-10T20:38:27.286Z"
+    "updatedAt": "2026-12-11T11:48:56.980Z"
   }
 ]

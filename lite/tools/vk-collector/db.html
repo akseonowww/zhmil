@@ -15,7 +15,6 @@
                <h1>База VK Видео</h1>
             </div>
          </div>
-         <div class="tabs" id="channels" role="tablist" aria-label="Каналы"></div>
          <label class="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.03 16.62 22.32 20.9l-1.42 1.42-4.28-4.29a9 9 0 1 1 1.41-1.41M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14" /></svg>
             <input id="search" type="search" placeholder="Название, описание, таймкод" autocomplete="off" />
@@ -33,7 +32,9 @@
          </div>
       </header>
 
-      <nav class="filters" id="filters" aria-label="Фильтры"></nav>
+      <nav class="filters" id="filters" aria-label="Канал и фильтры"></nav>
+      <nav class="filters kinds" id="kinds" aria-label="Что смотрели"></nav>
+      <section class="panel" id="panel" hidden></section>
 
       <main>
          <div class="list" id="list"></div>
@@ -41,6 +42,26 @@
          <div id="sentinel"></div>
       </main>
 
+      <!-- Плеер VK справа вверху (картинка в картинке): ▶ у записи или таймкода. Развернуть — кнопкой в углу.
+           Качество — лучшее на VK, по умолчанию FullHD -->
+      <div class="dock-backdrop" id="dockBackdrop" hidden></div>
+      <aside class="dock" id="dock" aria-label="Плеер" hidden>
+         <header class="dock-head">
+            <div class="dock-text">
+               <div class="dock-title" id="dockTitle"></div>
+               <div class="dock-sub" id="dockSub"></div>
+            </div>
+            <button class="vk" id="dockSize" type="button" title="Развернуть" aria-label="Развернуть или свернуть плеер"></button>
+            <button class="vk" id="dockClose" type="button" title="Закрыть (Esc)" aria-label="Закрыть плеер">✕</button>
+         </header>
+         <div class="dock-frame" id="dockFrame"></div>
+         <footer class="dock-foot">
+            <label class="quality">Качество <select id="dockQuality" aria-label="Качество"></select></label>
+            <a class="btn text small" id="dockVk" href="#" target="_blank" rel="noopener">Открыть на VK ↗</a>
+         </footer>
+      </aside>
+
+      <div class="addpop" id="addpop" hidden></div>
       <div class="tip" id="tip" role="tooltip" hidden></div>
       <div class="snack" id="snack" role="status" hidden><span></span><button type="button" class="btn text"></button></div>
 

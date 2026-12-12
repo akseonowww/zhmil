@@ -27,6 +27,7 @@ import { useHero, useTabsRow } from "../lib/ui.js";
 import { gsap, useGSAP, ScrollTrigger, reducedMotion } from "../lib/gsap.js";
 import { IconBtn, LinkIcon, StreamerAvatar, color, font } from "../kit";
 import CatalogSearch from "./CatalogSearch.jsx";
+import EditsTray from "./EditsTray.jsx";
 import { peekStore, KEYS } from "../lib/store.js";
 import {
    RiSearchLine,
@@ -51,6 +52,7 @@ import {
    RiDownload2Line,
 } from "../lib/icons.js";
 import { useInstall } from "../lib/pwa.js";
+import { DEV, DevBadge, devMark } from "../lib/dev.js";
 
 // Лёгкая версия (lite/)
 export const LEGACY_URL = import.meta.env.VITE_LEGACY_URL || "/lite/";
@@ -234,6 +236,8 @@ export default function Header({ streamer, streamers, route, data, playlists, on
 
                <Box sx={{ flex: 1 }} />
 
+               {/* Правки, ещё не отправленные в таблицу: красное число — скопировать / в Telegram одним сообщением */}
+               {!(searching && !mobile) && <EditsTray data={data} streamer={streamer} />}
                {!mobile && searching ? (
                   <IconBtn tone="ghost" aria-label="Закрыть поиск" onClick={() => setSearching(false)} sx={{ width: 40, height: 40, color: "#fff" }}>
                      <RiCloseLine size={22} />
@@ -284,18 +288,25 @@ export default function Header({ streamer, streamers, route, data, playlists, on
                <ListSubheader key="h:other" sx={menuHeader}>
                   Ещё
                </ListSubheader>,
-               <MenuItem key="records" component="a" href={catHref(streamer.id, { kind: "records" })} onClick={() => setOther(null)} sx={{ borderRadius: "var(--r-xs)" }}>
-                  <RiPlayCircleLine size={20} />
-                  <ListItemText primary="Все записи стримов" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
-               </MenuItem>,
+               // «Все записи» и «База» — только в разработке (lib/dev.js), помечены жёлтой рамкой и DEV
+               DEV && (
+                  <MenuItem key="records" component="a" href={catHref(streamer.id, { kind: "records" })} onClick={() => setOther(null)} sx={{ ...devMark }}>
+                     <RiPlayCircleLine size={20} />
+                     <ListItemText primary="Все записи стримов" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
+                     <DevBadge />
+                  </MenuItem>
+               ),
                <MenuItem key="history" component="a" href={href(streamer.id, "history")} onClick={() => setOther(null)} sx={{ borderRadius: "var(--r-xs)" }}>
                   <RiHistoryLine size={20} />
                   <ListItemText primary="История просмотров" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
                </MenuItem>,
-               <MenuItem key="base" component="a" href={href(streamer.id, "base")} onClick={() => setOther(null)} sx={{ borderRadius: "var(--r-xs)" }}>
-                  <RiDatabase2Line size={20} />
-                  <ListItemText primary="База — таблица каталога" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
-               </MenuItem>,
+               DEV && (
+                  <MenuItem key="base" component="a" href={href(streamer.id, "base")} onClick={() => setOther(null)} sx={{ ...devMark }}>
+                     <RiDatabase2Line size={20} />
+                     <ListItemText primary="База — таблица каталога" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
+                     <DevBadge />
+                  </MenuItem>
+               ),
                <MenuItem key="wheel" component="a" href={WHEEL_URL} target="_blank" rel="noopener" onClick={() => setOther(null)} sx={{ borderRadius: "var(--r-xs)" }}>
                   <RiLinksLine size={20} />
                   <ListItemText primary="Колёсный" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
@@ -366,7 +377,7 @@ function Tabs({ tabs, active }) {
                   sx={{
                      px: 1.25,
                      font: "inherit",
-                     fontSize: 15,
+                     fontSize: 22,
                      fontWeight: on ? 700 : 500,
                      letterSpacing: "0.01em",
                      color: on ? "#fff" : alpha("#fff", 0.6),
@@ -380,7 +391,7 @@ function Tabs({ tabs, active }) {
                </ButtonBase>
             );
          })}
-         <Box
+         {/* <Box
             aria-hidden
             sx={{
                position: "absolute",
@@ -393,7 +404,7 @@ function Tabs({ tabs, active }) {
                opacity: bar ? 1 : 0,
                transition: "left .3s cubic-bezier(.2,.8,.2,1), width .3s cubic-bezier(.2,.8,.2,1), opacity .2s",
             }}
-         />
+         /> */}
       </Box>
    );
 }
@@ -472,15 +483,15 @@ function BottomNav({ streamer, route, section, mainId, onMore }) {
 function MoreSheet({ open, onClose, streamer, route, install }) {
    const groups = (streamer && streamer.links) || [];
    const sections = [
-      { label: "Все записи стримов", icon: RiPlayCircleLine, href: catHref(streamer.id, { kind: "records" }), on: route.page === "records" },
+      { label: "Все записи стримов", icon: RiPlayCircleLine, href: catHref(streamer.id, { kind: "records" }), on: route.page === "records", dev: true },
       { label: "История просмотров", icon: RiHistoryLine, href: href(streamer.id, "history"), on: route.page === "history" },
-      { label: "База — таблица каталога", icon: RiDatabase2Line, href: href(streamer.id, "base"), on: route.page === "base" },
+      { label: "База — таблица каталога", icon: RiDatabase2Line, href: href(streamer.id, "base"), on: route.page === "base", dev: true },
       { label: "Настройки", icon: RiSettings3Line, href: href(streamer.id, "settings"), on: route.page === "settings" },
       { label: "Колёсный", icon: RiLinksLine, href: WHEEL_URL, external: true },
       { label: "Лёгкая версия сайта", icon: RiExternalLinkLine, href: LEGACY_URL },
-      { label: "UI-кит", icon: RiGridLine, href: href(streamer.id, "kit"), on: route.page === "kit" },
+      { label: "UI-кит", icon: RiGridLine, href: href(streamer.id, "kit"), on: route.page === "kit", dev: true },
       ...(install ? [{ label: "Установить приложение", icon: RiDownload2Line, action: install }] : []),
-   ];
+   ].filter((s) => DEV || !s.dev); // разделы для разработки — только при npm start
    return (
       <Drawer
          anchor="bottom"
@@ -524,7 +535,7 @@ function MoreSheet({ open, onClose, streamer, route, install }) {
    );
 }
 
-function NavRow({ label, icon: Icon, image, href: link, external, on, note, onClick }) {
+function NavRow({ label, icon: Icon, image, href: link, external, on, note, onClick, dev = false }) {
    return (
       <ButtonBase
          component="a"
@@ -546,11 +557,13 @@ function NavRow({ label, icon: Icon, image, href: link, external, on, note, onCl
             bgcolor: (t) => (on ? alpha(t.palette.primary.main, 0.24) : "transparent"),
             opacity: note ? 0.55 : 1,
             "&:hover": { bgcolor: alpha("#fff", 0.06) },
+            ...(dev && devMark),
          }}
       >
          {Icon ? <Icon size={22} /> : <LinkIcon icon={image} size={24} />}
          <Box component="span" sx={{ flex: 1, textAlign: "left" }}>
             {label}
+            {dev && <DevBadge />}
             {note && (
                <Box component="span" sx={{ display: "block", fontSize: 12, color: color.muted }}>
                   {note}

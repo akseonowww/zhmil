@@ -6,8 +6,10 @@
  *   На весь экран — весь блок: видео целиком, обычный плеер со своими кнопками, слева вверху название.
  *
  *   const v = useInlineVideo({ root, first, positions, mobile });
- *   v.video / v.muted / v.full / v.playing / v.intro / v.player / v.time(),
- *   v.startVideo(stream, start, episode, { sound, intro }), v.finishIntro(), v.toggleSound(), v.toggleFullscreen(), v.watch()
+ *   v.video / v.muted / v.full / v.playing / v.intro / v.player / v.time(), v.ended — кусок дошёл до конца (По),
+ *   v.startVideo(stream, start, episode, { sound, intro, end }), v.finishIntro(), v.toggleSound(), v.toggleFullscreen(),
+ *   v.watch({ fullscreen }) — «Смотреть»: заставка и видео со звуком (fullscreen — сразу на весь экран),
+ *   v.continueStream() — после конца куска смотреть запись дальше
  *   <MediaFrame v={v} image="…" mobile={mobile} />
  */
 import { useEffect, useRef, useState } from "react";
@@ -20,18 +22,20 @@ import { alpha } from "@mui/material/styles";
 import VideoPlayer from "./VideoPlayer.jsx";
 import { savePosition, rememberOpened, useStore, KEYS } from "../lib/store.js";
 import { reducedMotion } from "../lib/gsap.js";
-import { RiFullscreenExitLine, RiFullscreenLine, RiVolumeMuteLine, RiVolumeUpLine } from "../lib/icons.js";
-import { Grain } from "../kit";
+import { RiCloseLine, RiFullscreenLine, RiVolumeMuteLine, RiVolumeUpLine } from "../lib/icons.js";
+import { Grain, StarRating, ZhLogo } from "../kit";
 
 export const POSTER_SECONDS = 5; // столько показываем картинку, потом включается видео (без звука)
 export const TOP_BAR = 64; // высота верхней строки карточки (вкладки, «Править», закрыть)
 
-// first: { stream, start, episode, intro } — что включать (первая серия, запись с сохранённого места); intro — данные заставки
+// first: { stream, start, end, episode, intro } — что включать (первая серия, запись с сохранённого места);
+// end — секунда, где кусок кончается (По): там видео встаёт на паузу и предлагает, что дальше; intro — данные заставки
 export function useInlineVideo({ root, first, positions, mobile }) {
    const player = useRef(null);
    const now = useRef(0);
    const counter = useRef(0);
-   const [video, setVideo] = useState(null); // { stream, start, muted, episode, hold, n }
+   const [video, setVideo] = useState(null); // { stream, start, end, muted, episode, hold, n }
+   const [ended, setEnded] = useState(false);
    const [muted, setMuted] = useState(true);
    const [full, setFull] = useState(false);
    const [playing, setPlaying] = useState(false);
@@ -45,13 +49,14 @@ export function useInlineVideo({ root, first, positions, mobile }) {
       return saved > 30 && (!stream.duration || saved < stream.duration - 60) ? saved : 0;
    };
 
-   const startVideo = (stream, start = null, episode = null, { sound = true, intro: reel = null } = {}) => {
+   const startVideo = (stream, start = null, episode = null, { sound = true, intro: reel = null, end = null } = {}) => {
       if (!stream) return;
       const at = startAt(stream, start);
       const hold = Boolean(sound && reel && introOn);
       now.current = at;
       setPlaying(false);
-      setVideo({ stream, start: at, muted: !sound, episode, hold, n: ++counter.current });
+      setEnded(false);
+      setVideo({ stream, start: at, end: end && end > at + 5 ? end : null, muted: !sound, episode, hold, n: ++counter.current });
       setIntro(hold ? reel : null);
       setMuted(!sound);
       if (sound) rememberOpened(stream.id);
@@ -68,7 +73,10 @@ export function useInlineVideo({ root, first, positions, mobile }) {
    useEffect(() => {
       if (!first || reducedMotion() || prefs.autoplay === false) return; // в настройках: «Превью включается само»
       const timer = setTimeout(
-         () => setVideo((current) => current || { stream: first.stream, start: startAt(first.stream, first.start), muted: true, episode: first.episode || null, hold: false, n: ++counter.current }),
+         () =>
+            setVideo(
+               (current) => current || { stream: first.stream, start: startAt(first.stream, first.start), end: first.end || null, muted: true, episode: first.episode || null, hold: false, n: ++counter.current }
+            ),
          POSTER_SECONDS * 1000
       );
       return () => clearTimeout(timer);
@@ -109,8 +117,21 @@ export function useInlineVideo({ root, first, positions, mobile }) {
             setMuted(false);
          }
          rememberOpened(video.stream.id);
-      } else startVideo(target.stream, target.start, target.episode, { sound: true, intro: first && first.intro });
-      if (wide && !mobile && !full) toggleFullscreen();
+      } else startVideo(target.stream, target.start, target.episode, { sound: true, intro: first && first.intro, end: target.end });
+      // Сразу на весь экран — пока это ещё нажатие (иначе браузер не разрешит). Нет поддержки (iPhone) — остаёмся в карточке
+      if (wide && !full) toggleFullscreen();
+   };
+
+   // Кусок кончился, а смотреть хотят дальше — снимаем паузу и больше не останавливаемся на этой записи
+   const continueStream = () => {
+      setEnded(false);
+      setVideo((current) => (current ? { ...current, end: null } : current));
+      if (player.current) player.current.play();
+   };
+   // Закрыли экран «что дальше» — видео остаётся на паузе, второй раз на этом куске он не всплывёт
+   const closeEnd = () => {
+      setEnded(false);
+      setVideo((current) => (current ? { ...current, end: null } : current));
    };
 
    const fullscreen = () => {
@@ -121,6 +142,11 @@ export function useInlineVideo({ root, first, positions, mobile }) {
    const onTime = (t) => {
       now.current = t;
       if (t > 5 && !muted && video) savePosition(video.stream.id, t);
+      // Дошли до «По» — пауза и экран «что дальше» (только когда смотрят со звуком, не в превью)
+      if (video && video.end && !muted && !ended && t >= video.end - 0.5) {
+         setEnded(true);
+         if (player.current) player.current.pause();
+      }
    };
 
    return {
@@ -133,6 +159,7 @@ export function useInlineVideo({ root, first, positions, mobile }) {
       playing,
       intro,
       introOn,
+      ended,
       time: () => now.current,
       startVideo,
       finishIntro,
@@ -140,6 +167,8 @@ export function useInlineVideo({ root, first, positions, mobile }) {
       toggleFullscreen,
       fullscreen,
       watch,
+      continueStream,
+      closeEnd,
       onTime,
       onPlaying: () => setPlaying(true),
    };
@@ -150,28 +179,35 @@ export function useInlineVideo({ root, first, positions, mobile }) {
  * кадр заполняет его целиком (видео чуть крупнее блока — края плеера с его кнопками и подписями срезаны;
  * через единицы контейнера cqw/cqh, как object-fit: cover), левый край длинно уходит в чёрное под текст.
  * Пока превью без звука — сверху прозрачный слой: плеер не нажимается и не показывает свои кнопки; нажатие — звук.
- * Включили звук («Смотреть», 🔇) — режим просмотра (theater): описание слева просто прячется, кадр остаётся
- * на своём месте справа (не уезжает в центр), только опускается под верхнюю строку; видео в нём целиком (без обрезки),
+ * Включили звук («Смотреть», 🔇) — режим просмотра (theater): описание слева остаётся, кадр по высоте тот же
+ * (ничего не прыгает), только встаёт сразу справа от колонки текста (side) — видео в нём целиком (без обрезки),
  * слой убран — у плеера VK/YouTube свои кнопки: пауза, перемотка, качество.
+ * focus — нажали на видео: кадр на всю ширину карточки, описание уходит под него (остаётся только логотип).
  * На весь экран — обычный плеер со своими кнопками. На телефоне — полоса 16:9 сверху.
  * controls — справа внизу на кадре две круглые кнопки: звук и весь экран.
  */
-export function MediaFrame({ v, image, mobile, width = "70%", controls = false, theaterTop = "0px" }) {
+export function MediaFrame({ v, image, mobile, width = "70%", controls = false, theaterTop = "0px", side = SIDE_LEFT, focus = false, onHover }) {
    const { video, full, player, playing } = v;
    const theater = v.theater && !full;
    const desktop = !mobile && !full;
    const shown = video && playing && !video.hold;
    const glide = "left .55s cubic-bezier(.2,.8,.2,1), top .55s cubic-bezier(.2,.8,.2,1)";
+   // Где левый край кадра: превью — справа на width; смотрят — сразу за колонкой текста; нажали на видео — от края
+   const left = full ? "0px" : theater ? (focus ? "0px" : side) : `calc(100% - ${width})`;
+   // Высота под видео при просмотре: вся высота кадра минус верхняя строка (вкладки) — сам кадр не двигается
+   const area = `(100cqh - ${theaterTop})`;
    return (
       <Box
+         onMouseEnter={onHover ? () => onHover(true) : undefined}
+         onMouseLeave={onHover ? () => onHover(false) : undefined}
          sx={
             mobile && !full
                ? { position: "relative", aspectRatio: "16 / 9", width: 1, bgcolor: "#000", overflow: "hidden", containerType: "size" }
                : {
                     position: "absolute",
-                    // Справа на width; при просмотре — там же, только под верхней строкой (в центр не уезжает)
-                    top: theater ? theaterTop : 0,
-                    left: full ? 0 : `calc(100% - ${width})`,
+                    // Высота кадра одна во всех режимах: «Смотреть» не опускает и не сжимает его
+                    top: 0,
+                    left,
                     right: 0,
                     bottom: 0,
                     bgcolor: "#000",
@@ -198,11 +234,20 @@ export function MediaFrame({ v, image, mobile, width = "70%", controls = false, 
                   transition: "opacity .9s ease .3s",
                   ...(full
                      ? { inset: 0 }
-                     : theater || (mobile && !v.muted)
-                       ? // Смотрят: видео целиком, по центру, кнопки плеера видны
-                         { left: "50%", top: "50%", width: "min(100cqw, 177.78cqh)", height: "min(100cqh, 56.25cqw)", transform: "translate(-50%, -50%)", transition: "width .55s, height .55s, opacity .9s ease .3s" }
-                       : // Превью: 16:9 плеер чуть больше блока и по центру — заполняет его без полос, кнопки плеера за краем
-                         { left: "50%", top: "50%", width: "calc(max(100cqw, 177.78cqh) * 1.14)", height: "calc(max(100cqh, 56.25cqw) * 1.14)", transform: "translate(-50%, -50%)", transition: "width .55s, height .55s, opacity .9s ease .3s" }),
+                     : theater && !mobile
+                       ? // Смотрят: видео целиком, по центру под верхней строкой, кнопки плеера видны
+                         {
+                            left: "50%",
+                            top: `calc(${theaterTop} + ${area} / 2)`,
+                            width: `min(100cqw, ${area} * 16 / 9)`,
+                            height: `min(${area}, 100cqw * 9 / 16)`,
+                            transform: "translate(-50%, -50%)",
+                            transition: "width .55s, height .55s, top .55s, opacity .9s ease .3s",
+                         }
+                       : theater || (mobile && !v.muted)
+                         ? { left: "50%", top: "50%", width: "min(100cqw, 177.78cqh)", height: "min(100cqh, 56.25cqw)", transform: "translate(-50%, -50%)", transition: "width .55s, height .55s, opacity .9s ease .3s" }
+                         : // Превью: 16:9 плеер чуть больше блока и по центру — заполняет его без полос, кнопки плеера за краем
+                           { left: "50%", top: "50%", width: "calc(max(100cqw, 177.78cqh) * 1.14)", height: "calc(max(100cqh, 56.25cqw) * 1.14)", transform: "translate(-50%, -50%)", transition: "width .55s, height .55s, opacity .9s ease .3s" }),
                }}
             >
                <VideoPlayer
@@ -257,42 +302,70 @@ export function MediaFrame({ v, image, mobile, width = "70%", controls = false, 
    );
 }
 
+// Левый край кадра при просмотре — сразу за колонкой текста (MediaCard.aboutColumn: 44%, от 440 до 680 px)
+export const SIDE_LEFT = "clamp(440px, 44%, 680px)";
+
 // Кадр уходит в фон страницы слева (чёрный или тёмно-серый — как выбрано в настройках)
 const FADE_LEFT = "linear-gradient(90deg, var(--md-sys-color-background) 0%, color-mix(in srgb, var(--md-sys-color-background) 86%, transparent) 22%, transparent 100%)";
 
 const frameButton = (mobile) => ({ width: mobile ? 36 : 44, height: mobile ? 36 : 44, color: "#fff", bgcolor: alpha("#000", 0.45), backdropFilter: "blur(10px)", border: `1px solid ${alpha("#fff", 0.14)}`, "&:hover": { bgcolor: alpha("#000", 0.7) } });
 
-// На весь экран: слева вверху постер, название и что играет; приглушается через 4 секунды
-export function FullInfo({ poster, title, label, onExit }) {
+/*
+ * На весь экран: вверху по центру логотип фильма (до 20% высоты экрана; нет логотипа — название), под ним что играет
+ * и звёзды — оценка стримера (поставил — правка уходит в общий список правок у поиска). Справа вверху ✕ — свернуть.
+ * Через 4 секунды всё гаснет; навёл на место логотипа или на ✕ — снова видно. Само видео — под этим, его кнопки
+ * (пауза, перемотка) остаются нажимаемыми: перехватываем только место логотипа и крестик.
+ */
+export function FullInfo({ poster, logo, title, label, onExit, rating, onRate, letter = "Ж", name = "стримера" }) {
+   const [shown, setShown] = useState(true);
+   const [logoFailed, setLogoFailed] = useState(false);
+   const timer = useRef(null);
+   const wake = () => {
+      setShown(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setShown(false), 4000);
+   };
+   useEffect(() => {
+      wake();
+      return () => clearTimeout(timer.current);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, []);
+   const hold = { onMouseEnter: () => (clearTimeout(timer.current), setShown(true)), onMouseMove: () => setShown(true), onMouseLeave: wake };
+   const fade = { opacity: shown ? 1 : 0, transition: "opacity .5s ease" };
+   const image = !logoFailed && logo;
    return (
-      <Stack
-         direction="row"
-         sx={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            zIndex: 4,
-            p: 3,
-            gap: 2,
-            alignItems: "center",
-            background: "linear-gradient(180deg, rgba(0,0,0,.75), transparent)",
-            pointerEvents: "none",
-            animation: "info-dim .8s ease 4s forwards",
-            "@keyframes info-dim": { to: { opacity: 0, background: "transparent" } },
-            "&:hover": { animation: "none", opacity: 1 },
-            "& > *": { pointerEvents: "auto" },
-         }}
-      >
-         {poster && <Box component="img" src={poster} alt="" referrerPolicy="no-referrer" sx={{ width: 64, aspectRatio: "2 / 3", objectFit: "cover", borderRadius: "var(--r-xs)", boxShadow: "0 6px 24px rgba(0,0,0,.5)" }} />}
-         <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontSize: 32, fontWeight: 700, lineHeight: 1.05 }}>{title}</Typography>
-            {label && <Typography sx={{ mt: 0.75, fontSize: 17, fontWeight: 500, color: alpha("#fff", 0.8) }}>{label}</Typography>}
-         </Box>
-         <IconButton aria-label="Свернуть" onClick={onExit} sx={{ ml: "auto", width: 48, height: 48, borderRadius: "var(--r-sm)", bgcolor: alpha("#000", 0.5), "&:hover": { bgcolor: alpha("#000", 0.75) } }}>
-            <RiFullscreenExitLine size={24} />
+      <>
+         <Box aria-hidden sx={{ position: "absolute", left: 0, right: 0, top: 0, height: "34vh", zIndex: 4, pointerEvents: "none", background: "linear-gradient(180deg, rgba(0,0,0,.72), transparent)", ...fade }} />
+         <Stack {...hold} sx={{ position: "absolute", zIndex: 4, top: "3vh", left: "50%", transform: "translateX(-50%)", width: "min(46vw, 720px)", alignItems: "center", textAlign: "center", gap: 1.25, ...fade }}>
+            {image ? (
+               <Box component="img" src={image} alt={title} referrerPolicy="no-referrer" onError={() => setLogoFailed(true)} sx={{ display: "block", maxWidth: 1, height: "20vh", objectFit: "contain", filter: "drop-shadow(0 6px 30px rgba(0,0,0,.6))" }} />
+            ) : (
+               <Stack direction="row" sx={{ alignItems: "center", gap: 2, maxHeight: "20vh" }}>
+                  {poster && <Box component="img" src={poster} alt="" referrerPolicy="no-referrer" sx={{ height: "min(20vh, 140px)", aspectRatio: "2 / 3", objectFit: "cover", borderRadius: "var(--r-xs)", boxShadow: "0 6px 24px rgba(0,0,0,.5)" }} />}
+                  <Typography sx={{ fontSize: "clamp(28px, 5vh, 56px)", fontWeight: 800, lineHeight: 1.02, letterSpacing: "-0.02em", textShadow: "0 4px 30px rgba(0,0,0,.6)" }} className="clamp-2">
+                     {title}
+                  </Typography>
+               </Stack>
+            )}
+            {label && <Typography sx={{ fontSize: 15, fontWeight: 600, color: alpha("#fff", 0.8), textShadow: "0 1px 10px rgba(0,0,0,.6)" }}>{label}</Typography>}
+            {onRate && (
+               <Stack direction="row" sx={{ alignItems: "center", gap: 1, px: 1.25, py: 0.5, borderRadius: "var(--r-sm)", bgcolor: alpha("#000", 0.45), backdropFilter: "blur(10px)" }} title={`Оценка ${name}: поставь — правка попадёт в список правок у поиска`}>
+                  <Box component="span" sx={{ display: "flex", color: "primary.main" }}>
+                     {letter === "Ж" ? <ZhLogo size={11} /> : <Box component="span" sx={{ fontWeight: 800 }}>{letter}</Box>}
+                  </Box>
+                  <StarRating value={rating} onChange={onRate} size={20} />
+               </Stack>
+            )}
+         </Stack>
+         <IconButton
+            {...hold}
+            aria-label="Свернуть"
+            onClick={onExit}
+            sx={{ position: "absolute", zIndex: 4, top: 16, right: 16, width: 52, height: 52, color: "#fff", bgcolor: alpha("#000", 0.5), backdropFilter: "blur(10px)", "&:hover": { bgcolor: alpha("#000", 0.75) }, ...fade }}
+         >
+            <RiCloseLine size={28} />
          </IconButton>
-      </Stack>
+      </>
    );
 }
 

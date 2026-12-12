@@ -52,6 +52,7 @@ import { useStreamerData } from "../lib/data.js";
 import { useCatalog, chronologySpan } from "../lib/catalog.js";
 import { useGSAP, reveal, revealOnScroll } from "../lib/gsap.js";
 import { RiCloseLine, RiFlashlightFill, RiAddLine, RiRoadMapLine } from "../lib/icons.js";
+import { DEV } from "../lib/dev.js";
 
 const byLastDate = (a, b) => String(b.lastDate || "").localeCompare(String(a.lastDate || ""));
 
@@ -146,8 +147,10 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
             navigate(listHref(), { replace: true }); // нет такого — просто каталог
             return;
          }
+         // state.play — открыли из «Посмотреть ещё» после конца куска: сразу «Смотреть»
+         const play = Boolean(window.history.state && window.history.state.play);
          setOpen((current) =>
-            current && current.kind === "title" && current.key === title.key ? current : { kind: "title", key: title.key, row: "link", episode: catRoute.episode }
+            current && current.kind === "title" && current.key === title.key ? current : { kind: "title", key: title.key, row: "link", episode: catRoute.episode, play }
          );
          // Адрес по правилам: имя → id Кинопоиска, S02E24 → s2e24
          const canonical = titleHref(scope, title, catRoute.episode);
@@ -160,17 +163,20 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
       // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [data, routeKey]);
 
-   // Повторный клик по той же обложке закрывает блок. extra.play — открыли «Смотреть»: сразу заставка и видео
+   // Повторный клик по той же обложке закрывает блок. extra.play — открыли «Смотреть»: сразу заставка и видео.
+   // На телефоне карточка — как новая страница: новый шаг в истории, и «назад» (кнопка или жест) её закрывает
    const select = (kind, key, row, extra = {}) => {
       const same = open && open.kind === kind && open.key === key && open.row === row;
       if (same && !extra.play) return close();
       setOpen({ kind, key, row, ...extra });
-      if (kind === "title") navigate(titleHref(scope, data.titleByKey.get(key) || key), { replace: true });
-      else navigate(streamHref(scope, key), { replace: true, state: { view: "catalog" } });
+      const sheet = mobile ? { sheet: true } : null;
+      if (kind === "title") navigate(titleHref(scope, data.titleByKey.get(key) || key), { replace: !mobile, state: sheet });
+      else navigate(streamHref(scope, key), { replace: !mobile, state: { view: "catalog", ...sheet } });
    };
    const close = () => {
       setOpen(null);
-      navigate(listHref(), { replace: true });
+      if (mobile && window.history.state && window.history.state.sheet) window.history.back();
+      else navigate(listHref(), { replace: true });
    };
 
    const filtering = Boolean(q || tag || type || status || playlist);
@@ -210,7 +216,8 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
 
    if (!data || !cat) return <Loader />;
 
-   const libraryKeys = Object.keys(statuses).filter((k) => k.startsWith("title:") && data.titleByKey.has(k.slice(6)));
+   // Только два плейлиста: «Буду смотреть» и «Смотреть сейчас» (старые статусы не считаем)
+   const libraryKeys = Object.keys(statuses).filter((k) => k.startsWith("title:") && data.titleByKey.has(k.slice(6)) && MEDIA_STATUSES.some((s) => s.id === statuses[k]));
    const isOpen = (kind, key, row) => Boolean(open && open.kind === kind && open.key === key && open.row === row);
    const showHero = !filtering && section === "all" && data.titles.length > 0;
 
@@ -615,7 +622,8 @@ function Shelves({ data, cat, streamer, shelf, history }) {
                ))}
             </Row>
          )}
-         <Row title="Записи стримов" count={data.streams.length} href={catHref(scope, { kind: "records" })} panel={panelFor("streams")}>
+         {/* «все ›» ведёт во «Все записи» — эта страница только в разработке */}
+         <Row title="Записи стримов" count={data.streams.length} href={DEV ? catHref(scope, { kind: "records" }) : undefined} panel={panelFor("streams")}>
             {data.streams.slice(0, 24).map((s) => streamTile("streams", { meta: (s.date || "").slice(0, 4) })(s))}
          </Row>
       </>

@@ -3,11 +3,11 @@
  * кадр справа на 70% с тем же затемнением, колонка текста слева на том же месте. Поэтому «О фильме» и «Смотреть»
  * не перемещают ничего — на месте слайда проявляется карточка (Catalog.jsx → HeroSwap), а кадр остаётся где был.
  *
- *   СЕРИАЛ · СМОТРЕЛИ 17 НОЯБРЯ                     ┌──────────── кадр ────────────┐
+ *                                                   ┌──────────── кадр ────────────┐
  *   Логотип / название                              │                              │
- *   [КП 8,1] [Ж 9] 2019 · драма · 18+                │                              │
+ *   [КП 8,1] 2019 · драма · 18+                      │                              │
  *   описание в две строки                           │                      ● ━━ ●  │
- *   [▶ Смотреть] [ⓘ О фильме] [≡+]                  └──────────────────────────────┘
+ *   [▶ Смотреть] [ⓘ О фильме] [🔖] [👁] [Ж 9]          └──────────────────────────────┘
  *
  * Слайды сменяются затуханием, кадр медленно приближается. Таймер — полоска в точке: дошла — следующий слайд
  * (выключается в настройках: «Листать слайдер сам»). Навёл мышь — пауза. ← → и свайп — листать.
@@ -21,25 +21,23 @@ import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import { alpha } from "@mui/material/styles";
-import { ScoreBadge, color, font } from "../kit";
+import { Rating, color, font } from "../kit";
 import { useJson, heroImage } from "../lib/data.js";
 import { useHeroMode } from "../lib/ui.js";
 import { useStore, KEYS } from "../lib/store.js";
 import { navigate, watchHref, titleHref } from "../lib/router.js";
 import { gsap, useGSAP, reducedMotion } from "../lib/gsap.js";
-import { count, formatDate, TYPE_LABELS } from "../lib/format.js";
-import { CARD_H, aboutColumn, Kicker } from "./MediaCard.jsx";
+import { CARD_H, aboutColumn, StatusButtons, ScoreTile } from "./MediaCard.jsx";
 import { squareButton } from "./InlineShell.jsx";
-import SaveToList from "./SaveToList.jsx";
+import { primeSound } from "../lib/sound.js";
 import { RiPlayFill, RiInformationLine, RiArrowLeftSLine, RiArrowRightSLine } from "../lib/icons.js";
 
 const SLIDE_SECONDS = 9;
 let lastSlide = 0; // вернулись из карточки — тот же слайд, а не первый
 
-// Первый кусок тайтла (самый ранний просмотр) и последний (когда смотрели в последний раз)
+// Первый кусок тайтла (самый ранний просмотр)
 const byDate = (title) => title.watch.slice().sort((a, b) => String(a.stream.date || "").localeCompare(String(b.stream.date || "")));
 export const firstPiece = (title) => byDate(title)[0] || null;
-const lastPiece = (title) => byDate(title).pop() || null;
 
 // onAbout / onWatch — карточка раскрывается прямо на месте слайдера (Catalog.jsx, HeroSwap)
 export default function Hero({ titles, streamer, scope, onAbout, onWatch, mobile }) {
@@ -204,18 +202,15 @@ function Frame({ title, on, eager, mobile }) {
    );
 }
 
-// Текст слайда — как «Обзор» в карточке, только короче: строка-подпись, логотип, оценки, описание, кнопки
+// Текст слайда — как «Обзор» в карточке, только короче: логотип, оценка КП, описание, кнопки (оценка стримера — у кнопок)
 function Slide({ title, streamer, scope, mobile, onAbout, onWatch }) {
    const { data: kp } = useJson(title.kp ? `kp/${title.kp}.json` : null);
    const [logoFailed, setLogoFailed] = useState(false);
    const piece = firstPiece(title);
-   const last = lastPiece(title);
    const logo = !logoFailed && ((kp && kp.logo) || title.logo);
    const description = (kp && (kp.shortDescription || kp.slogan)) || title.slogan || "";
    const genres = ((kp && kp.genres) || title.genres || []).slice(0, 2);
    const age = (kp && kp.ageRating) ?? title.age;
-   const dates = new Set(title.watch.map((w) => w.stream.date).filter(Boolean));
-   const kicker = [TYPE_LABELS[title.type], last && last.stream.date ? `Смотрели ${formatDate(last.stream.date)}` + (dates.size > 1 ? ` · ещё ${count(dates.size - 1, "раз", "раза", "раз")}` : "") : null].filter(Boolean).join(" · ");
    const meta = [title.year, genres.join(", ") || null, age != null && age !== "" ? `${age}+` : null].filter(Boolean);
    const big = title.title.length > 22;
 
@@ -226,13 +221,13 @@ function Slide({ title, streamer, scope, mobile, onAbout, onWatch }) {
       onAbout(title.key);
    };
    const watch = () => {
+      primeSound(); // звук заставки разрешается только по нажатию — будим его сейчас
       if (onWatch) onWatch(title.key);
       else if (piece) navigate(watchHref(scope, piece.stream.id, { time: piece.start || null }));
    };
 
    return (
       <Stack sx={{ gap: mobile ? 1.25 : 1.75, alignItems: mobile ? "center" : "flex-start", minWidth: 0, maxWidth: 1 }}>
-         {kicker && <Kicker>{kicker}</Kicker>}
          <Box data-anim sx={{ minWidth: 0, maxWidth: 1 }}>
             {logo ? (
                <Box
@@ -251,8 +246,7 @@ function Slide({ title, streamer, scope, mobile, onAbout, onWatch }) {
          </Box>
 
          <Stack data-anim direction="row" sx={{ flexWrap: "wrap", alignItems: "center", justifyContent: mobile ? "center" : "flex-start", gap: 1, color: alpha("#fff", 0.78), fontSize: mobile ? 14 : 16 }}>
-            <ScoreBadge kind={kp && kp.rating ? "kp" : title.ratingFrom || "kp"} value={(kp && kp.rating) || title.rating} size="sm" />
-            {title.zhmilRating != null && <ScoreBadge kind="streamer" value={title.zhmilRating} letter={streamer.ratingLetter} size="sm" />}
+            <Rating kind={kp && kp.rating ? "kp" : title.ratingFrom || "kp"} value={(kp && kp.rating) || title.rating} size="md" border={false} />
             {meta.length > 0 && <span>{meta.join(" · ")}</span>}
          </Stack>
 
@@ -262,7 +256,7 @@ function Slide({ title, streamer, scope, mobile, onAbout, onWatch }) {
             </Typography>
          )}
 
-         <Stack data-anim direction="row" sx={{ gap: 1, pt: mobile ? 0.5 : 1, alignItems: "center" }}>
+         <Stack data-anim direction="row" sx={{ gap: 1, pt: mobile ? 0.5 : 1, alignItems: "center", flexWrap: mobile ? "wrap" : "nowrap", justifyContent: mobile ? "center" : "flex-start" }}>
             <Button variant="contained" size="large" onClick={watch} disabled={!piece} startIcon={<RiPlayFill />} sx={{ height: 52, minWidth: mobile ? 150 : 168, fontSize: 17, fontWeight: 700 }}>
                Смотреть
             </Button>
@@ -281,8 +275,9 @@ function Slide({ title, streamer, scope, mobile, onAbout, onWatch }) {
                   {aboutLabel}
                </Button>
             )}
-            {/* Одна кнопка: «Буду смотреть», статусы и свои плейлисты */}
-            <SaveToList item={"t:" + title.key} statusKey={"title:" + title.key} sx={squareButton} />
+            {/* Два плейлиста: «Буду смотреть» и «Смотреть сейчас»; рядом — оценка стримера */}
+            <StatusButtons statusKey={"title:" + title.key} />
+            {!mobile && <ScoreTile value={title.zhmilRating ?? null} letter={streamer.ratingLetter || "Ж"} name={streamer.name} />}
          </Stack>
       </Stack>
    );
@@ -291,22 +286,45 @@ function Slide({ title, streamer, scope, mobile, onAbout, onWatch }) {
 // Под слайдером — одна тихая строка: сколько всего видео, тайтлов, часов и откуда
 export function CatalogStats({ stats, sx }) {
    if (!stats) return null;
-   const items = [
-      [stats.videos, "видео", "видео", "видео"],
-      [stats.titles, "тайтл", "тайтла", "тайтлов"],
-      [stats.sources, "источник", "источника", "источников"],
-      [stats.hours, "час", "часа", "часов"],
-   ]
-      .filter(([n]) => n > 0)
-      .map(([n, ...words]) => count(n, ...words));
-   const platforms = stats.platforms.map((p) => p.name).join(", ");
+
+   const sep = " \u00A0\u00A0";
+   const parts = [];
+
+   if (stats.videos > 0) {
+      parts.push(`${stats.videos.toLocaleString("ru-RU")} видео`);
+   }
+
+   if (stats.titles > 0) {
+      parts.push(`${stats.titles.toLocaleString("ru-RU")} ист.`);
+   }
+
+   if (stats.platforms?.length > 0) {
+      const total = stats.platforms.reduce((sum, p) => sum + (p.count || 0), 0);
+      stats.platforms.forEach((p) => {
+         const pct = p.percent ?? (total > 0 ? Math.round((p.count / total) * 100) : 0);
+         parts.push(pct > 0 ? `${p.name} · ${pct}%` : p.name);
+      });
+   }
+
+   if (parts.length === 0) return null;
+
    return (
-      <Typography sx={{ px: "var(--page-pad)", color: color.muted, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...sx }}>
-         {items.join(" · ")}
-         {platforms && ` · ${platforms}`}
+      <Typography
+         sx={{
+            px: "var(--page-pad)",
+            color: color.muted,
+            fontSize: 13,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            ...sx,
+         }}
+      >
+         {parts.join(sep)}
       </Typography>
    );
 }
+
 
 /*
  * Смена одного блока другим без рывка: новое лежит под старым, старое полсекунды тает сверху.

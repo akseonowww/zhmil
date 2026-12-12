@@ -110,11 +110,13 @@ const RATING_SOURCES = {
    kinorium: { label: "КР", color: "#22b5e8", title: "Рейтинг Кинориума" },
 };
 
-// Оценка на обложке — тёмная плашка: моно-логотип (Кинопоиск, Ж) или подпись (IMDb, КР) и число цветом как на Кинопоиске
-export function Rating({ kind = "kp", value, letter = "Ж", sx }) {
+// Оценка на обложке — тёмная плашка: моно-логотип (Кинопоиск, Ж) или подпись (IMDb, КР) и число цветом как на Кинопоиске.
+// size="md" — крупнее (карточка тайтла, слайдер); border={false} — без рамки
+export function Rating({ kind = "kp", value, letter = "Ж", size = "sm", border = true, sx }) {
    if (value === null || value === undefined || value === "") return null;
    const source = RATING_SOURCES[kind];
    const n = Number(String(value).replace(",", "."));
+   const md = size === "md";
    return (
       <Box
          component="span"
@@ -122,26 +124,29 @@ export function Rating({ kind = "kp", value, letter = "Ж", sx }) {
          sx={{
             display: "inline-flex",
             alignItems: "center",
-            gap: "5px",
-            height: 22,
-            px: "6px",
-            borderRadius: "6px",
+            gap: md ? "7px" : "5px",
+            // height: md ? 28 : 22,
+            // px: md ? "9px" : "6px",
+            paddingRight: md ? "6px" : "4px",
+            // borderRadius: md ? "8px" : "6px",
             bgcolor: alpha("#09090B", 0.82),
-            border: "1px solid rgba(255, 255, 255, 0.08)",
+            border: border ? "1px solid rgba(255, 255, 255, 0.08)" : 0,
             backdropFilter: "blur(8px)",
             color: "#fff",
-            fontSize: 13,
+            fontSize: md ? 17 : 13,
             fontWeight: 700,
             lineHeight: 1,
             whiteSpace: "nowrap",
             fontVariantNumeric: "tabular-nums",
+            flex: "none",
+            color: Number.isFinite(n) ? (n >= 7 ? "#3BB33B" : n >= 5 ? "#cfcfcf" : "#FF5500") : "#fff",
             ...sx,
          }}
       >
          {kind === "kp" ? (
-            <BrandIcon name="kp" size={12} />
+            <BrandIcon name="kp" size={md ? 15 : 12} />
          ) : source ? (
-            <Box component="span" sx={{ fontSize: 10, letterSpacing: "0.04em", color: alpha("#fff", 0.7) }}>
+            <Box component="span" sx={{ fontSize: md ? 12 : 10, letterSpacing: "0.04em", color: alpha("#fff", 0.7) }}>
                {source.label}
             </Box>
          ) : letter === "Ж" ? (
@@ -236,6 +241,8 @@ export const PosterTile = memo(function PosterTile({ title, letter = "Ж", owner
    const poster = title.poster && !broken ? title.poster : null;
    // Год реакции — по последнему просмотру на стриме
    const reactionYear = String((title.watch || []).map((w) => (w.stream && w.stream.date) || "").sort().pop() || "").slice(0, 4);
+   // Нет таймкодов ни у одного куска (ни в таблице, ни в главах записи) — «Смотреть» включит запись с начала
+   const noTimecodes = (title.watch || []).length > 0 && !(title.watch || []).some((w) => w.start || w.end);
    return (
       <ButtonBase
          component="a"
@@ -300,8 +307,9 @@ export const PosterTile = memo(function PosterTile({ title, letter = "Ж", owner
                <Rating kind="streamer" value={zhmil} letter={letter} sx={own == null ? { borderStyle: "dashed", borderColor: alpha("#fff", 0.45) } : undefined} />
             </Stack>
             <Progress value={progress} />
+            {noTimecodes && <NoTimecodes />}
             {status && !progress && (
-               <Box sx={{ position: "absolute", top: 8, right: 8, width: 10, height: 10, borderRadius: "50%", bgcolor: "primary.main", boxShadow: "0 0 0 2px #09090B" }} title="В библиотеке" />
+               <Box sx={{ position: "absolute", top: noTimecodes ? 34 : 8, right: 8, width: 10, height: 10, borderRadius: "50%", bgcolor: "primary.main", boxShadow: "0 0 0 2px #09090B" }} title="В библиотеке" />
             )}
             {/* Снизу: слева год реакции, справа — сколько ещё стримеров реагировали */}
             {(reactionYear || reactors.length > 0) && <PosterFooter year={reactionYear} reactors={reactors} />}
@@ -309,6 +317,24 @@ export const PosterTile = memo(function PosterTile({ title, letter = "Ж", owner
       </ButtonBase>
    );
 });
+
+// Метка «нет таймкодов»: зачёркнутые часы справа вверху (видео включится с начала записи)
+export function NoTimecodes() {
+   return (
+      <Box
+         component="span"
+         title="Нет таймкодов — видео включится с начала записи (впиши С и По в «Править»)"
+         aria-label="Нет таймкодов"
+         sx={{ position: "absolute", top: 6, right: 6, width: 22, height: 22, display: "grid", placeItems: "center", borderRadius: "6px", bgcolor: alpha("#09090B", 0.82), border: "1px solid rgba(255, 176, 32, 0.45)", color: "#ffb020", backdropFilter: "blur(8px)" }}
+      >
+         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2 2M9 2h6" />
+            <path d="M3 3l18 18" />
+         </svg>
+      </Box>
+   );
+}
 
 // Низ обложки: год реакции слева, число других реакций справа (наведи — кто именно)
 function PosterFooter({ year, reactors }) {

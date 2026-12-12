@@ -1,86 +1,98 @@
 /*
- * Лист снизу, как в Android (Material 3 bottom sheet): на телефоне в нём открываются фильмы и записи
- * вместо блока под рядом. Ручка сверху — потяни вниз, чтобы закрыть (или смахни лист вниз, когда он
- * прокручен до верха). Блок внутри (InlinePanel) видит [data-sheet] и не крутит страницу.
+ * Карточка на телефоне — как отдельная страница, хотя на деле это окно поверх каталога: на весь экран,
+ * без скруглений, затемнения и ручки, заезжает справа, как новая страница в Android. Сверху в карточке —
+ * «←» (MediaCard), закрыть можно и жестом «назад»: потяни от левого края вправо.
+ * Каталог под ней остаётся на месте — закрыл, и ты там же, где был.
+ * Блок внутри (InlinePanel) видит [data-sheet] и не крутит страницу.
  */
 import { useRef } from "react";
 import Box from "@mui/material/Box";
 import Drawer from "@mui/material/Drawer";
-import { alpha } from "@mui/material/styles";
+import { color } from "../kit";
+
+const EDGE = 28; // px от левого края, откуда работает жест «назад»
 
 export default function Sheet({ open, onClose, children, label }) {
    const paper = useRef(null);
-   const scroller = useRef(null);
    const drag = useRef(null);
 
    const onPointerDown = (e) => {
-      // Тянуть можно за ручку или за лист, если он прокручен до самого верха
-      const fromHandle = e.target.closest && e.target.closest("[data-sheet-handle]");
-      if (!fromHandle && scroller.current && scroller.current.scrollTop > 0) return;
-      if (e.pointerType === "mouse" && !fromHandle) return;
+      if (e.pointerType === "mouse" || e.clientX > EDGE) return;
       paper.current = e.currentTarget.closest(".MuiDrawer-paper");
-      drag.current = { y: e.clientY, dy: 0, t: performance.now(), fromHandle: Boolean(fromHandle) };
+      drag.current = { x: e.clientX, y: e.clientY, dx: 0, t: performance.now(), on: false };
    };
    const onPointerMove = (e) => {
       const d = drag.current;
       if (!d || !paper.current) return;
-      d.dy = Math.max(0, e.clientY - d.y);
-      if (d.dy > 6) {
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
+      // Пошёл вертикально — это прокрутка, не жест
+      if (!d.on && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+         drag.current = null;
+         return;
+      }
+      d.dx = Math.max(0, dx);
+      if (d.dx > 6) {
+         d.on = true;
          paper.current.style.transition = "none";
-         paper.current.style.transform = `translateY(${d.dy}px)`;
+         paper.current.style.transform = `translateX(${d.dx}px)`;
       }
    };
    const onPointerUp = () => {
       const d = drag.current;
       drag.current = null;
-      if (!d || !paper.current) return;
-      const speed = d.dy / Math.max(1, performance.now() - d.t);
+      if (!d || !paper.current || !d.on) return;
+      const speed = d.dx / Math.max(1, performance.now() - d.t);
       paper.current.style.transition = "transform .3s cubic-bezier(.2,.8,.2,1)";
-      if (d.dy > 140 || (d.dy > 40 && speed > 0.6)) onClose();
+      if (d.dx > window.innerWidth * 0.33 || (d.dx > 40 && speed > 0.6)) onClose();
       else paper.current.style.transform = "";
    };
 
    return (
       <Drawer
-         anchor="bottom"
+         anchor="right"
          open={open}
          onClose={onClose}
          aria-label={label}
+         transitionDuration={{ enter: 320, exit: 240 }}
          slotProps={{
             paper: {
                "data-sheet": "",
                sx: {
-                  height: "calc(100dvh - 28px)",
-                  bgcolor: "#000",
-                  borderTopLeftRadius: 12,
-                  borderTopRightRadius: 12,
+                  width: "100vw",
+                  maxWidth: "100vw",
+                  height: "100dvh",
+                  bgcolor: color.bg,
+                  backgroundImage: "none",
+                  borderRadius: 0,
                   overflow: "hidden",
                   display: "flex",
                   flexDirection: "column",
-                  borderTop: `1px solid ${alpha("#fff", 0.1)}`,
+                  boxShadow: "none",
                },
             },
-            backdrop: { sx: { bgcolor: alpha("#000", 0.7), backdropFilter: "blur(3px)" } },
+            // Страница, а не окно: без затемнения позади
+            backdrop: { sx: { bgcolor: "transparent", backdropFilter: "none" } },
          }}
       >
-         <Box onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} sx={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1, touchAction: "pan-y" }}>
-            <Box data-sheet-handle sx={{ flex: "none", py: 1.25, display: "grid", placeItems: "center", cursor: "grab", touchAction: "none" }}>
-               <Box sx={{ width: 36, height: 4, borderRadius: 2, bgcolor: alpha("#fff", 0.35) }} />
-            </Box>
-            <Box
-               ref={scroller}
-               sx={{
-                  flex: 1,
-                  minHeight: 0,
-                  overflowY: "auto",
-                  overscrollBehavior: "contain",
-                  pb: "calc(24px + env(safe-area-inset-bottom))",
-                  // Блок внутри листа — без своей рамки и скруглений: лист сам карточка
-                  "& [data-inline-panel]": { border: "0 !important", borderRadius: "0 !important" },
-               }}
-            >
-               {children}
-            </Box>
+         <Box
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            sx={{
+               flex: 1,
+               minHeight: 0,
+               overflowY: "auto",
+               overscrollBehavior: "contain",
+               pt: "env(safe-area-inset-top)",
+               pb: "calc(24px + env(safe-area-inset-bottom))",
+               // Блок внутри — без своей рамки и скруглений: страница сама карточка
+               // (overflow visible — чтобы строка «← вкладки» прилипала к верху при прокрутке)
+               "& [data-inline-panel]": { border: "0 !important", borderRadius: "0 !important", overflow: "visible !important" },
+            }}
+         >
+            {children}
          </Box>
       </Drawer>
    );

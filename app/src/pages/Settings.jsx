@@ -17,6 +17,7 @@ import { href } from "../lib/router.js";
 import { reducedMotion, setMotion } from "../lib/gsap.js";
 import { buildScheme, PALETTES, SEEDS, SHAPES, DEFAULT_PREFS, shapeOf } from "../lib/m3.js";
 import { RiCheckLine, RiPaletteLine, RiDatabase2Line, RiArrowRightSLine, RiArrowGoBackLine, RiLayoutGridLine } from "../lib/icons.js";
+import { DEV, DevBadge, devMark } from "../lib/dev.js";
 
 export default function Settings({ streamer }) {
    const prefs = useStore(KEYS.prefs);
@@ -110,7 +111,8 @@ export default function Settings({ streamer }) {
             />
             <Toggle label="Слайдер листается сам" note="Главный слайдер каталога меняет фильм каждые 9 секунд" checked={p.slides !== false} onChange={(on) => setPref("slides", on)} />
             <Toggle label="Превью включается само" note="В открытой карточке через 5 секунд картинка сменяется видео без звука" checked={p.autoplay !== false} onChange={(on) => setPref("autoplay", on)} />
-            <Toggle label="Заставка перед просмотром" note="«ЖМИЛЕВСКИЙ.РФ представляет», источник и предупреждения — перед «Смотреть»" checked={p.intro !== false} onChange={(on) => setPref("intro", on)} />
+            <Toggle label="Заставка перед просмотром" note="Логотип ЖМИЛЕВСКИЙ.РФ, источник и предупреждения — перед «Смотреть»" checked={p.intro !== false} onChange={(on) => setPref("intro", on)} />
+            <Toggle label="Звук заставки" note="«Та-дам» под логотип — свой, синтезируется в браузере" checked={p.introSound !== false} onChange={(on) => setPref("introSound", on)} />
          </Group>
 
          {/* ---------- Интерфейс ---------- */}
@@ -129,11 +131,15 @@ export default function Settings({ streamer }) {
             </Row>
          </Group>
 
-         {/* ---------- Ещё ---------- */}
-         <Group title="Ещё">
-            <LinkRow href={href(streamer.id, "base")} icon={<RiDatabase2Line size={22} />} label="База — таблица каталога" note="Править данные и отправлять в Google Таблицу" />
-            <LinkRow href={href(streamer.id, "kit")} icon={<RiLayoutGridLine size={22} />} label="UI-кит" note="Все компоненты и цвета Material 3 на одной странице" />
-         </Group>
+         {/* ---------- Ещё: только в разработке (lib/dev.js) ---------- */}
+         {DEV && (
+            <Box sx={{ ...devMark, p: 0.5 }}>
+               <Group title={<>Для разработки<DevBadge /></>}>
+                  <LinkRow href={href(streamer.id, "base")} icon={<RiDatabase2Line size={22} />} label="База — таблица каталога" note="Править данные и отправлять в Google Таблицу" />
+                  <LinkRow href={href(streamer.id, "kit")} icon={<RiLayoutGridLine size={22} />} label="UI-кит" note="Все компоненты и цвета Material 3 на одной странице" />
+               </Group>
+            </Box>
+         )}
       </Box>
    );
 }

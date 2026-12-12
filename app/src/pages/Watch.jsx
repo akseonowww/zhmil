@@ -31,6 +31,7 @@ import { useCatalog, recommend, queueOf, watchUrl } from "../lib/catalog.js";
 import { formatDate, formatDuration, formatTime, parseTimestampLines, count } from "../lib/format.js";
 import { useGSAP, reveal } from "../lib/gsap.js";
 import { useHeroMode } from "../lib/ui.js";
+import { DEV } from "../lib/dev.js";
 import {
    RiExternalLinkLine,
    RiPushpinLine,
@@ -133,8 +134,8 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
    if (!stream) {
       return (
          <EmptyState title="Видео не найдено">
-            <ButtonBase href={catHref(scope, { kind: "records" })} sx={pill}>
-               Все видео
+            <ButtonBase href={catHref(scope, { kind: DEV ? "records" : "catalog" })} sx={pill}>
+               {DEV ? "Все видео" : "В каталог"}
             </ButtonBase>
          </EmptyState>
       );
@@ -268,7 +269,7 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
                {titles.length > 0 && <Box sx={{ color: alpha("#fff", 0.72), fontWeight: 500 }}>{count(titles.length, "тайтл", "тайтла", "тайтлов")}</Box>}
                {saved > 30 && <Box sx={{ color: color.muted }}>остановился на {formatTime(saved)}</Box>}
                {stream.tags.slice(0, 6).map((t) => (
-                  <Box key={t} component="a" href={catHref(scope, { kind: "records", tag: t.toLowerCase() })} sx={{ color: "primary.light", textDecoration: "none", fontWeight: 600, "&:hover": { textDecoration: "underline" } }}>
+                  <Box key={t} component="a" href={catHref(scope, { kind: DEV ? "records" : "catalog", tag: t.toLowerCase() })} sx={{ color: "primary.light", textDecoration: "none", fontWeight: 600, "&:hover": { textDecoration: "underline" } }}>
                      #{t.replace(/\s+/g, "")}
                   </Box>
                ))}

@@ -377,7 +377,7 @@ window.StreamPlayer = (function () {
       const start = startAt !== null && startAt !== undefined ? startAt : saved > 30 ? saved : 0;
          const src = VK + "/video_ext.php?oid=" + oid + "&id=" + vid +
          (stream.hash ? "&hash=" + stream.hash : "") +
-         "&hd=3&autoplay=1&muted=1&js_api=1" +
+         "&hd=" + vkHd(stream.quality) + "&autoplay=1&muted=1&js_api=1" +
          (start ? "&t=" + vkTime(start) : "");
 
          const playerBox = state.element.querySelector("[data-player]");
@@ -414,7 +414,11 @@ window.StreamPlayer = (function () {
       descriptionEl.hidden = !plainDescription;
 
       const chapterEl = state.element.querySelector("[data-chapters]");
-      const chapters = parseTimestampLines(description).filter((line) =>
+      // Таймкоды из streams.js (там и свои, поправленные в «Базе» сборщика), иначе — из описания
+      const chapters = (Array.isArray(stream.chapters) && stream.chapters.length
+         ? stream.chapters.map((chapter) => ({ seconds: Number(chapter[0]) || 0, label: chapter[2] || "" }))
+         : parseTimestampLines(description)
+      ).filter((line) =>
          line.seconds !== undefined && (!stream.duration || line.seconds <= stream.duration)
       );
       chapterEl.innerHTML = chapters.length
@@ -546,6 +550,14 @@ window.StreamPlayer = (function () {
          } catch (e) {}
       }
       loadStream(state, state.stream, seconds);
+   }
+
+   // Качество плеера VK по лучшему качеству записи (quality из сборщика): hd=4 — FullHD, 3 — 720p, 2 — 480p, 1 — 360p.
+   // Неизвестно — FullHD
+   function vkHd(quality) {
+      const q = Number(quality);
+      if (!q || q >= 1080) return 4;
+      return q >= 720 ? 3 : q >= 480 ? 2 : 1;
    }
 
    function vkTime(seconds) {

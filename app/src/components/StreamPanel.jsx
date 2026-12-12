@@ -87,7 +87,7 @@ function StreamView({ stream, startAt, data, scope, mobile, hero = false, onClos
    const about = (
       <Stack sx={{ gap: mobile ? 1.5 : 1.75, minHeight: 0 }}>
          <Kicker edited={pieces.some((p) => p.w.edited)}>{meta}</Kicker>
-         <Typography data-anim component="h2" className="clamp-3" sx={{ fontSize: mobile ? 26 : 34, fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.01em" }}>
+         <Typography data-anim data-keep component="h2" className="clamp-3" sx={{ fontSize: mobile ? 26 : 34, fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.01em", textShadow: "0 4px 30px rgba(0,0,0,.5)" }}>
             {summary || <ColoredTitle text={stream.shortTitle} />}
          </Typography>
          {text && (
