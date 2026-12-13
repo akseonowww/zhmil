@@ -177,7 +177,7 @@ export function LateDonation({ info, rules, onKeep, onUndo }) {
          <Stack sx={{ width: "min(640px, 100%)", alignItems: "center", textAlign: "center", gap: 2, p: { xs: 2.5, md: 4 }, borderRadius: `${radius.xl}`, bgcolor: alpha("#141416", 0.95), border: `1px solid ${alpha(color.red, 0.5)}` }}>
             <Typography
                data-stamp
-               sx={{ fontWeight: 900, fontSize: { xs: 30, sm: 44, md: 52 }, lineHeight: 1, whiteSpace: "nowrap", color: color.red, letterSpacing: "0.02em", px: 2, py: 1, my: 1, border: `5px solid ${color.red}`, borderRadius: "8px", transform: "rotate(-6deg)", textShadow: `0 0 30px ${alpha(color.red, 0.5)}` }}
+               sx={{ fontWeight: 900, fontSize: { xs: 30, sm: 44, md: 52 }, lineHeight: 1, whiteSpace: "nowrap", color: color.red, letterSpacing: "0.02em", px: 2, py: 1, my: 1, border: `5px solid ${color.red}`, borderRadius: "2px", transform: "rotate(-6deg)", textShadow: `0 0 30px ${alpha(color.red, 0.5)}` }}
             >
                ПРАВИЛ НЕ ЗНАЛ
             </Typography>

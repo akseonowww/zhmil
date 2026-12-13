@@ -108,12 +108,12 @@ function SiteLogo({ site }) {
    }
    if (!host || failed) {
       return (
-         <Box component="span" aria-hidden sx={{ width: 22, height: 22, flex: "none", display: "grid", placeItems: "center", borderRadius: "5px", bgcolor: alpha("#fff", 0.16), fontSize: 13, fontWeight: 800 }}>
+         <Box component="span" aria-hidden sx={{ width: 22, height: 22, flex: "none", display: "grid", placeItems: "center", borderRadius: "2px", bgcolor: alpha("#fff", 0.16), fontSize: 13, fontWeight: 800 }}>
             {(site.name || "?").charAt(0).toUpperCase()}
          </Box>
       );
    }
-   return <Box component="img" src={`https://www.google.com/s2/favicons?domain=${host}&sz=64`} alt="" aria-hidden onError={() => setFailed(true)} referrerPolicy="no-referrer" sx={{ width: 22, height: 22, flex: "none", borderRadius: "5px", objectFit: "contain", bgcolor: "#fff" }} />;
+   return <Box component="img" src={`https://www.google.com/s2/favicons?domain=${host}&sz=64`} alt="" aria-hidden onError={() => setFailed(true)} referrerPolicy="no-referrer" sx={{ width: 22, height: 22, flex: "none", borderRadius: "2px", objectFit: "contain", bgcolor: "#fff" }} />;
 }
 
 /*

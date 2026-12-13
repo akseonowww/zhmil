@@ -83,7 +83,7 @@ export function createAppTheme(streamerColor, prefs = {}) {
          // Подсказки M3: светлая плашка (inverse surface)
          MuiTooltip: {
             defaultProps: { arrow: false, enterDelay: 300 },
-            styleOverrides: { tooltip: { fontSize: 12, fontWeight: 500, padding: "6px 10px", borderRadius: 4, backgroundColor: r.inverseSurface, color: r.inverseOnSurface } },
+            styleOverrides: { tooltip: { fontSize: 12, fontWeight: 500, padding: "6px 10px", borderRadius: "2px", backgroundColor: r.inverseSurface, color: r.inverseOnSurface } },
          },
          // Вместо теней (elevation) — тонкая полупрозрачная рамка
          MuiPaper: { defaultProps: { elevation: 0 }, styleOverrides: { root: { backgroundImage: "none", boxShadow: "none" } } },
@@ -105,7 +105,7 @@ export function createAppTheme(streamerColor, prefs = {}) {
                paperFullScreen: { borderRadius: 0 },
             },
          },
-         MuiSnackbarContent: { styleOverrides: { root: { backgroundColor: r.inverseSurface, color: r.inverseOnSurface, borderRadius: 4 } } },
+         MuiSnackbarContent: { styleOverrides: { root: { backgroundColor: r.inverseSurface, color: r.inverseOnSurface, borderRadius: "2px" } } },
       },
    });
    theme.m3 = built.roles; // роли M3 для своих компонентов: theme.m3.primaryContainer

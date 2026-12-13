@@ -1,11 +1,15 @@
 /*
- * Вкладки: Главная / Каталог / Помойный.
+ * Вкладки: Главная / Помойный. Каталога в лёгкой версии больше нет — его адреса (/cat/…, #streams)
+ * открывают каталог новой версии сайта (/app/cat/…).
  * Открытая вкладка попадает в адрес (#streams, #auction),
  * так что можно скинуть ссылку сразу на нужный раздел.
  * Адреса /cat/… (каталог, см. js/links.js) всегда открывают «Каталог».
  * После переключения на document приходит событие "tabchange" с адресом вкладки.
  */
 (function () {
+   // Каталог переехал в новую версию: /cat/… → /app/cat/…, #streams… → /app/cat
+   if (/^\/cat(\/|$)/.test(location.pathname)) return location.replace("/app" + location.pathname + location.search);
+   if (/^#(streams|catalog)\b/.test(location.hash)) return location.replace("/app/cat");
    const nav = document.querySelector(".tabs-nav");
    const tabs = Array.from(nav.querySelectorAll(".tab-button"));
    const panels = document.querySelectorAll(".tab-panel");

@@ -16,6 +16,8 @@ import { simplify } from "../../lib/format.js";
 
 export const STORAGE_KEY = "zhmil.auction";
 export const BACKGROUND_KEY = "zhmil.auction-bg";
+// Свой узор из Telegram (лого + 2–5 штук, формат — lib/decor.js) — когда своей картинки нет
+export const DECOR_KEY = "zhmil.auction-decor";
 export const LAYOUT_KEY = "zhmil.auction-layout";
 export const SETTINGS_KEY = "zhmil.auction-settings";
 export const HISTORY_LIMIT = 100;
@@ -126,12 +128,12 @@ export function loadState(settings) {
 
 // ---------- экспорт / импорт ----------
 
-export function exportSettings(settings, background) {
+export function exportSettings(settings, background, decor) {
    const { kpToken, ...rest } = settings; // eslint-disable-line no-unused-vars
-   return JSON.stringify({ type: EXPORT_TYPE, version: 1, exportedAt: new Date().toISOString(), settings: rest, ...(background ? { background } : {}) }, null, 2);
+   return JSON.stringify({ type: EXPORT_TYPE, version: 1, exportedAt: new Date().toISOString(), settings: rest, ...(background ? { background } : {}), ...(decor ? { decor } : {}) }, null, 2);
 }
 
-// Текст или файл → { settings, background } или { error }. Свой ключ Кинопоиска сохраняется
+// Текст или файл → { settings, background, decor } или { error }. Свой ключ Кинопоиска сохраняется
 export function importSettings(source, current) {
    let data;
    try {
@@ -144,7 +146,17 @@ export function importSettings(source, current) {
    if (!["durationMin", "cinemas", "rules", "comment", "blankLots", "timerScale", "openSite", "buyout"].some((k) => k in raw)) return { error: "В тексте нет настроек аукциона" };
    const settings = cleanSettings({ ...raw, kpToken: current.kpToken });
    const background = typeof data.background === "string" && /^(data:image\/|https?:\/\/)/.test(data.background) ? data.background : undefined;
-   return { settings, background };
+   const decor = cleanDecor(data.decor);
+   return { settings, background, decor };
+}
+
+// Узор из файла настроек: только tg:<id>, фон — до 5 штук
+export function cleanDecor(value) {
+   if (!value || typeof value !== "object") return undefined;
+   const tg = (x) => typeof x === "string" && x.startsWith("tg:");
+   const logo = tg(value.logo) ? value.logo : "";
+   const bg = (Array.isArray(value.bg) ? value.bg : []).filter(tg).slice(0, 5);
+   return logo || bg.length ? { ...(logo ? { logo } : {}), ...(bg.length ? { bg } : {}), ...(value.tint === "color" ? { tint: "color" } : {}) } : undefined;
 }
 
 // ---------- лоты ----------

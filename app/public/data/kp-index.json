@@ -77,6 +77,23 @@
     "ageRating": 12,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/bc2d47ed-9df2-4165-8923-e09ffd28e768/300x450"
   },
+  "8 миля": {
+    "kp": 581,
+    "name": "8 миля",
+    "year": 2002,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "музыка"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/581.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/de906015-a4b2-4d32-ac60-2d09ba361363/300x450",
+    "slogan": "Каждый миг - это шанс",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a000001616b948ac988e81406e3d4610fa4/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/5dxdVImud0tuP845fOok9Qoy4p8.png",
+    "ageRating": 18
+  },
   "8000 оборотов": {
     "kp": 4626762,
     "name": "Высота 8000 футов",
@@ -126,6 +143,21 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/224348/2a0000016bd6dcac3ce28ba5ba2fc732f5d1/1344x756",
     "logo": "https://image.tmdb.org/t/p/original/zBbD1xFvkwrE1zxHBKMntdKy2Cp.png",
     "ageRating": 18
+  },
+  "aldnoah zero": {
+    "kp": 842575,
+    "name": "Альдноа.Зеро",
+    "year": 2014,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "боевик",
+      "фантастика"
+    ],
+    "rating": 7.3,
+    "poster": "./assets/posters/842575.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/cebd39be-b2f0-435b-810a-9f7cf6037688/300x450"
   },
   "bochii the rock": {
     "kp": 438602,
@@ -189,7 +221,10 @@
     ],
     "rating": 8,
     "poster": "./assets/posters/251883.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/6b9b116d-419b-4cb0-a004-05999a5274d9/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/6b9b116d-419b-4cb0-a004-05999a5274d9/300x450",
+    "slogan": "Птица Гермеса - имя мне дали, лишив меня крыльев, свободу отняли",
+    "logo": "https://image.tmdb.org/t/p/original/63YU7JsyNbaKjFEZBWAXe843ORT.png",
+    "ageRating": 16
   },
   "king s man начало": {
     "kp": 1045056,
@@ -203,7 +238,9 @@
     ],
     "rating": 5.9,
     "poster": "./assets/posters/1045056.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/a07b2623-1c2c-4e80-b14b-76193b6bfcae/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/a07b2623-1c2c-4e80-b14b-76193b6bfcae/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a0000017f4aa4f475920cf5f12642fc23ef/1344x756",
+    "ageRating": 18
   },
   "lawless": {
     "kp": 461972,
@@ -217,7 +254,10 @@
     ],
     "rating": 7.5,
     "poster": "./assets/posters/461972.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/a20aacae-46c7-48f4-8696-c5a9a0139945/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/a20aacae-46c7-48f4-8696-c5a9a0139945/300x450",
+    "slogan": "Преступники станут легендой",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a000001739ed98a3c0c3916c684422cd0a4/1344x756",
+    "ageRating": 18
   },
   "lexx": {
     "kp": 77319,
@@ -295,6 +335,23 @@
     "poster": "./assets/posters/5052039.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/749e4b0e-3cb5-4e81-8c17-5d0aa1f1dc71/300x450"
   },
+  "mobile suit gundam": {
+    "kp": 1229836,
+    "name": "Мобильный воин Гандам: Нарратив",
+    "year": 2018,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "боевик",
+      "фантастика"
+    ],
+    "rating": 5.8,
+    "poster": "./assets/posters/1229836.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/dc5fc548-daf1-40d7-a331-2660857c413b/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/18164279/2a000001a01448f7a96729baafbfc8d54adc/1344x756",
+    "ageRating": 12
+  },
   "neon genesis evangelion": {
     "kp": 428699,
     "name": "Евангелион 3.0: Ты (не) исправишь",
@@ -338,6 +395,21 @@
   "onepunchman": {
     "missing": true
   },
+  "paprika": {
+    "kp": 259892,
+    "name": "Паприка",
+    "year": 2006,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фантастика",
+      "детектив"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/259892.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/346e59dc-59a9-44e2-9713-103ab15d71a4/300x450"
+  },
   "rozen maiden": {
     "kp": 408661,
     "name": "Девы Розэна",
@@ -357,6 +429,20 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/4iGLHcdv7wS9agY9HIRRA21e0l6.jpg",
     "logo": "https://image.tmdb.org/t/p/original/A8j4ty3Xb16vk0yBMO2WkTrXnZF.png"
   },
+  "sakura trick": {
+    "kp": 820591,
+    "name": "Проделки сакуры",
+    "year": 2014,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "комедия"
+    ],
+    "rating": 6.5,
+    "poster": "./assets/posters/820591.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/4e0466d5-b38a-435b-bf08-5222c6265fd8/300x450"
+  },
   "sololeveling": {
     "kp": 5230828,
     "name": "Поднятие уровня в одиночку",
@@ -373,6 +459,52 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4716873/1d457613-5688-476b-a7c6-a53b34ed84b7/300x450",
     "slogan": "Цена молчания",
     "backdrop": "https://image.tmdb.org/t/p/w1280/j4qWuqn5ONubf3LUcGC9PX6H3Bb.jpg"
+  },
+  "steins": {
+    "kp": 586251,
+    "name": "Врата Штейна",
+    "year": 2011,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фантастика",
+      "триллер"
+    ],
+    "rating": 8.4,
+    "poster": "./assets/posters/586251.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/b2e739b8-aea8-4235-adc3-8368a3e99659/300x450"
+  },
+  "steins gate": {
+    "kp": 586251,
+    "name": "Врата Штейна",
+    "year": 2011,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фантастика",
+      "триллер"
+    ],
+    "rating": 8.4,
+    "poster": "./assets/posters/586251.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/b2e739b8-aea8-4235-adc3-8368a3e99659/300x450"
+  },
+  "the idolmaster": {
+    "kp": 684090,
+    "name": "Идолмастер",
+    "year": 2011,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "драма",
+      "комедия",
+      "музыка"
+    ],
+    "rating": 6,
+    "poster": "./assets/posters/684090.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/18844e3b-9306-4de0-94d8-b0153883378a/300x450"
   },
   "vox machine": {
     "kp": 898054,
@@ -409,6 +541,38 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/w3agwUSMpJ4X9t1jGrDtqqRPjDQ.jpg",
     "logo": "https://image.tmdb.org/t/p/original/5FIqfzv5XIkzskdRAfoBZWkyjsc.png"
   },
+  "адамовы яблоки": {
+    "kp": 81691,
+    "name": "Адамовы яблоки",
+    "year": 2005,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "комедия",
+      "криминал"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/81691.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/543320d4-7f68-49fd-ae20-8859b56889d8/300x450",
+    "slogan": "Én ulykke kommer sjældent alene",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/224348/2a0000017b0d1147653dfde6d5ee66db5013/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/f54rh2vMa93HvWFwEnhG6MgctTV.png",
+    "ageRating": 18
+  },
+  "адский хельсинки": {
+    "kp": 412807,
+    "name": "Адский Хельсинки",
+    "year": 2009,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "криминал",
+      "биография"
+    ],
+    "rating": 6.7,
+    "poster": "./assets/posters/412807.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/9e720c66-949f-4d58-801e-89d6241472fd/300x450"
+  },
   "альноа зоро": {
     "kp": 842575,
     "name": "Альдноа.Зеро",
@@ -424,6 +588,20 @@
     "poster": "./assets/posters/842575.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/cebd39be-b2f0-435b-810a-9f7cf6037688/300x450",
     "slogan": "Let justice be done, though the heavens fall."
+  },
+  "американка": {
+    "kp": 40994,
+    "name": "Американка",
+    "year": 1997,
+    "type": "movie",
+    "genres": [
+      "мелодрама"
+    ],
+    "rating": 7.3,
+    "poster": "./assets/posters/40994.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/d657a46f-4db2-4618-9c8a-f00f29a2a2a7/300x450",
+    "slogan": "Фильм для тебя, фильм о тебе...",
+    "ageRating": 12
   },
   "ангел кровопролития": {
     "kp": 1172669,
@@ -452,7 +630,10 @@
     ],
     "rating": 6.8,
     "poster": "./assets/posters/468373.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/25aeafca-e8b6-4ca8-a2a2-7e7dae6200bb/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/25aeafca-e8b6-4ca8-a2a2-7e7dae6200bb/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/212840/2a0000018adc637c4d9d8ba6ffc277991b56/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/9va7dHRmUSmwKy77snJidw4PPJU.png",
+    "ageRating": 12
   },
   "аркейн": {
     "kp": 19649,
@@ -578,6 +759,20 @@
     "ageRating": 6,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/e959971d-cbaf-4fe3-b945-ba185cf6f31d/300x450"
   },
+  "банановая рыба": {
+    "kp": 699681,
+    "name": "Личное дело майора Баранова",
+    "year": 2012,
+    "type": "movie",
+    "genres": [
+      "комедия",
+      "криминал"
+    ],
+    "rating": 6.3,
+    "poster": "./assets/posters/699681.webp",
+    "doubt": true,
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/374297/fe1b84e7-9ceb-479e-90b2-aa22cbe11e40/300x450"
+  },
   "басня": {
     "kp": 1363114,
     "name": "Башня Бога",
@@ -596,6 +791,22 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/gcvJgJScIt0a5sRt8uLIkGM9IhI.jpg",
     "logo": "https://image.tmdb.org/t/p/original/3TQqK645rA3jS8j7SF3OimrtFI5.png"
   },
+  "башня бога": {
+    "kp": 1363114,
+    "name": "Башня Бога",
+    "year": 2020,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "приключения",
+      "фэнтези",
+      "детектив"
+    ],
+    "rating": 7.4,
+    "poster": "./assets/posters/1363114.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/d5d1408b-a7fd-449e-85d7-31d1599c1d2b/300x450"
+  },
   "беглец": {
     "kp": 3915,
     "name": "Беглец",
@@ -610,7 +821,10 @@
     ],
     "rating": 7.9,
     "poster": "./assets/posters/3915.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/3dc8446c-0f7e-4a4f-b608-1a34c310f24b/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/3dc8446c-0f7e-4a4f-b608-1a34c310f24b/300x450",
+    "slogan": "Его жена убита. Некто однорукий. Одержимый полицейский. Погоня начинается...",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1534341/2a00000168e6549ba6e7132c438ef4d331ad/1344x756",
+    "ageRating": 18
   },
   "белая гвардия": {
     "kp": 497720,
@@ -622,6 +836,33 @@
     "poster": "./assets/posters/497720.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/9c75ed7d-c2d8-41d6-a9ff-c8fe39730118/300x450",
     "ageRating": 18
+  },
+  "бендер золото империи": {
+    "kp": 4450231,
+    "name": "Бендер: Золото империи",
+    "year": 2021,
+    "type": "movie",
+    "genres": [
+      "приключения",
+      "комедия",
+      "драма"
+    ],
+    "rating": 7,
+    "poster": "./assets/posters/4450231.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/c5c0e630-29aa-46e9-a2fc-1ea42c987f9a/300x450"
+  },
+  "бендер начало": {
+    "kp": 1305913,
+    "name": "Бендер: Начало",
+    "year": 2021,
+    "type": "movie",
+    "genres": [
+      "приключения",
+      "комедия"
+    ],
+    "rating": 7.1,
+    "poster": "./assets/posters/1305913.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/8bfa0953-cad5-4ad3-be59-91efdfdf10aa/300x450"
   },
   "берсерк": {
     "kp": 257376,
@@ -643,7 +884,7 @@
     "logo": "https://image.tmdb.org/t/p/original/zc9pN682VUzBADymSb9BEmJCTjm.png",
     "ageRating": 18
   },
-  "беспредел и уезжает в отпуск": {
+  "беспредел": {
     "kp": 46100,
     "name": "Беспредел",
     "year": 1989,
@@ -655,6 +896,22 @@
     "rating": 7.7,
     "poster": "./assets/posters/46100.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10835644/5b321b51-12ee-461f-8db2-9ec3c13bb14b/300x450"
+  },
+  "беспредел и уезжает в отпуск": {
+    "kp": 46100,
+    "name": "Беспредел",
+    "year": 1989,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "криминал"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/46100.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10835644/5b321b51-12ee-461f-8db2-9ec3c13bb14b/300x450",
+    "slogan": "Зона - это проверка на прочность",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1672343/2a0000019f464aedae51beb1da51237545b8/1344x756",
+    "ageRating": 18
   },
   "бивень": {
     "kp": 786018,
@@ -707,6 +964,37 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a0000017ca1f81c3f7a0c6b5813a69b3072/1344x756",
     "ageRating": 12
   },
+  "блэйд": {
+    "kp": 4554,
+    "name": "Блэйд",
+    "year": 1998,
+    "type": "movie",
+    "genres": [
+      "боевик",
+      "ужасы",
+      "фэнтези"
+    ],
+    "rating": 7.3,
+    "poster": "./assets/posters/4554.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/f75c4c2a-1ee0-4908-9d6c-20ae5d645910/300x450"
+  },
+  "боевая академия города астериск": {
+    "kp": 957743,
+    "name": "Боевая академия города Астериск",
+    "year": 2015,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фантастика",
+      "боевик",
+      "комедия",
+      "мелодрама"
+    ],
+    "rating": 6.5,
+    "poster": "./assets/posters/957743.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/1f10e7e4-fdf7-4eca-9aa5-e0889c7f8d52/300x450"
+  },
   "боец баки": {
     "kp": 414679,
     "name": "Боец Баки",
@@ -723,6 +1011,19 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/b7565f52-6d29-470f-a01a-153f4093a7de/300x450",
     "slogan": "The three Bs - Brutal, bone crushing, Baki!"
   },
+  "большие неприятности": {
+    "kp": 62641,
+    "name": "Большие неприятности",
+    "year": 2002,
+    "type": "movie",
+    "genres": [
+      "приключения",
+      "семейный"
+    ],
+    "rating": null,
+    "poster": "./assets/posters/62641.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/6e6f77a6-24f1-448e-8c50-b664e34953ff/300x450"
+  },
   "босс ниггер": {
     "kp": 32726,
     "name": "Босс ниггер",
@@ -736,6 +1037,19 @@
     "poster": "./assets/posters/32726.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/9d5e202a-e45a-481b-9eb7-766f002f0e19/300x450",
     "slogan": "White Man's Town... Black Man's Law!"
+  },
+  "бравый солдат швейк": {
+    "kp": 103230,
+    "name": "Бравый солдат Швейк",
+    "year": 1957,
+    "type": "movie",
+    "genres": [
+      "комедия",
+      "военный"
+    ],
+    "rating": 7.3,
+    "poster": "./assets/posters/103230.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/3309f62b-6047-4feb-a647-8b08160e4cd1/300x450"
   },
   "братья": {
     "kp": 253761,
@@ -754,6 +1068,30 @@
     "logo": "https://image.tmdb.org/t/p/original/dMw65qQPcVKq2ZGixIsdla9iLp2.png",
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/a1e9d460-8ebe-481c-a676-f4537278e07d/300x450"
+  },
+  "бремя цыган": {
+    "kp": 988873,
+    "name": "Бремя цыган",
+    "year": 2016,
+    "type": "movie",
+    "genres": [
+      "документальный"
+    ],
+    "rating": 8.3,
+    "poster": ""
+  },
+  "бронкская история": {
+    "kp": 7466,
+    "name": "Бронкская история",
+    "year": 1993,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "криминал"
+    ],
+    "rating": 8.1,
+    "poster": "./assets/posters/7466.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4483445/a97b1c64-8726-4ec8-be0e-87a12ef717b8/300x450"
   },
   "бросок кобры 2": {
     "kp": 397496,
@@ -939,7 +1277,9 @@
     ],
     "rating": 8.3,
     "poster": "./assets/posters/45660.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/3fdc77ce-d67c-4dc3-9045-0277a176925d/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/3fdc77ce-d67c-4dc3-9045-0277a176925d/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a000001a0582fa5192a50f8a41efbe8e78f/1344x756",
+    "ageRating": 12
   },
   "варкарфт": {
     "kp": 277328,
@@ -1007,6 +1347,24 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/ixhUiD7KEjGGczSGX3kGOiYkNV4.jpg",
     "logo": "https://image.tmdb.org/t/p/original/eTfNm4f3nIdYTil5vOJ28Xx8GpP.png"
   },
+  "великий притворщик": {
+    "kp": 1338466,
+    "name": "Великий притворщик",
+    "year": 2020,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "боевик",
+      "криминал"
+    ],
+    "rating": 7.6,
+    "poster": "./assets/posters/1338466.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/c64d7120-a4d4-4477-87a0-d14eda02100a/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/am5RPNJ2msb91Uza8wIIxWbjTKp.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/sl4XiDigEvqLYEZ2HyTEKJPvS0G.png",
+    "ageRating": 18
+  },
   "великолепный": {
     "kp": 22803,
     "name": "Великолепный",
@@ -1059,6 +1417,22 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/xi8GEQrgBhf8UJltVUfcigw8Vbk.jpg",
     "logo": "https://image.tmdb.org/t/p/original/jjkOfJYG0eMDaWDMdg17rfDerkO.png"
   },
+  "вовка в тридевятом царстве": {
+    "kp": 45864,
+    "name": "Вовка в Тридевятом царстве",
+    "year": 1965,
+    "type": "cartoon",
+    "genres": [
+      "мультфильм",
+      "детский",
+      "короткометражка"
+    ],
+    "rating": 8.6,
+    "poster": "./assets/posters/45864.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/1a7a8f0e-7b33-497a-a0b0-c2a9e4153f34/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a00000163a87494e7664a3227419bedb8aa/1344x756",
+    "ageRating": 0
+  },
   "военная игра": {
     "kp": 730426,
     "name": "Новая цена — верная",
@@ -1092,6 +1466,21 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/gI3rLwLZ9fHuqcEXYiCBvVpUHb0.jpg",
     "logo": "https://image.tmdb.org/t/p/original/mhqoqqExgXuwlzYnI9Mdjhm3fcM.png",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/31d88d2d-d1cf-4d06-9510-1a7ab4aa8ace/300x450"
+  },
+  "война бесконечности": {
+    "kp": 41431,
+    "name": "Война",
+    "year": 2002,
+    "type": "movie",
+    "genres": [
+      "боевик",
+      "военный",
+      "история",
+      "драма"
+    ],
+    "rating": 8.2,
+    "poster": "./assets/posters/41431.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/7a06c242-ede9-4c91-a865-6a0f0b9c66eb/300x450"
   },
   "война в корее": {
     "kp": 5364754,
@@ -1144,6 +1533,43 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/f3cf9b1b-e747-4cb6-99ae-36e452538d45/300x450",
     "ageRating": 12
   },
+  "волчица и пряности": {
+    "kp": 439636,
+    "name": "Волчица и пряности",
+    "year": 2008,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фэнтези",
+      "мелодрама",
+      "приключения"
+    ],
+    "rating": 8.1,
+    "poster": "./assets/posters/439636.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/c82fedbd-a323-4c95-b5c7-ebbf7a1ed443/300x450",
+    "slogan": "Hunting For Riches More Precious Than Gold",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a0000017603e35bfaf6b0946bd424fbffff/1344x756",
+    "ageRating": 18
+  },
+  "волынь": {
+    "kp": 1004641,
+    "name": "Волынь",
+    "year": 2016,
+    "type": "movie",
+    "genres": [
+      "военный",
+      "драма",
+      "история"
+    ],
+    "rating": 7.1,
+    "poster": "./assets/posters/1004641.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/e2107aaf-0839-4901-8656-e5c6092018ca/300x450",
+    "slogan": "O miłości w nieludzkich czasach",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/38JGZHnxHMrQC7XDKQ8PPJVGsrj.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/flKMeboljeNOg18CDvftDBLIStb.png",
+    "ageRating": 18
+  },
   "воображариум доктора парнаса": {
     "kp": 395058,
     "name": "Воображариум доктора Парнаса",
@@ -1160,6 +1586,24 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/ae118833-b364-488b-8c09-4a689d7aa2d2/300x450",
     "slogan": "Какова цена его бессмертия?",
     "ageRating": 16
+  },
+  "ворон": {
+    "kp": 12362,
+    "name": "Ворон",
+    "year": 1994,
+    "type": "movie",
+    "genres": [
+      "фэнтези",
+      "боевик",
+      "драма",
+      "криминал"
+    ],
+    "rating": 7.9,
+    "poster": "./assets/posters/12362.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/b7a46526-361f-4d87-8ccb-be0af89e85b8/300x450",
+    "slogan": "Darker than the bat",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1672343/2a0000016bf59f209c925cb6803b8323e7fe/1344x756",
+    "ageRating": 18
   },
   "восход": {
     "kp": 803137,
@@ -1267,6 +1711,36 @@
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/c657ae89-e600-42a9-983f-6f4ee685b5b3/300x450"
   },
+  "ганц": {
+    "kp": 408576,
+    "name": "Ганц",
+    "year": 2004,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фантастика",
+      "боевик",
+      "ужасы"
+    ],
+    "rating": 7.2,
+    "poster": "./assets/posters/408576.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/2209ab91-80b5-41f3-8085-f60f45946765/300x450"
+  },
+  "гарри поттер и орден феникса": {
+    "kp": 48356,
+    "name": "Гарри Поттер и Орден Феникса",
+    "year": 2007,
+    "type": "movie",
+    "genres": [
+      "фэнтези",
+      "приключения",
+      "семейный"
+    ],
+    "rating": 7.9,
+    "poster": "./assets/posters/48356.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/1c8e7019-20c6-4bfb-ad17-6b7746ca5147/300x450"
+  },
   "где то в р н суджи": {
     "kp": 198878,
     "name": "Где-то в ночи",
@@ -1297,7 +1771,9 @@
     ],
     "rating": 5.6,
     "poster": "./assets/posters/127063.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/882998f1-9a98-4fd3-ac0e-dedc0b7fd160/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/882998f1-9a98-4fd3-ac0e-dedc0b7fd160/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/hompje1ypeRFYuYM6ZCuB35A3b7.jpg",
+    "ageRating": 18
   },
   "генрих v столетняя война": {
     "kp": 335574,
@@ -1424,6 +1900,34 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/v3w1ttzuqoBWaJ17w8lv4AATMdo.jpg",
     "logo": "https://image.tmdb.org/t/p/original/4gTO0G6Za6z8ltZMhjSFhNwxXUN.png"
   },
+  "голова": {
+    "kp": 452599,
+    "name": "Голова",
+    "year": 2004,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "комедия",
+      "фэнтези"
+    ],
+    "rating": 5.2,
+    "poster": "./assets/posters/452599.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/208241ae-ffbd-4dd1-9871-ce07a54741ca/300x450"
+  },
+  "голубой пирог": {
+    "kp": 105378,
+    "name": "Голубой пирог",
+    "year": 2006,
+    "type": "movie",
+    "genres": [
+      "мелодрама",
+      "комедия"
+    ],
+    "rating": 4.4,
+    "poster": "./assets/posters/105378.webp",
+    "posterUrl": "https://avatars.mds.yandex.net/get-kinopoisk-image/1777765/65ae6df6-2e72-430c-80c2-b60f9f5d3c4f/300x450",
+    "ageRating": 18
+  },
   "голый пистолет 2": {
     "kp": 4067,
     "name": "Голый пистолет",
@@ -1441,6 +1945,20 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1652588/2a00000196688aede3231f3495663fc29a14/1344x756",
     "ageRating": 18
   },
+  "голый пистолет 2 1 2 запах страха": {
+    "kp": 2388,
+    "name": "Голый пистолет 2 1/2: Запах страха",
+    "year": 1991,
+    "type": "movie",
+    "genres": [
+      "комедия",
+      "детектив",
+      "криминал"
+    ],
+    "rating": 7.2,
+    "poster": "./assets/posters/2388.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703859/2df86bb4-05fa-46d0-b227-48883e8b717e/300x450"
+  },
   "голый пистолет 33 31": {
     "kp": 4067,
     "name": "Голый пистолет",
@@ -1454,6 +1972,52 @@
     "rating": 7.4,
     "poster": "./assets/posters/4067.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4716873/0c76cf22-de14-4fb0-aeb5-3d6a4300302d/300x450"
+  },
+  "городской охотник": {
+    "kp": 24698,
+    "name": "Городской охотник",
+    "year": 1992,
+    "type": "movie",
+    "genres": [
+      "боевик",
+      "комедия",
+      "криминал"
+    ],
+    "rating": 7.3,
+    "poster": "./assets/posters/24698.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/748e3ddb-0851-4c95-a4f6-86b71547365f/300x450",
+    "slogan": "He's out of town, out of time and out of his depth!",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a0000017ca1d732011cabb9a5816994a6ed/1344x756",
+    "ageRating": 18
+  },
+  "горячие головы": {
+    "kp": 1729,
+    "name": "Горячие головы",
+    "year": 1991,
+    "type": "movie",
+    "genres": [
+      "комедия",
+      "боевик",
+      "мелодрама"
+    ],
+    "rating": 7.5,
+    "poster": "./assets/posters/1729.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/d33989c0-9465-449e-af82-b92b81cc93e7/300x450"
+  },
+  "господин никто": {
+    "kp": 232785,
+    "name": "Господин Никто",
+    "year": 2009,
+    "type": "movie",
+    "genres": [
+      "фантастика",
+      "мелодрама",
+      "фэнтези",
+      "драма"
+    ],
+    "rating": 7.9,
+    "poster": "./assets/posters/232785.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/fd7f36c3-ff38-47c7-87c1-790291a2dded/300x450"
   },
   "гравити фолз": {
     "kp": 977618,
@@ -1484,6 +2048,24 @@
     "logo": "https://image.tmdb.org/t/p/original/981gZ4R8vbSHKVYWqwi73vNznsy.png",
     "ageRating": 18
   },
+  "грязь": {
+    "kp": 467293,
+    "name": "Грязь",
+    "year": 2013,
+    "type": "movie",
+    "genres": [
+      "криминал",
+      "комедия",
+      "драма"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/467293.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/3b30d584-61a8-4183-af15-16095caca6d3/300x450",
+    "slogan": "This Little Piggy went to town!",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/374297/2a00000160560bd67595950529a6b85ab35b/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/l8dTZXehN348qrezDGaognaKzz2.png",
+    "ageRating": 18
+  },
   "гуренлаган": {
     "missing": true
   },
@@ -1500,7 +2082,40 @@
     "rating": 7.1,
     "poster": "./assets/posters/975898.webp",
     "doubt": true,
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/0ee27117-53f6-4a87-bd77-9108a8ac396d/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/0ee27117-53f6-4a87-bd77-9108a8ac396d/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/5FAgln9JBDTzjWorFqJvlJ6wfZ1.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/jYArTD3m4eKmOJaOhp43aUGixU2.png"
+  },
+  "дарованный": {
+    "kp": 1290992,
+    "name": "Дарованный",
+    "year": 2019,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "драма",
+      "мелодрама",
+      "музыка"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/1290992.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/0d809664-5646-476f-906a-1b09561f698e/300x450"
+  },
+  "девочка волшебница мадока магика": {
+    "kp": 574536,
+    "name": "Девочка-волшебница Мадока",
+    "year": 2011,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фэнтези",
+      "приключения"
+    ],
+    "rating": 7.9,
+    "poster": "./assets/posters/574536.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/bf9f976d-be47-4213-ab3a-717ebdb58cc0/300x450"
   },
   "девочки пони": {
     "kp": 762360,
@@ -1520,6 +2135,22 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/9d7df1fa-09df-4fbd-a93f-729d629750a2/300x450",
     "slogan": "The magic of friendship never changes.",
     "ageRating": 0
+  },
+  "девушка на час": {
+    "kp": 687717,
+    "name": "Девочка-волшебница Мадока. Волшебный фильм 1: История начала",
+    "year": 2012,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фэнтези",
+      "триллер",
+      "детектив"
+    ],
+    "rating": 7.3,
+    "poster": "./assets/posters/687717.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/da9db828-b2ec-4f36-896f-59ea2a0ae3c9/300x450"
   },
   "девушки и танки": {
     "kp": 1103876,
@@ -1640,6 +2271,41 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/mE3Z5CkndqNObVwyv6HKMUcz0ow.jpg",
     "logo": "https://image.tmdb.org/t/p/original/xvgu00t2JuTsilURc5KHOf38qvG.png"
   },
+  "детройт город металла": {
+    "kp": 957934,
+    "name": "Детройт",
+    "year": 2017,
+    "type": "movie",
+    "genres": [
+      "триллер",
+      "драма",
+      "криминал",
+      "история"
+    ],
+    "rating": 6.8,
+    "poster": "./assets/posters/957934.webp",
+    "doubt": true,
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/1b7855f2-91a9-41c7-a235-ac8846377ce2/300x450",
+    "slogan": "It's Time We Knew."
+  },
+  "детское время": {
+    "kp": 474178,
+    "name": "Детское время",
+    "year": 2007,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "драма",
+      "мелодрама",
+      "комедия"
+    ],
+    "rating": 6.8,
+    "poster": "./assets/posters/474178.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/f88d1ac7-daf0-48ce-a008-0f2ec6d29a2c/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/tNBfnl9sIdSHmR5AMnWKIAzheNP.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/zDapwVlZNsFzkvryW78kNuZsiV1.png"
+  },
   "джеймс и персик": {
     "kp": 480659,
     "name": "Американские бандиты: Френк и Джесси Джеймс",
@@ -1668,6 +2334,20 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/tXAe1v3Dg14KJS57Pa53RHQd7Jp.jpg",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/81399518-2134-4671-9753-62ddfaf3dc2b/300x450"
   },
+  "джеки браун": {
+    "kp": 4628,
+    "name": "Джеки Браун",
+    "year": 1997,
+    "type": "movie",
+    "genres": [
+      "триллер",
+      "драма",
+      "криминал"
+    ],
+    "rating": 7.1,
+    "poster": "./assets/posters/4628.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4716873/32fb80d2-9414-49eb-bc2a-b895e052107a/300x450"
+  },
   "джоджо": {
     "kp": 707636,
     "name": "Невероятные приключения ДжоДжо",
@@ -1688,6 +2368,32 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/d0e94b01-25e3-441c-ba3c-f9395142a333/300x450",
     "backdrop": "https://image.tmdb.org/t/p/w1280/mLKN1dsimKPiXCZ48KED0X8a02t.jpg",
     "ageRating": 18
+  },
+  "дикие сердцем": {
+    "kp": 4393,
+    "name": "Дикие сердцем",
+    "year": 1990,
+    "type": "movie",
+    "genres": [
+      "триллер",
+      "драма",
+      "криминал"
+    ],
+    "rating": 7.1,
+    "poster": "./assets/posters/4393.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/db236d54-5a19-4cf5-b01d-a245ff7401b6/300x450"
+  },
+  "дикий восток": {
+    "kp": 229982,
+    "name": "Дикий восток",
+    "year": 1993,
+    "type": "movie",
+    "genres": [
+      "боевик"
+    ],
+    "rating": 6.9,
+    "poster": "./assets/posters/229982.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/53bef46d-5427-4f18-97a8-b445b58a7dea/300x450"
   },
   "дикий робот": {
     "kp": 5457899,
@@ -1767,7 +2473,10 @@
     ],
     "rating": 6.6,
     "poster": "./assets/posters/1070264.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/500c88d1-73fb-4f03-89f4-af3074f9a8e3/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/500c88d1-73fb-4f03-89f4-af3074f9a8e3/300x450",
+    "slogan": "Everyone has a breaking point.",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1672343/2a00000168cc634fe8d28bb136acf7db729a/1344x756",
+    "ageRating": 18
   },
   "доктор для девушек монстров": {
     "kp": 1415681,
@@ -1821,6 +2530,21 @@
     "logo": "https://image.tmdb.org/t/p/original/ybdgg2AciJjCekGquPBtV1iX7ml.png",
     "ageRating": 16
   },
+  "доминатор": {
+    "kp": 182522,
+    "name": "Доминатор",
+    "year": 2003,
+    "type": "cartoon",
+    "genres": [
+      "мультфильм",
+      "фантастика",
+      "комедия"
+    ],
+    "rating": 4.2,
+    "poster": "./assets/posters/182522.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/063cf359-6177-4a95-b59f-ea8cd4563bc4/300x450",
+    "slogan": "Anyone who says Rock «n» Roll is dead - WILL be!"
+  },
   "дон симон 2": {
     "kp": 208316,
     "name": "Дон",
@@ -1860,7 +2584,10 @@
     ],
     "rating": 7.2,
     "poster": "./assets/posters/395523.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/3d73c701-794e-436b-9f85-6800a0fb27d9/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/3d73c701-794e-436b-9f85-6800a0fb27d9/300x450",
+    "slogan": "В одно мгновение мир изменился навсегда",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2439731/2a0000016dbac410ac3c23464f9dc2e71e28/1344x756",
+    "ageRating": 18
   },
   "доспехи бога": {
     "kp": 24705,
@@ -1945,6 +2672,20 @@
     "ageRating": 0,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/47e29118-238c-4818-af86-035a23a28b12/300x450"
   },
+  "европа": {
+    "kp": 15151,
+    "name": "Европа",
+    "year": 1991,
+    "type": "movie",
+    "genres": [
+      "триллер",
+      "драма",
+      "криминал"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/15151.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/319783c9-a0d7-450a-a8ae-64d73b2a9805/300x450"
+  },
   "еретик": {
     "kp": 5942378,
     "name": "Еретик",
@@ -1959,6 +2700,42 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/13051577/2a0000019305eecdbac88f9b2ee6886f6a94/1344x756",
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10812607/19679180-4bac-4b11-9ebe-00b3cb283d97/300x450"
+  },
+  "если не будешь занят спасешь меня от апокалипсиса": {
+    "kp": 1048230,
+    "name": "Если будешь не занят, спасёшь меня от апокалипсиса?",
+    "year": 2017,
+    "type": "animated-series",
+    "genres": [
+      "мультфильм",
+      "фантастика",
+      "фэнтези",
+      "драма",
+      "мелодрама",
+      "аниме"
+    ],
+    "rating": 7.1,
+    "poster": "./assets/posters/1048230.webp",
+    "doubt": true,
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/5928fee2-46c2-4cd3-8e1c-714a5a621642/300x450"
+  },
+  "если не будешь занят спасешь меня от апокалипсиса 1 5 серии": {
+    "kp": 1048230,
+    "name": "Если будешь не занят, спасёшь меня от апокалипсиса?",
+    "year": 2017,
+    "type": "animated-series",
+    "genres": [
+      "мультфильм",
+      "фантастика",
+      "фэнтези",
+      "драма",
+      "мелодрама",
+      "аниме"
+    ],
+    "rating": 7.1,
+    "poster": "./assets/posters/1048230.webp",
+    "doubt": true,
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/5928fee2-46c2-4cd3-8e1c-714a5a621642/300x450"
   },
   "еще по одной": {
     "kp": 1263705,
@@ -2042,6 +2819,19 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/9784475/44bc954c-acdb-45d7-8ce1-6a9b25f4ca92/300x450",
     "sheet": true
   },
+  "за маркса": {
+    "kp": 679025,
+    "name": "За Маркса...",
+    "year": 2012,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "криминал"
+    ],
+    "rating": 6.7,
+    "poster": "./assets/posters/679025.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/dfefd1d1-b1c3-4e4e-a879-6697f48e9296/300x450"
+  },
   "за пивом": {
     "kp": 1389553,
     "name": "За пивом!",
@@ -2057,6 +2847,20 @@
     "slogan": "Friendship has no last call.",
     "logo": "https://image.tmdb.org/t/p/original/tEUS8DS8f0OeIkofHZB4irCMsi9.png",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/70f5e1af-eaf0-41be-b806-1d8cb85f68f7/300x450"
+  },
+  "забавные игры": {
+    "kp": 261021,
+    "name": "Забавные игры",
+    "year": 2007,
+    "type": "movie",
+    "genres": [
+      "триллер",
+      "драма",
+      "криминал"
+    ],
+    "rating": 6.6,
+    "poster": "./assets/posters/261021.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/f1fac52d-f85f-4c41-97f8-3f6a26819ad0/300x450"
   },
   "задорные друзья": {
     "kp": 1363973,
@@ -2188,6 +2992,21 @@
     "poster": "./assets/posters/41359.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/b5e4c297-c0ab-4bcc-853b-9ceaa96754dd/300x450"
   },
+  "зоя и многое другое": {
+    "kp": 1289029,
+    "name": "Зоя",
+    "year": 2020,
+    "type": "movie",
+    "genres": [
+      "история",
+      "биография",
+      "военный",
+      "драма"
+    ],
+    "rating": 4.9,
+    "poster": "./assets/posters/1289029.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/6ddd9ae5-2e85-47c4-8550-7b0fe056c6f4/300x450"
+  },
   "зубы": {
     "kp": 256315,
     "name": "Зубы",
@@ -2289,6 +3108,37 @@
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/dd78edfd-6a1f-486c-9a86-6acbca940418/300x450"
   },
+  "идущие к черту": {
+    "kp": 692309,
+    "name": "Halo 4: Идущий к рассвету",
+    "year": 2012,
+    "type": "movie",
+    "genres": [
+      "фантастика",
+      "боевик",
+      "триллер",
+      "военный"
+    ],
+    "rating": 6.7,
+    "poster": "./assets/posters/692309.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/4c040985-900c-4bf8-9df9-2139bad53228/300x450"
+  },
+  "из нового мира": {
+    "kp": 709550,
+    "name": "Из Нового света",
+    "year": 2012,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "драма",
+      "приключения",
+      "фэнтези"
+    ],
+    "rating": 7.6,
+    "poster": "./assets/posters/709550.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/b881a6ef-432e-4b8e-b9ce-ad6b396ca264/300x450"
+  },
   "изгнанные дьяволом": {
     "kp": 77137,
     "name": "Изгнанные дьяволом",
@@ -2371,7 +3221,11 @@
     ],
     "rating": 8.1,
     "poster": "./assets/posters/472.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10900341/a5294ec4-44c6-448c-802f-f15f6acb7781/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10900341/a5294ec4-44c6-448c-802f-f15f6acb7781/300x450",
+    "slogan": "The man with the hat is back. And this time, he's bringing his Dad",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1672343/2a0000019667cb0f7c085dfc18dd4f1a72e4/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/p7fKspxteIIlIv6RFsOrUAOFhMY.png",
+    "ageRating": 16
   },
   "интерстеллар": {
     "kp": 258687,
@@ -2417,7 +3271,10 @@
     ],
     "rating": 6,
     "poster": "./assets/posters/1015167.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/ac81cedd-876e-450a-a729-4e7d5e321c92/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/ac81cedd-876e-450a-a729-4e7d5e321c92/300x450",
+    "slogan": "Dinner and a Murder",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/236744/2a0000019518731e0a3cdd851d718d4ce30b/1344x756",
+    "ageRating": 18
   },
   "кагуя": {
     "kp": 1231054,
@@ -2453,6 +3310,54 @@
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/b648db4a-60c5-4cd8-ab8a-4f79d5609cd5/300x450"
   },
+  "кайба": {
+    "kp": 431255,
+    "name": "Кайба",
+    "year": 2008,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фантастика",
+      "драма",
+      "приключения"
+    ],
+    "rating": 8,
+    "poster": "./assets/posters/431255.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/478a11f1-465e-4234-a677-e4fe4bc79666/300x450"
+  },
+  "кайдзи": {
+    "kp": 408344,
+    "name": "Кайдзи",
+    "year": 2007,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "триллер",
+      "драма",
+      "приключения"
+    ],
+    "rating": 8,
+    "poster": "./assets/posters/408344.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/4baa93e8-f82c-4b0d-8226-472bebbd0c5c/300x450"
+  },
+  "кайдзи 1 сезон": {
+    "kp": 408344,
+    "name": "Кайдзи",
+    "year": 2007,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "триллер",
+      "драма",
+      "приключения"
+    ],
+    "rating": 8,
+    "poster": "./assets/posters/408344.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/4baa93e8-f82c-4b0d-8226-472bebbd0c5c/300x450"
+  },
   "кайдзю 8": {
     "kp": 5233576,
     "name": "Кайдзю № 8",
@@ -2486,6 +3391,21 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486362/673b3faa-3110-45bb-9d1c-9c1cb6daf807/300x450",
     "backdrop": "https://image.tmdb.org/t/p/w1280/htGeuCcNhlBe8GTx3izKOsd8frw.jpg",
     "logo": "https://image.tmdb.org/t/p/original/31LUHZNTAifFxmT4KqAsxLmaep3.png"
+  },
+  "как вырастить мумию": {
+    "kp": 1115660,
+    "name": "Как вырастить мумию",
+    "year": 2018,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "комедия",
+      "фэнтези"
+    ],
+    "rating": 7.1,
+    "poster": "./assets/posters/1115660.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/013215cf-5b42-4605-978a-1bceb8b561c7/300x450"
   },
   "каролина в стране кошмаров": {
     "kp": 49166,
@@ -2553,6 +3473,21 @@
     "ageRating": 6,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/1a920451-e765-41e9-81aa-78438e82abbc/300x450"
   },
+  "килл ла килл": {
+    "kp": 1108685,
+    "name": "Колл-центр",
+    "year": 2020,
+    "type": "tv-series",
+    "genres": [
+      "триллер",
+      "драма",
+      "криминал"
+    ],
+    "rating": 7.5,
+    "poster": "./assets/posters/1108685.webp",
+    "doubt": true,
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/1918c6df-f112-4b7e-bbec-52bc91cfeb3b/300x450"
+  },
   "кинопроба": {
     "kp": 41833,
     "name": "Кинопроба",
@@ -2568,6 +3503,25 @@
     "slogan": "Будет больно",
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/224348/2a00000199dcf327482fde84a28c0a0676dc/1344x756",
     "ageRating": 18
+  },
+  "клаус": {
+    "kp": 957887,
+    "name": "Клаус",
+    "year": 2019,
+    "type": "cartoon",
+    "genres": [
+      "мультфильм",
+      "семейный",
+      "комедия",
+      "приключения"
+    ],
+    "rating": 8.7,
+    "poster": "./assets/posters/957887.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/279f9f19-6a29-4fae-935e-54ddf80c653b/300x450",
+    "slogan": "Discover the friendship that launched a legend.",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/cYQvXNPZLow73lhspVQ7CYlT3Mi.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/19JR8fLFCT5hzwUpaI3pjilyDrk.png",
+    "ageRating": 6
   },
   "клетки за работой": {
     "kp": 1172367,
@@ -2624,6 +3578,40 @@
     "logo": "https://image.tmdb.org/t/p/original/taYIvKmaFJhAqp6IgDhdSvnCm5t.png",
     "ageRating": 18
   },
+  "ковбой бибоп": {
+    "kp": 229653,
+    "name": "Ковбой Бибоп",
+    "year": 1998,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фантастика",
+      "боевик",
+      "комедия",
+      "криминал",
+      "приключения"
+    ],
+    "rating": 8.6,
+    "poster": "./assets/posters/229653.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/62e9b64b-b59f-4dea-b27e-4d3fe0fd76b4/300x450"
+  },
+  "когда плачут цикады": {
+    "kp": 408659,
+    "name": "Когда плачут цикады",
+    "year": 2006,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "ужасы",
+      "триллер",
+      "детектив"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/408659.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/aaa0e7d1-71b1-43f1-be1c-dfdcd0be630c/300x450"
+  },
   "код гиасс": {
     "kp": 408674,
     "name": "Код Гиас: Восставший Лелуш",
@@ -2653,7 +3641,9 @@
     ],
     "rating": 7.3,
     "poster": "./assets/posters/14906.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/ceb32df8-5249-4592-b93a-6613a5a3523a/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10893610/ceb32df8-5249-4592-b93a-6613a5a3523a/300x450",
+    "slogan": "Die \"Really\" Hard",
+    "logo": "https://image.tmdb.org/t/p/original/9e1d1M5i1w3wxebjqbuubHyRZzG.png"
   },
   "комбатанты": {
     "kp": 4304398,
@@ -2690,6 +3680,18 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a0000017db8ee4a66cc7ecff4639e5c4f1a/1344x756",
     "logo": "https://image.tmdb.org/t/p/original/xoo94mnHjZP4oVtUlo0cA37ejg1.png",
     "ageRating": 18
+  },
+  "конформист": {
+    "kp": 58763,
+    "name": "Конформист",
+    "year": 1970,
+    "type": "movie",
+    "genres": [
+      "драма"
+    ],
+    "rating": 7.9,
+    "poster": "./assets/posters/58763.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10853012/19b64167-af45-4ea5-8763-99cf4a7dde69/300x450"
   },
   "корабль призрак": {
     "kp": 5901,
@@ -2870,7 +3872,8 @@
     ],
     "rating": 7.8,
     "poster": "./assets/posters/1045373.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/2bdb4582-67b9-4d53-8d73-b00e9aebe68d/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/2bdb4582-67b9-4d53-8d73-b00e9aebe68d/300x450",
+    "slogan": "Down the rabbit hole of gender politics"
   },
   "красный белый синий": {
     "kp": 4985106,
@@ -2898,7 +3901,10 @@
     ],
     "rating": 5.6,
     "poster": "./assets/posters/762500.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/5cb574e6-8825-4bd7-9b42-2b4bbb1cb3ec/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/5cb574e6-8825-4bd7-9b42-2b4bbb1cb3ec/300x450",
+    "slogan": "Я знаю твои секреты",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/223007/2a00000163e00a359ac568fadc955321fadf/1344x756",
+    "ageRating": 18
   },
   "красный рассвет": {
     "kp": 1998,
@@ -2913,7 +3919,10 @@
     ],
     "rating": 3.8,
     "poster": "./assets/posters/1998.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/6d954e0d-7687-4f94-bdba-ea4356473340/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/6d954e0d-7687-4f94-bdba-ea4356473340/300x450",
+    "slogan": "8:44 A.M. A full scale military invasion by foreign troops begins. Total surprise. Almost total success. A gang of high school kids become the last line of defense",
+    "logo": "https://image.tmdb.org/t/p/original/v0ZUnVf4LuHuCeXJPB2lS8A3IaP.png",
+    "ageRating": 12
   },
   "красный шелк": {
     "kp": 5364350,
@@ -2926,7 +3935,11 @@
     ],
     "rating": 7.2,
     "poster": "./assets/posters/5364350.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10835644/7ba879e0-0bd2-4e07-ba37-2f74d8f8fbee/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10835644/7ba879e0-0bd2-4e07-ba37-2f74d8f8fbee/300x450",
+    "slogan": "«Убийцы среди нас»",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/224348/2a00000194f57a2a03ccfa58b75d46677c53/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/xbS3FhtKbeMBVX8EnJR3G0dVcQ1.png",
+    "ageRating": 16
   },
   "кровь c": {
     "kp": 624634,
@@ -2974,7 +3987,10 @@
     ],
     "rating": null,
     "poster": "./assets/posters/408596.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/d71b174b-486a-489a-9b1a-6fd983ed4db2/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/d71b174b-486a-489a-9b1a-6fd983ed4db2/300x450",
+    "slogan": "Скоро он преподаст вам урок!",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2385704/2a000001702e3e36f5e570493324eca51035/1344x756",
+    "ageRating": 18
   },
   "крылышко или ножка": {
     "kp": 57327,
@@ -2986,7 +4002,10 @@
     ],
     "rating": 7.9,
     "poster": "./assets/posters/57327.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/44c24ea2-a64c-4b5c-8fa7-776b153e4d6d/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/44c24ea2-a64c-4b5c-8fa7-776b153e4d6d/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1531675/2a0000017b53728d8f6bc096dde876a7ca06/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/nqWHvkYFUbRpxyxpEXvgPasFhmV.png",
+    "ageRating": 0
   },
   "куба не прощает меня": {
     "kp": 5099432,
@@ -3130,7 +4149,11 @@
     ],
     "rating": 8.2,
     "poster": "./assets/posters/8335.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/15e5c209-133f-4643-bd88-e7c9ae015497/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/15e5c209-133f-4643-bd88-e7c9ae015497/300x450",
+    "slogan": "An epic story of a man who could do anything... except be ordinary.",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a00000184584af8eb37ae94ce9361d62aaa/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/d5KusBFFyvQeEPdIe2Z4pN7HzXP.png",
+    "ageRating": 18
   },
   "легенда о прайме": {
     "kp": 844118,
@@ -3183,6 +4206,19 @@
     "logo": "https://image.tmdb.org/t/p/original/5gepuuHt5GZy4hOa93eoYcmKySo.png",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/1073899c-5a1f-4d37-83f6-a50602ed76bb/300x450"
   },
+  "лошади в океане": {
+    "kp": 45116,
+    "name": "Лошади в океане",
+    "year": 1989,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "криминал"
+    ],
+    "rating": 7.4,
+    "poster": "./assets/posters/45116.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/94585a82-9940-48f7-a842-7f013086b4c6/300x450"
+  },
   "луна лайка и носферату": {
     "kp": 4421678,
     "name": "Луна, Лайка и Носферату",
@@ -3197,7 +4233,10 @@
     ],
     "rating": 6.8,
     "poster": "./assets/posters/4421678.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/164c9890-8282-4063-ad81-db68dcacf487/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/164c9890-8282-4063-ad81-db68dcacf487/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/9m0lzt1J0CPC5RVhtUK5JiWuEjo.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/t9wodYbiqx62hSQsFWnZMJmy94H.png",
+    "ageRating": 18
   },
   "лучше не бывает": {
     "kp": 4199,
@@ -3262,7 +4301,10 @@
     ],
     "rating": 6.8,
     "poster": "./assets/posters/2044807.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/a5579414-6b2e-458f-af90-16e440bdbd8f/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/a5579414-6b2e-458f-af90-16e440bdbd8f/300x450",
+    "slogan": "Один маг-целитель в поле не воин",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/injrIOMNCQv4kTNX6hWa1QlyKoK.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/yTuVRFxxpwCUddHQvTXJMDIkXah.png"
   },
   "магическая битва": {
     "kp": 1381125,
@@ -3436,7 +4478,10 @@
     ],
     "rating": 6.3,
     "poster": "./assets/posters/647676.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/fe3f30d2-d6a1-424d-a738-f8719aef7d20/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/fe3f30d2-d6a1-424d-a738-f8719aef7d20/300x450",
+    "slogan": "Можно играть в политику, играть с деньгами, с доверием, но только не с любовью",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1672343/2a00000180f11c45d2c5f210c136ad86aee9/1344x756",
+    "ageRating": 18
   },
   "мегамозг": {
     "kp": 405608,
@@ -3510,6 +4555,23 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/95ce2250-43a7-4fd6-a06c-c9f912a514c4/300x450",
     "backdrop": "https://image.tmdb.org/t/p/w1280/jlcJMuYl1OYyyxxnZeghIytSbdO.jpg",
     "logo": "https://image.tmdb.org/t/p/original/hG5IL9FSfv1c8Q33iK12lXQRTBc.png"
+  },
+  "мистер робот": {
+    "kp": 859908,
+    "name": "Мистер Робот",
+    "year": 2015,
+    "type": "tv-series",
+    "genres": [
+      "триллер",
+      "драма",
+      "криминал"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/859908.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/f3b08a0e-9f75-4e2f-8879-0a914cb54d05/300x450",
+    "slogan": "I'm crazy. This is crazy. I'm crazy. (Season 2)",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a00000170ecdfeede34a3ae85a0a1084fd3/1344x756",
+    "ageRating": 18
   },
   "млп": {
     "kp": 1007938,
@@ -3598,6 +4660,21 @@
     "logo": "https://image.tmdb.org/t/p/original/pNeGUAbKtFIY9Ye6FTzucfreZlX.png",
     "ageRating": 18
   },
+  "монополия моего героя": {
+    "kp": 1049190,
+    "name": "Монополия моего героя",
+    "year": 2017,
+    "type": "animated-series",
+    "genres": [
+      "мультфильм",
+      "аниме",
+      "комедия"
+    ],
+    "rating": 7,
+    "poster": "./assets/posters/1049190.webp",
+    "doubt": true,
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/ba5be67b-bbbd-47d6-a7b9-c7c7b303f9e1/300x450"
+  },
   "монстр": {
     "kp": 258582,
     "name": "Монстр",
@@ -3616,6 +4693,20 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/6T19aRp9zLMghZo1dTEwoNyreNZ.jpg",
     "logo": "https://image.tmdb.org/t/p/original/1rIC2ZwmVVrpci61krt94NpRDsM.png"
   },
+  "мумия": {
+    "kp": 4484,
+    "name": "Мумия",
+    "year": 1999,
+    "type": "movie",
+    "genres": [
+      "фэнтези",
+      "приключения",
+      "боевик"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/4484.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10703959/a050093a-d204-4e5c-b834-4306f80dd8f6/300x450"
+  },
   "мумия возвращается": {
     "kp": 760,
     "name": "Мумия возвращается",
@@ -3629,7 +4720,30 @@
     ],
     "rating": 7.4,
     "poster": "./assets/posters/760.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/e029b5c2-30b3-4377-a008-fee76d62aad4/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/e029b5c2-30b3-4377-a008-fee76d62aad4/300x450",
+    "slogan": "Adventure Is Reborn",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/17735790/af26973f-f712-48a2-8fb5-157576e82323/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/mHasjBCJSHlThLHPXRg52fCEFOR.png",
+    "ageRating": 18
+  },
+  "мыслить как преступник": {
+    "kp": 355828,
+    "name": "Мыслить как преступник",
+    "year": 2005,
+    "type": "tv-series",
+    "genres": [
+      "триллер",
+      "драма",
+      "криминал",
+      "детектив"
+    ],
+    "rating": 8.1,
+    "poster": "./assets/posters/355828.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/1f28b993-18d8-4a53-bb6c-b31ff613efc3/300x450",
+    "slogan": "To catch a criminal, you have to think like one.",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2439731/2a000001700fcc3a59fe4d5fe437271a4636/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/9VC9UnI0boUygE4AofkzmvocEbh.png",
+    "ageRating": 18
   },
   "нагаторо": {
     "kp": 1415935,
@@ -3665,6 +4779,22 @@
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/dbb1cc27-0ffa-4802-aba5-17f8be4f9c1b/300x450"
   },
+  "наруто": {
+    "kp": 283290,
+    "name": "Наруто",
+    "year": 2002,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фэнтези",
+      "боевик",
+      "комедия"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/283290.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/e63beb56-0433-4bbf-ae70-5d85a5ed8945/300x450"
+  },
   "наша раша яйца судьбы": {
     "kp": 6267717,
     "name": "Наша Russia. 8 марта",
@@ -3693,6 +4823,39 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/c4f85b3c-10eb-47cc-9173-f8172b964187/300x450",
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/17669062/2a000001a024260e67fcf878b6f9ba1c4c6a/1344x756",
     "ageRating": 0
+  },
+  "не издевайся нагаторо": {
+    "kp": 1415935,
+    "name": "Не издевайся, Нагаторо",
+    "year": 2021,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "комедия",
+      "мелодрама"
+    ],
+    "rating": 6.9,
+    "poster": "./assets/posters/1415935.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10768063/7973b26a-8cc5-42be-be24-c835fc4c49a7/300x450"
+  },
+  "невеста чародея": {
+    "kp": 1072966,
+    "name": "Невеста чародея",
+    "year": 2017,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "мелодрама",
+      "фэнтези"
+    ],
+    "rating": 7.5,
+    "poster": "./assets/posters/1072966.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/5b375a85-f75e-465f-950a-9b5a68cd4490/300x450",
+    "slogan": "Принесет ли он ей свет, в котором она так отчаянно нуждается, или погрузит ее во все более глубокие тени?",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/KI2sFvqJHzc95WM7dcX9kM8tY1.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/mgPnDXRA4Rvzs594Qjoda5wq0Zs.png"
   },
   "невестка": {
     "kp": 485850,
@@ -3805,7 +4968,10 @@
     ],
     "rating": 7.4,
     "poster": "./assets/posters/2990.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/84820d46-e641-47a1-95b1-0a4a45561563/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/84820d46-e641-47a1-95b1-0a4a45561563/300x450",
+    "slogan": "In 1977, sex was safe, pleasure was a business, and business was booming.",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/200035/2a000001869d35a4802c5a276843de448d70/1344x756",
+    "ageRating": 18
   },
   "ночное такси": {
     "kp": 48209,
@@ -3819,6 +4985,19 @@
     "rating": null,
     "poster": "./assets/posters/48209.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/4f2ba9d0-8ee0-4646-80ef-9a642264de3e/300x450"
+  },
+  "ночной прибой": {
+    "kp": 7436,
+    "name": "Ночной прибой",
+    "year": 2002,
+    "type": "movie",
+    "genres": [
+      "короткометражка",
+      "фантастика"
+    ],
+    "rating": 4.6,
+    "poster": "./assets/posters/7436.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/56c00e1e-79f3-42e6-ae7d-0809a14bed35/300x450"
   },
   "ночной продавец": {
     "kp": 85127,
@@ -3853,6 +5032,22 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/653ad7db-35a7-422a-93d0-7bb827dea012/300x450",
     "slogan": "Una comedia romántica (sin mariconadas), con sangre, sudor y flujos variados.",
     "backdrop": "https://image.tmdb.org/t/p/w1280/AumwBbLwRiAeNSG4Ip4UkqxFEbc.jpg"
+  },
+  "ночь коротка гуляй девчонка": {
+    "kp": 1008458,
+    "name": "Ночь коротка, гуляй, девчонка",
+    "year": 2017,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "комедия",
+      "мелодрама",
+      "фэнтези"
+    ],
+    "rating": 8,
+    "poster": "./assets/posters/1008458.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/d51ddb4e-89d1-415f-b978-90ce104dc1dd/300x450"
   },
   "нулевая мировая": {
     "kp": 840128,
@@ -3931,7 +5126,9 @@
     ],
     "rating": 8.4,
     "poster": "./assets/posters/14062.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/e73355a1-a827-4e12-942a-055120c7309f/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/e73355a1-a827-4e12-942a-055120c7309f/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/224348/2a00000176a567a7ad4c5d42ce32c516f188/1344x756",
+    "ageRating": 18
   },
   "огненный лис": {
     "kp": 5452650,
@@ -3967,6 +5164,24 @@
     "logo": "https://image.tmdb.org/t/p/original/asCDX7ghxuoYrvmnXyYYAPN5ZjK.png",
     "ageRating": 18
   },
+  "одиночки": {
+    "kp": 4547,
+    "name": "Одиночки",
+    "year": 1992,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "мелодрама",
+      "комедия",
+      "музыка"
+    ],
+    "rating": 7,
+    "poster": "./assets/posters/4547.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/a241d447-9a54-47c3-9829-d6e1edb78f25/300x450",
+    "slogan": "Love is a game. Easy to start. Hard to finish",
+    "logo": "https://image.tmdb.org/t/p/original/yvydmOjz5wO77gPLIPQrDvCGUgK.png",
+    "ageRating": 18
+  },
   "одиссея нолана": {
     "kp": 6385370,
     "name": "Одиссея",
@@ -3985,6 +5200,18 @@
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/b0bccf5e-1740-4c46-ae4a-3566f2710ea2/300x450"
   },
+  "окраина": {
+    "kp": 40885,
+    "name": "Окраина",
+    "year": 1998,
+    "type": "movie",
+    "genres": [
+      "драма"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/40885.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/98f497a7-9ada-4b44-817e-4331eeeea6cf/300x450"
+  },
   "онидзука": {
     "kp": 452823,
     "name": "Крутой учитель Онидзука: Ранние годы",
@@ -4000,6 +5227,20 @@
     "rating": 7.5,
     "poster": "./assets/posters/452823.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/edf382f6-8aa0-4fa4-8335-9c7dc2d4eee8/300x450"
+  },
+  "операция одесса": {
+    "kp": 1113038,
+    "name": "Операция «Одесса»",
+    "year": 2018,
+    "type": "movie",
+    "genres": [
+      "документальный",
+      "криминал",
+      "биография"
+    ],
+    "rating": 7.4,
+    "poster": "./assets/posters/1113038.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/8da14468-30a0-4106-ac57-ee369cd4f16a/300x450"
   },
   "орган геноцида": {
     "kp": 846872,
@@ -4035,6 +5276,18 @@
     "slogan": "How far would you go for a friend?",
     "ageRating": 6,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/bc739619-321d-4eab-8d5e-7c3966a45831/300x450"
+  },
+  "оскар": {
+    "kp": 79762,
+    "name": "Оскар",
+    "year": 1967,
+    "type": "movie",
+    "genres": [
+      "комедия"
+    ],
+    "rating": 8.1,
+    "poster": "./assets/posters/79762.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10592371/03acac96-c7bc-4dee-bf5b-5f2d318232ff/300x450"
   },
   "отступники": {
     "kp": 81314,
@@ -4085,6 +5338,20 @@
     "poster": "./assets/posters/647602.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/80503ec6-1779-4c1a-aae1-b3afe88762ca/300x450",
     "backdrop": "https://image.tmdb.org/t/p/w1280/bFKKyCI89Xq98Gul8cGox8K3sZa.jpg"
+  },
+  "охотники за сокровищами с а невским": {
+    "kp": 662149,
+    "name": "Охотники за сокровищами",
+    "year": 2014,
+    "type": "movie",
+    "genres": [
+      "военный",
+      "драма",
+      "комедия"
+    ],
+    "rating": 5.2,
+    "poster": "./assets/posters/662149.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/4c8c678c-5337-46ce-8e7f-31c12282ba83/300x450"
   },
   "оч страшное кино": {
     "missing": true
@@ -4147,6 +5414,22 @@
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/21324634-7afd-4443-8ac4-5c4097ac5b6c/300x450"
   },
+  "пекло": {
+    "kp": 102245,
+    "name": "Пекло",
+    "year": 2007,
+    "type": "movie",
+    "genres": [
+      "фантастика",
+      "триллер"
+    ],
+    "rating": 7.3,
+    "poster": "./assets/posters/102245.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/9d027324-f963-4ab5-a89e-89a20a882515/300x450",
+    "slogan": "Грядут темные дни",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/223007/2a00000164dc78dacea5e54592de5f25df27/1344x756",
+    "ageRating": 18
+  },
   "первая мировая": {
     "kp": 893972,
     "name": "Первая Мировая. Самоубийство Европы",
@@ -4207,7 +5490,9 @@
     ],
     "rating": 8.2,
     "poster": "./assets/posters/43381.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/217a7f6b-298f-4d43-8607-bc4bda298711/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/217a7f6b-298f-4d43-8607-bc4bda298711/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/223007/2a00000163de8b7f610183b877ec58d9d896/1344x756",
+    "ageRating": 0
   },
   "пес да лис": {
     "kp": 7611,
@@ -4245,6 +5530,21 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/212840/2a000001622527c0c061b6e44c7087c060fa/1344x756",
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/8525e3fb-c0b4-49b0-b3f8-d72d87037f79/300x450"
+  },
+  "пила 5": {
+    "kp": 400094,
+    "name": "Пила 5",
+    "year": 2008,
+    "type": "movie",
+    "genres": [
+      "ужасы",
+      "триллер",
+      "детектив",
+      "криминал"
+    ],
+    "rating": 6.8,
+    "poster": "./assets/posters/400094.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/611a0322-7ce2-4ed8-a90b-6d434db08e23/300x450"
   },
   "пила 7": {
     "kp": 1320623,
@@ -4437,6 +5737,32 @@
     "ageRating": 12,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/af7d775c-fade-41d2-8457-8c6cf6f59e04/300x450"
   },
+  "полярный": {
+    "kp": 1075556,
+    "name": "Полярный",
+    "year": 2019,
+    "type": "movie",
+    "genres": [
+      "боевик",
+      "криминал"
+    ],
+    "rating": 6.4,
+    "poster": "./assets/posters/1075556.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/7555b1ea-8c08-46f4-8d7c-00765d13516c/300x450"
+  },
+  "помутнение": {
+    "kp": 898714,
+    "name": "Одно лето в Остине: История создания фильма «Помутнение»",
+    "year": 2006,
+    "type": "movie",
+    "genres": [
+      "документальный",
+      "короткометражка"
+    ],
+    "rating": null,
+    "poster": "./assets/posters/898714.webp",
+    "posterUrl": "https://image.tmdb.org/t/p/w200/r6Wq9nRGpQ1xJfjnk8VrC4cf1qk.jpg"
+  },
   "последний рейв": {
     "kp": 5555,
     "name": "Последний рейд",
@@ -4475,6 +5801,37 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2439731/2a00000178b05027821d7fb4c525376d86b8/1344x756",
     "ageRating": 18
   },
+  "поцелуй дракона": {
+    "kp": 727,
+    "name": "Поцелуй дракона",
+    "year": 2001,
+    "type": "movie",
+    "genres": [
+      "боевик",
+      "триллер",
+      "криминал"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/727.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/a7f940f7-b137-4196-a4d2-75ca1c89197f/300x450",
+    "slogan": "Kiss Fear Goodbye",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1652588/2a0000016bf57ffd32be6da0e046d34b5a03/1344x756",
+    "ageRating": 18
+  },
+  "поцелуй сестер": {
+    "kp": 520536,
+    "name": "Поцелуй сестёр",
+    "year": 2010,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "драма",
+      "мелодрама"
+    ],
+    "rating": 6.7,
+    "poster": "https://image.openmoviedb.com/kinopoisk-images/1599028/bc970f05-4b63-4755-9ee3-415e7c445ef5/x1000"
+  },
   "предательство": {
     "kp": 12171630,
     "name": "Предательство",
@@ -4507,6 +5864,19 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/xCvbe2cTLc27EB1AtQhVrzqoZoY.jpg",
     "logo": "https://image.tmdb.org/t/p/original/8TjwvNYom0z6EihB9dogIHYOf8u.png",
     "ageRating": 16
+  },
+  "приключения шерлока холмса и доктора ватсона собака баскервилей": {
+    "kp": 77263,
+    "name": "Приключения Шерлока Холмса и доктора Ватсона: Собака Баскервилей",
+    "year": 1981,
+    "type": "movie",
+    "genres": [
+      "детектив",
+      "криминал"
+    ],
+    "rating": 8.7,
+    "poster": "./assets/posters/77263.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/f08ba921-02dd-4d19-9c15-757e040335d6/300x450"
   },
   "принцесса невестка": {
     "kp": 4477571,
@@ -4669,6 +6039,33 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2439731/2a0000019aeede7ea2d8ccd3e57bd93b53ff/1344x756",
     "ageRating": 18
   },
+  "прощай африка": {
+    "kp": 43330,
+    "name": "Прощай",
+    "year": 1966,
+    "type": "movie",
+    "genres": [
+      "приключения",
+      "военный"
+    ],
+    "rating": 6.6,
+    "poster": "./assets/posters/43330.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/de8ce1c0-ccd1-48ed-895b-a2eb08e91203/300x450"
+  },
+  "путь карлито": {
+    "kp": 4275,
+    "name": "Путь Карлито",
+    "year": 1993,
+    "type": "movie",
+    "genres": [
+      "триллер",
+      "драма",
+      "криминал"
+    ],
+    "rating": 7.9,
+    "poster": "./assets/posters/4275.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/5f2bdff1-b64f-4855-b658-060fcfa02488/300x450"
+  },
   "пчелиная война": {
     "kp": 58352,
     "name": "Пчелиная матка",
@@ -4685,6 +6082,19 @@
     "ageRating": 16,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/bc28850c-8778-403b-83cb-6ff1d1ddc67a/300x450"
   },
+  "пьяный мастер 2": {
+    "kp": 24695,
+    "name": "Пьяный мастер 2",
+    "year": 1994,
+    "type": "movie",
+    "genres": [
+      "боевик",
+      "комедия"
+    ],
+    "rating": 7.6,
+    "poster": "./assets/posters/24695.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/423268d7-8cd9-4244-9005-3fff088e3882/300x450"
+  },
   "пять невест 1 сезон": {
     "kp": 1228297,
     "name": "Пять невест",
@@ -4698,7 +6108,8 @@
     ],
     "rating": 7.2,
     "poster": "./assets/posters/1228297.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/9033757c-d02e-4bbd-9b79-ac7804ac3405/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/9033757c-d02e-4bbd-9b79-ac7804ac3405/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/uuqVT15I6P4ow7NS0stu7aM2X5w.jpg"
   },
   "разочарование": {
     "kp": 34026,
@@ -4713,6 +6124,19 @@
     ],
     "rating": 5.6,
     "poster": ""
+  },
+  "разрушение": {
+    "kp": 842493,
+    "name": "Разрушение",
+    "year": 2015,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "комедия"
+    ],
+    "rating": 7.2,
+    "poster": "./assets/posters/842493.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/d2be057c-8fef-4ca8-966d-64c549a74715/300x450"
   },
   "рататуй": {
     "kp": 89514,
@@ -4735,6 +6159,22 @@
     "logo": "https://image.tmdb.org/t/p/original/32gMVYfDIIYAtjFha04MLSlwgyy.png",
     "ageRating": 0
   },
+  "револьвер": {
+    "kp": 18973,
+    "name": "Револьвер",
+    "year": 2005,
+    "type": "movie",
+    "genres": [
+      "боевик",
+      "триллер",
+      "драма",
+      "криминал",
+      "детектив"
+    ],
+    "rating": 7.3,
+    "poster": "./assets/posters/18973.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/f5332488-ac63-4b32-b2f4-864da3542bca/300x450"
+  },
   "ред лайн": {
     "kp": 48356,
     "name": "Гарри Поттер и Орден Феникса",
@@ -4754,6 +6194,22 @@
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/1c8e7019-20c6-4bfb-ad17-6b7746ca5147/300x450"
   },
+  "реинкарнация пробуждение дьявола": {
+    "kp": 1368294,
+    "name": "Реинкарнация: Пришествие дьявола",
+    "year": 2020,
+    "type": "movie",
+    "genres": [
+      "ужасы"
+    ],
+    "rating": 5.5,
+    "poster": "./assets/posters/1368294.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/0f14e914-8e89-409b-b1e6-60ef5dc3e13c/300x450",
+    "slogan": "Обряд пробудит дьявола",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2439731/2a00000178b103498bbb6d8ea5dcb7ab4f3f/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/rIwlqG436b09GGUojoRwoyQuVXF.png",
+    "ageRating": 18
+  },
   "рейд": {
     "kp": 591792,
     "name": "Рейд",
@@ -4766,7 +6222,11 @@
     ],
     "rating": 7.4,
     "poster": "./assets/posters/591792.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/4e33a9e9-cac6-4f5a-a596-ad13305aa1ff/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/4e33a9e9-cac6-4f5a-a596-ad13305aa1ff/300x450",
+    "slogan": "Спецназ против мафии. Брат против брата. 15 этажей ада",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/236744/2a000001612846b4892b1797de06c9ad5bad/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/unKvJzCmfCPtX9dDQI5blsk1cCT.png",
+    "ageRating": 18
   },
   "робин гуд": {
     "kp": 17579,
@@ -4993,6 +6453,21 @@
     "logo": "https://image.tmdb.org/t/p/original/wzrSnqx42xMKFEAo5OZtjvas1AS.png",
     "ageRating": 18
   },
+  "сасаки и миято": {
+    "kp": 4557186,
+    "name": "Сасаки и Мияно",
+    "year": 2022,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "комедия",
+      "мелодрама"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/4557186.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486362/db70b100-6430-4c72-be28-c7cc7de0fdf4/300x450"
+  },
   "саффо": {
     "kp": 842709,
     "name": "Садко",
@@ -5046,6 +6521,23 @@
     "backdrop": "https://image.tmdb.org/t/p/w1280/bwSmgmd90hCWwqOKQYTEraeOZhJ.jpg",
     "logo": "https://image.tmdb.org/t/p/original/7LzFZd0ZyVtWBBOjFlsCrQpRQSW.png"
   },
+  "сердце ангела": {
+    "kp": 7471,
+    "name": "Сердце Ангела",
+    "year": 1987,
+    "type": "movie",
+    "genres": [
+      "ужасы",
+      "триллер",
+      "детектив"
+    ],
+    "rating": 7.4,
+    "poster": "./assets/posters/7471.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/21adbb4a-6d12-4cae-bb28-8ea77f02a6d8/300x450",
+    "slogan": "Nothing can prepare you for the ending of Angel Heart",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a00000183d22e71da569e53e7e8f8d41497/1344x756",
+    "ageRating": 18
+  },
   "синистер": {
     "kp": 590022,
     "name": "Синистер",
@@ -5060,6 +6552,34 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/223007/2a00000161285ffe543af4eeb7ed53a241e4/1344x756",
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/58ada567-370b-4710-888c-3d8c60aa7754/300x450"
+  },
+  "синяя весна": {
+    "kp": 55507,
+    "name": "Синяя весна",
+    "year": 2001,
+    "type": "movie",
+    "genres": [
+      "драма"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/55507.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/cc0b6df9-385b-4d4f-8841-1fed83393f9b/300x450"
+  },
+  "сказки юга": {
+    "kp": 78193,
+    "name": "Сказки юга",
+    "year": 2006,
+    "type": "movie",
+    "genres": [
+      "фантастика",
+      "триллер",
+      "драма",
+      "комедия",
+      "детектив"
+    ],
+    "rating": 5.4,
+    "poster": "./assets/posters/78193.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/817d66f6-5a5b-44fc-8f67-66425ffcbdac/300x450"
   },
   "скала 1996": {
     "kp": 2333,
@@ -5077,6 +6597,21 @@
     "slogan": "Cocked, locked, and Ready to Rock!",
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1534341/2a0000017881e13291c2391df1788b0e3615/1344x756",
     "ageRating": 18
+  },
+  "скрипач на крыше": {
+    "kp": 8274,
+    "name": "Скрипач на крыше",
+    "year": 1971,
+    "type": "movie",
+    "genres": [
+      "мюзикл",
+      "драма",
+      "мелодрама",
+      "семейный"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/8274.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/b2a53678-67b2-418d-a735-30a92820c308/300x450"
   },
   "скупой": {
     "kp": 95357,
@@ -5119,7 +6654,11 @@
     ],
     "rating": 5.3,
     "poster": "./assets/posters/1274606.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/5d9b829c-215d-4151-9dbe-db1e00093857/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/5d9b829c-215d-4151-9dbe-db1e00093857/300x450",
+    "slogan": "Defiant by design.",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/lOSdUkGQmbAl5JQ3QoHqBZUbZhC.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/q8YKoa0NZSlYL0KJZBlpTJrMNMF.png",
+    "ageRating": 18
   },
   "смешарики начало": {
     "kp": 570117,
@@ -5139,6 +6678,21 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/212840/2a0000017b30cae91caef7b1d606fa04f0a5/1344x756",
     "ageRating": 0,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/d0294fdb-8eb1-48db-adca-485aa4388d81/300x450"
+  },
+  "собачий полдень": {
+    "kp": 500,
+    "name": "Собачий полдень",
+    "year": 1975,
+    "type": "movie",
+    "genres": [
+      "триллер",
+      "драма",
+      "криминал",
+      "биография"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/500.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/c3963b39-f546-4e78-bf56-4c490cf778ab/300x450"
   },
   "созданный в бездне": {
     "kp": 1047593,
@@ -5186,7 +6740,10 @@
     ],
     "rating": 7.4,
     "poster": "./assets/posters/4518766.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/54eb8295-c2bb-4dd4-8e27-0458fe9910c9/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/54eb8295-c2bb-4dd4-8e27-0458fe9910c9/300x450",
+    "slogan": "Донбасс. Рассекреченные факты",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/236744/2a0000017b81fbaa90de091422dc2859e4b8/1344x756",
+    "ageRating": 18
   },
   "сололевелинг": {
     "missing": true
@@ -5327,6 +6884,20 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1652588/2a000001944fa07ec24a82a05047e94eacd2/1344x756",
     "ageRating": 18
   },
+  "стюарт ли комик из 90 х": {
+    "kp": 757447,
+    "name": "Стюарт Ли: Комик из 90-х",
+    "year": 2006,
+    "type": "movie",
+    "genres": [
+      "документальный",
+      "комедия"
+    ],
+    "rating": 7.9,
+    "poster": "./assets/posters/757447.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/d04e6616-29e4-4558-85dc-dbcb890e5957/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/fXKik6wtChXdcm0Ktfcd5kdYF2H.jpg"
+  },
   "судья дредд": {
     "kp": 437678,
     "name": "Судья Дредд",
@@ -5356,7 +6927,11 @@
     ],
     "rating": 7.1,
     "poster": "./assets/posters/420573.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/650e480a-2878-42d3-bbf6-e148218b2653/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/6201401/650e480a-2878-42d3-bbf6-e148218b2653/300x450",
+    "slogan": "Чем тяжелее жизнь, тем слаще песня",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1531675/2a0000017cdb3c9067fb4ca659295506aab5/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/qME8yWW3PB4nkSZJ8oy23CiNCgu.png",
+    "ageRating": 18
   },
   "суп с капустой": {
     "kp": 81042,
@@ -5374,6 +6949,20 @@
     "logo": "https://image.tmdb.org/t/p/original/rIDVhnOmdLUc0BSpVOy0Tkmr0Wb.png",
     "ageRating": 0,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1900788/1b74af10-2cd1-4d9f-97d0-9bf85e2d21bc/300x450"
+  },
+  "схватка": {
+    "kp": 571,
+    "name": "Схватка",
+    "year": 1995,
+    "type": "movie",
+    "genres": [
+      "боевик",
+      "драма",
+      "криминал"
+    ],
+    "rating": 8.1,
+    "poster": "./assets/posters/571.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/9c1474d4-f356-456e-a006-1318328691e7/300x450"
   },
   "так говорил кишибе рохан": {
     "kp": 1078188,
@@ -5574,6 +7163,22 @@
     "logo": "https://image.tmdb.org/t/p/original/a7QMRG1gBlfQJC2TsLpNkqpScIi.png",
     "ageRating": 16
   },
+  "три толстяка": {
+    "kp": 42306,
+    "name": "Три толстяка",
+    "year": 1963,
+    "type": "cartoon",
+    "genres": [
+      "мультфильм",
+      "семейный",
+      "короткометражка"
+    ],
+    "rating": 7.1,
+    "poster": "./assets/posters/42306.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/2f21ef6e-3e39-4324-aa60-b5111baea6ec/300x450",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/223007/2a00000163de8b003724e77ca10d19c564bf/1344x756",
+    "ageRating": 6
+  },
   "троецарствие": {
     "kp": 4902717,
     "name": "Фантазия о Троецарствии: Духовность небес",
@@ -5661,6 +7266,22 @@
     "logo": "https://image.tmdb.org/t/p/original/xb3n3zvORlCdndljQpt1uEsmyRY.png",
     "ageRating": 18
   },
+  "убийца sicario сикарио": {
+    "kp": 817324,
+    "name": "Убийца",
+    "year": 2015,
+    "type": "movie",
+    "genres": [
+      "боевик",
+      "триллер",
+      "драма",
+      "криминал",
+      "детектив"
+    ],
+    "rating": 7.2,
+    "poster": "./assets/posters/817324.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1898899/b3fe0bd8-7653-40bd-951d-4fe95f8c58fb/300x450"
+  },
   "убийца акамэ": {
     "kp": 841026,
     "name": "Убийца Акамэ!",
@@ -5696,6 +7317,21 @@
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/1652588/2a00000187505e881a3ebe2245395c464127/1344x756",
     "ageRating": 12
   },
+  "угроза для парня 1": {
+    "kp": 1201279,
+    "name": "Угроза для парня №1",
+    "year": 2018,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "мелодрама",
+      "комедия"
+    ],
+    "rating": 7.3,
+    "poster": "./assets/posters/1201279.webp",
+    "posterUrl": "https://avatars.mds.yandex.net/get-kinopoisk-image/1599028/e00b0c6d-17a4-4ddd-9698-be2fa77bd2dc/300x450"
+  },
   "удачи веселья не сдохни": {
     "kp": 463492,
     "name": "Удачи, веселья, не сдохни",
@@ -5710,6 +7346,20 @@
     "rating": 7,
     "poster": "./assets/posters/463492.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4716873/4bcec9ea-a1b6-4fe7-ac1e-822bae34a022/300x450"
+  },
+  "удзаки хочет тусоваться": {
+    "kp": 1388499,
+    "name": "Удзаки хочет тусоваться!",
+    "year": 2020,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "комедия"
+    ],
+    "rating": 6.6,
+    "poster": "./assets/posters/1388499.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4303601/ce8d1e65-5bd9-4193-91ff-c3d4d8cd0558/300x450"
   },
   "укрытие": {
     "kp": 4541515,
@@ -5789,6 +7439,50 @@
     "rating": 7.5,
     "poster": "./assets/posters/452823.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1773646/edf382f6-8aa0-4fa4-8335-9c7dc2d4eee8/300x450"
+  },
+  "фантомас": {
+    "kp": 47984,
+    "name": "Фантомас",
+    "year": 1964,
+    "type": "movie",
+    "genres": [
+      "комедия",
+      "криминал",
+      "приключения"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/47984.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1777765/dbdb89f2-bf94-4907-9b63-67ef7a9e9cd9/300x450"
+  },
+  "фантомас разбушевался": {
+    "kp": 47974,
+    "name": "Фантомас разбушевался",
+    "year": 1965,
+    "type": "movie",
+    "genres": [
+      "комедия",
+      "криминал",
+      "приключения"
+    ],
+    "rating": 7.9,
+    "poster": "./assets/posters/47974.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/f1dbe9e5-879d-42bd-8c66-9cd86da413c7/300x450"
+  },
+  "фатерлянд": {
+    "kp": 94436,
+    "name": "Фатерлянд",
+    "year": 1994,
+    "type": "movie",
+    "genres": [
+      "фантастика",
+      "триллер",
+      "драма",
+      "мелодрама"
+    ],
+    "rating": 6.5,
+    "poster": "./assets/posters/94436.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/60530a7b-bdef-47ae-a81c-89d49c4148e7/300x450",
+    "slogan": "It's 1964. What if Hitler had won the war?"
   },
   "финикийская схема": {
     "kp": 5460719,
@@ -5886,7 +7580,57 @@
     ],
     "rating": 7.6,
     "poster": "./assets/posters/455552.webp",
-    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/d9db4ed8-68f1-4d84-bc5c-f11ceafbc3e8/300x450"
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/d9db4ed8-68f1-4d84-bc5c-f11ceafbc3e8/300x450",
+    "slogan": "Make pasta not war!",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/4Weg8hccl09H3rv9KCZz7fXSgob.jpg",
+    "logo": "https://image.tmdb.org/t/p/original/lOFkaY6XaIRGYAQiWA0us7JHNIB.png"
+  },
+  "хищник": {
+    "kp": 6303,
+    "name": "Хищник",
+    "year": 1987,
+    "type": "movie",
+    "genres": [
+      "ужасы",
+      "боевик",
+      "фантастика"
+    ],
+    "rating": 7.9,
+    "poster": "./assets/posters/6303.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486362/dd3bf825-a248-49be-8e62-ccc2afbe44db/300x450"
+  },
+  "хороший плохой долбанутый": {
+    "kp": 314239,
+    "name": "Хороший, плохой, долбанутый",
+    "year": 2008,
+    "type": "movie",
+    "genres": [
+      "вестерн",
+      "комедия",
+      "боевик",
+      "криминал"
+    ],
+    "rating": 7,
+    "poster": "./assets/posters/314239.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/cde2f245-d9b7-4379-8433-53fd8b19f34b/300x450",
+    "slogan": "One map. Three villains. Winner takes all.",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2385704/2a000001730470e09f8a6c7de97343314c88/1344x756",
+    "ageRating": 18
+  },
+  "хост клуб оранской школы": {
+    "kp": 408639,
+    "name": "Хост-клуб Оранской школы",
+    "year": 2006,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "мелодрама",
+      "комедия"
+    ],
+    "rating": 8,
+    "poster": "./assets/posters/408639.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1629390/c43e39f5-43db-4013-a13b-1172e9ff206b/300x450"
   },
   "хочу в тюрьму": {
     "kp": 41236,
@@ -5921,6 +7665,25 @@
     "logo": "https://image.tmdb.org/t/p/original/1uZSDwRvETQQ7iJSPouPu2eKzw5.png",
     "ageRating": 18
   },
+  "царство небесное": {
+    "kp": 2602,
+    "name": "Царство небесное",
+    "year": 2005,
+    "type": "movie",
+    "genres": [
+      "боевик",
+      "драма",
+      "военный",
+      "история"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/2602.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1946459/a995fffa-a936-4b1c-b2d9-b80661e7d003/300x450",
+    "slogan": "Be without fear in the face of your enemies. Safeguard the helpless, and do no wrong",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/239697/2a000001612cdabe5f26181f73f3a33ee5fc/1344x756",
+    "logo": "https://image.tmdb.org/t/p/original/sv7jTlc93joWm92xIEugzQCd806.png",
+    "ageRating": 18
+  },
   "царство падальщиков": {
     "kp": 4853046,
     "name": "Царство против разбойников",
@@ -5935,6 +7698,22 @@
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4774061/e6789669-26af-421a-bfe9-891d81831c3a/300x450",
     "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2439731/2a00000188779bcebce5748a6948b7f80ab8/1344x756",
     "ageRating": 6
+  },
+  "цвет из иных миров": {
+    "kp": 1233447,
+    "name": "Цвет из иных миров",
+    "year": 2019,
+    "type": "movie",
+    "genres": [
+      "ужасы",
+      "фантастика"
+    ],
+    "rating": 6,
+    "poster": "./assets/posters/1233447.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1600647/fa84fb95-962f-418f-b2da-710f32e6162e/300x450",
+    "slogan": "It will consume you",
+    "backdrop": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-ott/2439731/2a00000170c376777e3f320f0918aae171b0/1344x756",
+    "ageRating": 18
   },
   "чародейки": {
     "kp": 279039,
@@ -6107,6 +7886,22 @@
     "logo": "https://image.tmdb.org/t/p/original/xZlcbGlNe8ts2lBUfLwkqUBhHWJ.png",
     "ageRating": 18
   },
+  "эльфийская песнь": {
+    "kp": 256079,
+    "name": "Эльфийская песнь",
+    "year": 2004,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "фантастика",
+      "драма",
+      "мелодрама"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/256079.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/bcdb34d7-285c-4d6d-9745-ec77c8023242/300x450"
+  },
   "эпидемия": {
     "kp": 711072,
     "name": "Эпидемия",
@@ -6124,6 +7919,23 @@
     "ageRating": 18,
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1599028/93d075cb-6033-4aae-bd89-1e26b503f4b2/300x450"
   },
+  "этот глупый свин": {
+    "kp": 1198791,
+    "name": "Этот глупый свин не понимает мечту девочки-зайки",
+    "year": 2018,
+    "type": "anime",
+    "genres": [
+      "аниме",
+      "мультфильм",
+      "комедия",
+      "мелодрама",
+      "фэнтези"
+    ],
+    "rating": 7.7,
+    "poster": "./assets/posters/1198791.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/4486454/88f1c515-30d5-4bcc-b572-f8e06eecc1fc/300x450",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/8165gnzhyRbkKfm3WFBINdkDQBR.jpg"
+  },
   "этот замечательный мир": {
     "kp": 972251,
     "name": "Этот замечательный мир!",
@@ -6139,6 +7951,23 @@
     "rating": 7.7,
     "poster": "./assets/posters/972251.webp",
     "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/10900341/0f0c8e18-fcd7-4e02-bd22-9fbe86b3cafb/300x450"
+  },
+  "этот смутный объект желания": {
+    "kp": 60018,
+    "name": "Этот смутный объект желания",
+    "year": 1977,
+    "type": "movie",
+    "genres": [
+      "драма",
+      "мелодрама",
+      "комедия"
+    ],
+    "rating": 7.8,
+    "poster": "./assets/posters/60018.webp",
+    "posterUrl": "https://cdnrrviubnyuntopbez5.svc.cdn.yandex.net/get-kinopoisk-image/1704946/79a86c71-949b-4cd9-ad40-99cf1092b03d/300x450",
+    "slogan": "Luis Bunuel's Masterpiece",
+    "backdrop": "https://avatars.mds.yandex.net/get-ott/17636663/2a0000019ce6691ac223416a5295df1c3478/1344x756",
+    "ageRating": 16
   },
   "южный парк": {
     "kp": 161252,

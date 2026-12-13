@@ -11,30 +11,37 @@
  * autoplay={false} + ref.play() позже — так включается видео после заставки «ЖМИЛЕВСКИЙ.РФ представляет».
  *
  * VK пишет «Видео недоступно», если открыть сайт файлом (file://) — запускай через npm run dev.
+ * Плеер может стоять и в другом окне (плеер поверх окон, lib/pip.js): API VK грузится и слушается в том окне,
+ * где лежит iframe, — иначе события плеера туда не дойдут.
  */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 
 const VK = "https://vk.ru";
-let vkApiPromise = null;
+const vkApiPromises = new WeakMap(); // окно → загрузка API VK в нём
 
-function ensureVkApi() {
-   if (window.VK && window.VK.VideoPlayer) return Promise.resolve();
-   if (!vkApiPromise) {
-      vkApiPromise = new Promise((resolve, reject) => {
-         const script = document.createElement("script");
-         script.src = VK + "/js/api/videoplayer.js";
-         script.async = true;
-         script.onload = resolve;
-         script.onerror = () => {
-            vkApiPromise = null;
-            reject(new Error("VK VideoPlayer API не загрузился"));
-         };
-         document.head.appendChild(script);
-      });
+// API VK в окне win (у плеера поверх окон — своё окно)
+function ensureVkApi(win = window) {
+   if (win.VK && win.VK.VideoPlayer) return Promise.resolve();
+   if (!vkApiPromises.has(win)) {
+      vkApiPromises.set(
+         win,
+         new Promise((resolve, reject) => {
+            const script = win.document.createElement("script");
+            script.src = VK + "/js/api/videoplayer.js";
+            script.async = true;
+            script.onload = resolve;
+            script.onerror = () => {
+               vkApiPromises.delete(win);
+               reject(new Error("VK VideoPlayer API не загрузился"));
+            };
+            win.document.head.appendChild(script);
+         })
+      );
    }
-   return vkApiPromise;
+   return vkApiPromises.get(win);
 }
+const windowOf = (ref) => (ref.current && ref.current.ownerDocument && ref.current.ownerDocument.defaultView) || window;
 
 // 3723 → "1h2m3s" — формат параметра t у VK
 const vkTime = (s) => `${Math.floor(s / 3600)}h${Math.floor((s % 3600) / 60)}m${Math.floor(s % 60)}s`;
@@ -187,12 +194,13 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
       started.current = false;
       const at = srcStart.current.at || 0;
       pendingSeek.current = at > 5 ? at : null;
-      if (youtube) return listenYoutube(frame, callbacks);
+      const win = windowOf(frame);
+      if (youtube) return listenYoutube(frame, callbacks, win);
       let cancelled = false;
-      ensureVkApi()
+      ensureVkApi(win)
          .then(() => {
             if (cancelled || !frame.current) return;
-            const player = window.VK.VideoPlayer(frame.current);
+            const player = win.VK.VideoPlayer(frame.current);
             vkPlayer.current = player;
             player.on("timeupdate", (payload) => callbacks.current.onTime && callbacks.current.onTime(payload.time));
             player.on("ended", () => callbacks.current.onEnded && callbacks.current.onEnded());
@@ -245,7 +253,8 @@ const VideoPlayer = forwardRef(function VideoPlayer({ stream, start = 0, autopla
          fullscreen() {
             const el = box.current;
             if (!el) return;
-            if (document.fullscreenElement) document.exitFullscreen();
+            const doc = el.ownerDocument;
+            if (doc.fullscreenElement) doc.exitFullscreen();
             else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
             else if (frame.current && frame.current.webkitEnterFullscreen) frame.current.webkitEnterFullscreen();
          },
@@ -332,7 +341,7 @@ function ytCommand(frame, func, args, isEvent) {
    win.postMessage(JSON.stringify(message), "*");
 }
 
-function listenYoutube(frame, callbacks) {
+function listenYoutube(frame, callbacks, win = window) {
    let last = null; // время идёт вперёд — значит, играет (первое сообщение приходит и на паузе)
    const onMessage = (event) => {
       if (!frame.current || event.source !== frame.current.contentWindow) return;
@@ -352,6 +361,6 @@ function listenYoutube(frame, callbacks) {
          if (typeof data.info.muted === "boolean" && callbacks.current.onVolume) callbacks.current.onVolume(data.info.muted);
       }
    };
-   window.addEventListener("message", onMessage);
-   return () => window.removeEventListener("message", onMessage);
+   win.addEventListener("message", onMessage);
+   return () => win.removeEventListener("message", onMessage);
 }

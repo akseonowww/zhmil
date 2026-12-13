@@ -44,7 +44,9 @@ export const SEEDS = [
    { id: "pink", label: "Розовый", hex: "#984061" },
 ];
 
-export const DEFAULT_PREFS = { seed: "", palette: "tonal", contrast: 0, surface: "zinc", shape: "flat" };
+// По умолчанию сайт чёрно-белый (белый — главный цвет). Палитра, выбранная раньше (до ЧБ), не считается —
+// только та, что выбрана в настройках после (paletteSet)
+export const DEFAULT_PREFS = { seed: "", palette: "mono", contrast: 0, surface: "zinc", shape: "flat" };
 
 /*
  * Углы. По умолчанию — «Ровные»: интерфейс ровный, скругления лёгкие (3–10 px), кнопки — прямоугольные.
@@ -53,11 +55,11 @@ export const DEFAULT_PREFS = { seed: "", palette: "tonal", contrast: 0, surface:
  * r-lg — большие карточки, r-xl — окна, r-btn — кнопки, r-press — кнопка нажата, r-switch — переключатель.
  */
 export const SHAPES = {
-   flat: { label: "Ровные", xs: 3, sm: 4, md: 6, lg: 8, xl: 10, btn: 6, press: 4, switch: 6 },
-   android: { label: "Android 16", xs: 8, sm: 12, md: 16, lg: 20, xl: 28, btn: 999, press: 12, switch: 16 },
+   // Один строгий стиль: все углы 2px — карточки, кнопки, окна, поля, метки (выбора «Углы» в настройках больше нет)
+   sharp: { label: "2px", xs: 2, sm: 2, md: 2, lg: 2, xl: 2, btn: 2, press: 2, switch: 2 },
 };
-// «Острые» из прошлой версии = «Ровные»
-export const shapeOf = (id) => (SHAPES[id] ? id : "flat");
+// Старые значения («Ровные», «Android 16») — тоже 2px
+export const shapeOf = () => "sharp";
 
 // Пружины M3 Expressive (приближение кривыми Безье) и эффекты без отскока
 export const MOTION = {
@@ -176,6 +178,7 @@ function grayHex(hex) {
  */
 export function buildScheme(seedHex, prefs = {}) {
    const p = { ...DEFAULT_PREFS, ...prefs };
+   if (!(prefs && prefs.paletteSet)) p.palette = DEFAULT_PREFS.palette;
    const seed = HEX.test(p.seed || "") ? p.seed : HEX.test(seedHex || "") ? seedHex : "#8653ff";
    const palette = PALETTES.find((x) => x.id === p.palette) || PALETTES[0];
    const contrast = [0, 0.5, 1].includes(Number(p.contrast)) ? Number(p.contrast) : 0;

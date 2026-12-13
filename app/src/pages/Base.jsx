@@ -490,7 +490,7 @@ function ConnectDialog({ open, onClose }) {
                <RiCloseLine size={22} />
             </IconButton>
          </Stack>
-         <Box component="ol" sx={{ m: 0, pl: 2.5, color: "text.secondary", fontSize: 14, lineHeight: 1.6, "& li": { mb: 0.75 }, "& code": { color: "#fff", bgcolor: alpha("#fff", 0.08), px: 0.5, borderRadius: "3px" } }}>
+         <Box component="ol" sx={{ m: 0, pl: 2.5, color: "text.secondary", fontSize: 14, lineHeight: 1.6, "& li": { mb: 0.75 }, "& code": { color: "#fff", bgcolor: alpha("#fff", 0.08), px: 0.5, borderRadius: "2px" } }}>
             <li>
                Таблица → Расширения → Apps Script → вставь файл <code>lite/tools/sheet-sync.gs</code>.
             </li>
@@ -568,7 +568,7 @@ export function groupColor(kind, name) {
    for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) % 997;
    return ORDER[h % ORDER.length];
 }
-const pillSx = (tone) => ({ display: "inline-flex", alignItems: "center", height: 22, px: 0.75, borderRadius: "3px", fontSize: 13, lineHeight: "22px", whiteSpace: "nowrap", bgcolor: NOTION[tone][0], color: NOTION[tone][1] });
+const pillSx = (tone) => ({ display: "inline-flex", alignItems: "center", height: 22, px: 0.75, borderRadius: "2px", fontSize: 13, lineHeight: "22px", whiteSpace: "nowrap", bgcolor: NOTION[tone][0], color: NOTION[tone][1] });
 function Pill({ tone, children }) {
    return <Box component="span" sx={pillSx(tone)}>{children}</Box>;
 }

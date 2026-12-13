@@ -13,7 +13,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import ButtonBase from "@mui/material/ButtonBase";
 import { alpha } from "@mui/material/styles";
-import { color, font, radius } from "./tokens.js";
+import { color, font, radius, cx } from "./tokens.js";
 import { LinkIcon, NoTimecodes } from "./media.jsx";
 import { count } from "../lib/format.js";
 import { reducedMotion } from "../lib/gsap.js";
@@ -40,7 +40,7 @@ export const TopTile = memo(function TopTile({ rank, title, href, onClick, activ
       .reduce((sum, d) => sum + (SEXSMITH_DIGITS[d] || 320), 0);
    const vw = Math.round((advance * TOP_FONT) / 1000) + TOP_STROKE + 2; // ширина цифры в единицах рисунка (высота — 100)
    return (
-      <ButtonBase
+      <ButtonBase className={cx("z-top-tile", active && "z-top-tile--active")}
          component="a"
          href={href}
          onClick={onClick}
@@ -131,7 +131,7 @@ export const FranchiseTile = memo(function FranchiseTile({ franchise, href, widt
    const fan = posters.length === 3 ? FAN : posters.length === 2 ? [FAN[0], { rotate: 6, x: 30, z: 2 }] : [FAN[2]];
    const films = franchise.titles.length;
    return (
-      <ButtonBase component="a" href={href} data-card sx={{ width, flex: "none", display: "block", textAlign: "left", color: "inherit", borderRadius: "var(--r-md)", ...coverHover }}>
+      <ButtonBase className="z-franchise-tile" component="a" href={href} data-card sx={{ width, flex: "none", display: "block", textAlign: "left", color: "inherit", borderRadius: "var(--r-md)", ...coverHover }}>
          <Box
             className="cover"
             sx={{
@@ -193,7 +193,7 @@ export const ChronoTile = memo(function ChronoTile({ chrono, href, span = "", wi
    const image = (items.find((i) => i.stream.image) || {}).stream;
    const dots = Math.min(items.length, 8);
    return (
-      <ButtonBase component="a" href={href} data-card sx={{ width, flex: "none", display: "block", textAlign: "left", color: "inherit", borderRadius: "var(--r-md)", ...coverHover }}>
+      <ButtonBase className="z-chrono-tile" component="a" href={href} data-card sx={{ width, flex: "none", display: "block", textAlign: "left", color: "inherit", borderRadius: "var(--r-md)", ...coverHover }}>
          <Box
             className="cover"
             sx={{
@@ -243,7 +243,7 @@ export function MediaCounts({ videos, sources, pieces, sx, ...props }) {
    ].filter(Boolean);
    if (!parts.length) return null;
    return (
-      <Stack direction="row" component="span" {...props} sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, color: alpha("#fff", 0.72), fontSize: 14, fontWeight: 500, ...sx }}>
+      <Stack className="z-media-counts" direction="row" component="span" {...props} sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, color: alpha("#fff", 0.72), fontSize: 14, fontWeight: 500, ...sx }}>
          <RiPlayFill size={15} />
          {parts.join(" · ")}
       </Stack>
@@ -255,7 +255,7 @@ export function SourceChips({ sources, max = 8, size = "md", sx }) {
    if (!sources || !sources.length) return null;
    const shown = sources.slice(0, max);
    return (
-      <Stack direction="row" sx={{ flexWrap: "wrap", gap: 0.75, ...sx }}>
+      <Stack className="z-source-chips" direction="row" sx={{ flexWrap: "wrap", gap: 0.75, ...sx }}>
          {shown.map((s) => (
             <Box
                key={s.url}
@@ -299,7 +299,7 @@ const NOISE =
    "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
 export function Grain({ opacity = 0.07, sx }) {
    return (
-      <Box
+      <Box className="z-grain"
          aria-hidden
          sx={{
             position: "absolute",

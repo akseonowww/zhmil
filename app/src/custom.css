@@ -1,0 +1,83 @@
+/*
+ * СВОИ СТИЛИ app — правь здесь, как CSS в lite.
+ *
+ * Этот файл подключается последним (src/main.jsx держит его в конце <head>), поэтому его правила главнее стилей
+ * компонентов: написал .z-poster { width: 260px } — и это работает, без !important и без поиска по .jsx.
+ * Исключение — состояния: если у компонента свой :hover или вложенный селектор, пиши так же (.z-btn:hover { … }).
+ * В npm start после сохранения страница обновляется сама.
+ *
+ * Как найти класс: правый клик по элементу → «Просмотреть код» (DevTools) → у элемента класс, начинающийся с z-.
+ *   z-<блок>            сам блок                     .z-poster, .z-row, .z-btn
+ *   z-<блок>__<часть>   часть блока                  .z-poster__cover, .z-row__title
+ *   z-<блок>--<вариант> вариант или состояние        .z-btn--accent, .z-row--genres, .z-poster--active
+ *
+ * Классы (что есть):
+ *   Каркас      z-header (--solid при прокрутке), z-header__bar, z-header__nav, z-header__nav-link(--active),
+ *               z-page z-page--<страница> (home, catalog, watch, auction, history, settings, decor…), z-footer
+ *   Кнопки      z-btn + z-btn--accent / --tonal / --soft / --ghost / --danger / --red, размер z-btn--sm / --md / --lg,
+ *               z-btn--active; z-icon-btn (--soft / --ghost); z-segmented, z-segmented__option(--selected),
+ *               z-segmented__count; z-switch (--on); z-field (--sm / --md / --lg); z-search-field; z-stars
+ *   Текст       z-display-title (крупный заголовок), z-section-label, z-surface (--glass), z-loader, z-empty, z-column
+ *   Каталог     z-row + z-row--history / --top / --fresh / --franchises / --films / --chronologies / --anime / --genres /
+ *               --other / --games / --playlists / --streams, z-row--decor; z-row__head, z-row__title, z-row__count,
+ *               z-row__scroller, z-row__arrow (--prev / --next)
+ *               z-poster (--active), z-poster__cover, z-poster__img, z-poster__name, z-poster__ratings;
+ *               z-rating (--kp / --streamer …), z-score
+ *               z-stream-tile (--active), z-stream-tile__thumb, __img, __themes, __year, __meta
+ *               z-genre-tile (--decor / --active), z-genre-tile__name, __count, __shade
+ *               z-playlist-tile (--decor), z-playlist-tile__cover, __name, __count
+ *               z-top-tile, z-franchise-tile, z-chrono-tile, z-person-chip, z-avatar, z-media-counts, z-source-chips
+ *   Карточки    z-card (карточка фильма/записи), z-title-panel, z-stream-panel (блоки под рядом), z-inline-panel,
+ *               z-sheet (лист на телефоне), z-hero (слайдер главной), z-watch (страница записи)
+ *   Плееры      mini-host, mini-screen, mini-bar (мини-плеер), pip-float, pip-bar, pip-screen (поверх окон)
+ *   Оформление  z-decor (узор; --mono / --color), z-decor__pattern, z-decor__dot (+ --ring1, --ring2… по кольцам),
+ *   из Telegram z-decor__glow, z-decor__logo; z-decor-cover; z-decor-head, z-decor-head__logo, __text, __kicker, __title,
+ *               __sub, __actions; z-decor-title, z-decor-title__logo; z-auction-backdrop;
+ *               z-tg-media (--emoji / --sticker / --gif / --image / --empty)
+ *   Менеджер    z-decor-page, z-decor-page__sources, __tabs, __body, __editor, __title, __message, __save;
+ *   оформления  z-decor-targets, z-decor-target (--active / --decor), z-decor-target__thumb, __name;
+ *               z-decor-editor, z-decor-editor__preview, __slots, __tint, __hint; z-decor-slot (--logo / --bg /
+ *               --active / --filled), z-decor-slot__button, __remove, __label; z-decor-library, z-decor-library__filters,
+ *               __groups, __list, __grid, __more; z-decor-pick (--used, --emoji / --sticker / --gif / --image),
+ *               z-decor-pick__button, __media, __badge, __forget; z-decor-dialog, z-decor-dialog__paper
+ */
+
+/* ---------- размеры (поменяй число — поменяется везде, где это место) ---------- */
+:root {
+   /* Менеджер оформления и окно «Лого и узор из Telegram» */
+   --z-decor-pick: 120px; /* клетка в библиотеке эмодзи, стикеров и гифок */
+   --z-decor-slot-logo: 120px; /* ячейка «Лого» */
+   --z-decor-slot: 88px; /* ячейки «Фон 1–5» */
+   --z-decor-library-height: 520px; /* высота списка библиотеки (дальше — прокрутка) */
+   --z-decor-target-thumb: 36px; /* лого в списке жанров / разделов / плейлистов слева */
+   --z-decor-targets-width: 260px; /* ширина этого списка */
+
+   /* Оформление на сайте */
+   --z-decor-head-logo: 112px; /* лого в шапке страницы жанра или раздела (компьютер) */
+   --z-decor-head-logo-phone: 72px; /* … на телефоне */
+   --z-decor-row-logo: 36px; /* лого перед названием ряда каталога (компьютер) */
+   --z-decor-row-logo-phone: 30px; /* … на телефоне */
+   --z-decor-pattern-opacity: 1; /* яркость узора: 0.5 — вдвое тусклее, 0 — без узора */
+}
+
+/* ---------- примеры: чтобы включить, убери строки с открывающим и закрывающим комментарием вокруг ---------- */
+
+/* Постеры в каталоге крупнее
+.z-poster { width: 240px; }
+*/
+
+/* Заголовки рядов каталога — шрифтом Sexsmith, крупнее
+.z-row__title { font-family: "Sexsmith", serif; font-weight: 400; font-size: 30px; text-transform: uppercase; }
+*/
+
+/* Только ряд «Жанры»: плитки поменьше
+.z-row--genres .z-genre-tile { width: 180px; }
+*/
+
+/* Узор в плитках жанров: первое кольцо вокруг лого ярче (прозрачность у точек своя, поэтому !important)
+.z-genre-tile .z-decor__dot--ring1 { opacity: .8 !important; }
+*/
+
+/* Главная кнопка (белая) — с закруглением
+.z-btn--accent { border-radius: 12px; }
+*/

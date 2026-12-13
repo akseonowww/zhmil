@@ -64,7 +64,7 @@ export default function StreamParts({ stream, data, scope = "", playlists = [], 
                                  e.stopPropagation();
                                  onSeek(part.time);
                               }}
-                              sx={{ fontFamily: font.mono, color: "primary.light", fontSize: 12 }}
+                              sx={{ fontVariantNumeric: "tabular-nums", fontWeight: 700, color: alpha("#fff", 0.7), fontSize: 12 }}
                            >
                               {formatTime(part.time)}
                            </Box>
@@ -102,7 +102,7 @@ export default function StreamParts({ stream, data, scope = "", playlists = [], 
                      sx={{ alignItems: "baseline", gap: 1.25, px: 0.75, py: 0.6, borderRadius: `${radius.sm}`, "&:hover": { bgcolor: alpha("#fff", 0.05) } }}
                   >
                      {part.time !== null ? (
-                        <ButtonBase onClick={() => onSeek && onSeek(part.time)} sx={{ flex: "none", minWidth: 64, justifyContent: "flex-start", fontFamily: font.mono, fontSize: 14, color: "primary.main" }}>
+                        <ButtonBase onClick={() => onSeek && onSeek(part.time)} sx={{ flex: "none", minWidth: 64, justifyContent: "flex-start", fontVariantNumeric: "tabular-nums", fontWeight: 700, fontSize: 14, color: alpha("#fff", 0.75) }}>
                            {formatTime(part.time)}
                         </ButtonBase>
                      ) : (

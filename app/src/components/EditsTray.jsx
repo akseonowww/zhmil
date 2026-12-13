@@ -94,7 +94,7 @@ export default function EditsTray({ data, streamer, sx }) {
                <RiEditLine size={20} />
                <Box
                   component="span"
-                  sx={{ position: "absolute", top: 3, right: 1, minWidth: 18, height: 18, px: "5px", borderRadius: 9, bgcolor: "#ff3b30", color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "18px", textAlign: "center", boxShadow: "0 0 0 2px var(--md-sys-color-background)" }}
+                  sx={{ position: "absolute", top: 3, right: 1, minWidth: 18, height: 18, px: "5px", borderRadius: "2px", bgcolor: "#ff3b30", color: "#fff", fontSize: 11, fontWeight: 800, lineHeight: "18px", textAlign: "center", boxShadow: "0 0 0 2px var(--md-sys-color-background)" }}
                >
                   {list.length}
                </Box>

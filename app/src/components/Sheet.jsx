@@ -49,7 +49,7 @@ export default function Sheet({ open, onClose, children, label }) {
    };
 
    return (
-      <Drawer
+      <Drawer className="z-sheet"
          anchor="right"
          open={open}
          onClose={onClose}

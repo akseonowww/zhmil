@@ -19,17 +19,19 @@
          "source": "/app/dist/:path*",
          "destination": "/app/:path*",
          "permanent": false
-      }
-   ],
-   "rewrites": [
+      },
       {
          "source": "/cat",
-         "destination": "/lite/index.html"
+         "destination": "/app/cat",
+         "permanent": false
       },
       {
          "source": "/cat/:path*",
-         "destination": "/lite/index.html"
-      },
+         "destination": "/app/cat/:path*",
+         "permanent": false
+      }
+   ],
+   "rewrites": [
       {
          "source": "/app",
          "destination": "/app/index.html"

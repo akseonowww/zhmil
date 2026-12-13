@@ -112,7 +112,8 @@
       "link": {
         "name": "Telegram",
         "url": "https://t.me/zhmilGOOOOOL"
-      }
+      },
+      "credits": []
     },
     "avatar": "https://yt3.ggpht.com/Ngpwowsrdib8NeoDTV6vD3fTk8eb3chzLhYRFnKDFYCNONDOQZSfxbQrW1tzd2-H-06yUkc1=s800-c-k-c0x00ffffff-no-rj",
     "schedule": {
@@ -310,10 +311,10 @@
       "vote": true
     },
     "counts": {
-      "streams": 2467,
+      "streams": 2470,
       "titles": 556
     },
-    "updatedAt": "2026-12-11T11:48:56.930Z"
+    "updatedAt": "2026-12-13T05:33:13.711Z"
   },
   {
     "id": "2txt",
@@ -336,7 +337,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.934Z"
+    "updatedAt": "2026-12-13T05:33:13.714Z"
   },
   {
     "id": "dk",
@@ -359,7 +360,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.938Z"
+    "updatedAt": "2026-12-13T05:33:13.716Z"
   },
   {
     "id": "bratishkin",
@@ -394,7 +395,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.940Z"
+    "updatedAt": "2026-12-13T05:33:13.718Z"
   },
   {
     "id": "conway",
@@ -416,7 +417,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.944Z"
+    "updatedAt": "2026-12-13T05:33:13.719Z"
   },
   {
     "id": "deadp47",
@@ -452,7 +453,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.946Z"
+    "updatedAt": "2026-12-13T05:33:13.721Z"
   },
   {
     "id": "maizenberg",
@@ -487,7 +488,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.950Z"
+    "updatedAt": "2026-12-13T05:33:13.722Z"
   },
   {
     "id": "stas",
@@ -510,7 +511,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.954Z"
+    "updatedAt": "2026-12-13T05:33:13.724Z"
   },
   {
     "id": "shtefanov",
@@ -532,7 +533,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.962Z"
+    "updatedAt": "2026-12-13T05:33:13.725Z"
   },
   {
     "id": "itpedia",
@@ -554,7 +555,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.966Z"
+    "updatedAt": "2026-12-13T05:33:13.727Z"
   },
   {
     "id": "jesus",
@@ -595,7 +596,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.969Z"
+    "updatedAt": "2026-12-13T05:33:13.730Z"
   },
   {
     "id": "kuzma",
@@ -617,7 +618,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.972Z"
+    "updatedAt": "2026-12-13T05:33:13.732Z"
   },
   {
     "id": "khovansky",
@@ -653,7 +654,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.975Z"
+    "updatedAt": "2026-12-13T05:33:13.733Z"
   },
   {
     "id": "maddyson",
@@ -676,7 +677,7 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.977Z"
+    "updatedAt": "2026-12-13T05:33:13.735Z"
   },
   {
     "id": "bettervoice",
@@ -698,6 +699,6 @@
       "streams": 0,
       "titles": 0
     },
-    "updatedAt": "2026-12-11T11:48:56.980Z"
+    "updatedAt": "2026-12-13T05:33:13.737Z"
   }
 ]

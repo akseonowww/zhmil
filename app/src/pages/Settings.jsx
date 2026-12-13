@@ -12,20 +12,26 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Tooltip from "@mui/material/Tooltip";
 import { alpha } from "@mui/material/styles";
 import { Segmented, Switch, color, radius } from "../kit";
+import { PIP_WINDOW } from "../lib/pip.js";
 import { useStore, KEYS, setPref, updateStore } from "../lib/store.js";
 import { href } from "../lib/router.js";
 import { reducedMotion, setMotion } from "../lib/gsap.js";
-import { buildScheme, PALETTES, SEEDS, SHAPES, DEFAULT_PREFS, shapeOf } from "../lib/m3.js";
-import { RiCheckLine, RiPaletteLine, RiDatabase2Line, RiArrowRightSLine, RiArrowGoBackLine, RiLayoutGridLine } from "../lib/icons.js";
+import { buildScheme, PALETTES, SEEDS, DEFAULT_PREFS } from "../lib/m3.js";
+import { RiCheckLine, RiPaletteLine, RiDatabase2Line, RiArrowRightSLine, RiArrowGoBackLine, RiLayoutGridLine, RiFilmLine } from "../lib/icons.js";
 import { DEV, DevBadge, devMark } from "../lib/dev.js";
+import { watchingConfig } from "../lib/watching.js";
+import IntroEditor from "../components/IntroEditor.jsx";
 
 export default function Settings({ streamer }) {
    const prefs = useStore(KEYS.prefs);
    const p = { ...DEFAULT_PREFS, ...prefs };
+   if (!(prefs && prefs.paletteSet)) p.palette = DEFAULT_PREFS.palette;
    const [motion, setMotionState] = useState(() => !reducedMotion());
    const streamerColor = streamer.color || color.accent;
    const current = buildScheme(streamerColor, p);
    const custom = p.seed && !SEEDS.some((s) => s.hex === p.seed) ? p.seed : "";
+   const watching = watchingConfig(prefs);
+   const brand = String(streamer.site || streamer.name).toUpperCase();
 
    const reset = () => {
       updateStore(KEYS.prefs, () => ({}));
@@ -64,7 +70,7 @@ export default function Settings({ streamer }) {
             <Row label="Палитра" note="Как «стиль обоев» в Android" stacked>
                <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap" }}>
                   {PALETTES.map((x) => (
-                     <PaletteChip key={x.id} palette={x} seed={p.seed || streamerColor} selected={p.palette === x.id} onClick={() => setPref("palette", x.id)} />
+                     <PaletteChip key={x.id} palette={x} seed={p.seed || streamerColor} selected={p.palette === x.id} onClick={() => (setPref("palette", x.id), setPref("paletteSet", true))} />
                   ))}
                </Stack>
             </Row>
@@ -92,10 +98,6 @@ export default function Settings({ streamer }) {
                   ]}
                />
             </Row>
-
-            <Row label="Углы" note="Ровные — лёгкие скругления; Android 16 — круглые кнопки и мягкие углы">
-               <Segmented value={shapeOf(p.shape)} onChange={(value) => setPref("shape", value)} options={Object.entries(SHAPES).map(([value, s]) => ({ value, label: s.label }))} />
-            </Row>
          </Group>
 
          {/* ---------- Движение и видео ---------- */}
@@ -111,14 +113,34 @@ export default function Settings({ streamer }) {
             />
             <Toggle label="Слайдер листается сам" note="Главный слайдер каталога меняет фильм каждые 9 секунд" checked={p.slides !== false} onChange={(on) => setPref("slides", on)} />
             <Toggle label="Превью включается само" note="В открытой карточке через 5 секунд картинка сменяется видео без звука" checked={p.autoplay !== false} onChange={(on) => setPref("autoplay", on)} />
+            {PIP_WINDOW && (
+               <Toggle
+                  label="Поверх окон — отдельным окном"
+                  note="Кнопка «Поверх окон» (или P) открывает видео в окне поверх всех программ. Выключи — окно будет плавать внутри сайта"
+                  checked={p.pipWindow !== false}
+                  onChange={(on) => setPref("pipWindow", on)}
+               />
+            )}
+         </Group>
+
+         {/* ---------- Заставка перед видео ---------- */}
+         <Group title="Заставка" icon={<RiFilmLine size={20} />}>
             <Toggle label="Заставка перед просмотром" note="Логотип ЖМИЛЕВСКИЙ.РФ, источник и предупреждения — перед «Смотреть»" checked={p.intro !== false} onChange={(on) => setPref("intro", on)} />
             <Toggle label="Звук заставки" note="«Та-дам» под логотип — свой, синтезируется в браузере" checked={p.introSound !== false} onChange={(on) => setPref("introSound", on)} />
+            <Toggle
+               label="Слайд «Вы смотрите это на…»"
+               note="После логотипа: название сайта и блоки с цифрами — сколько записей, кино, аниме, игр. Настраивается ниже"
+               checked={watching.on}
+               onChange={(on) => setPref("watching", { ...watching, on })}
+            />
+            {watching.on && <IntroEditor config={watching} brand={brand} onChange={(next) => setPref("watching", next)} />}
          </Group>
 
          {/* ---------- Интерфейс ---------- */}
          <Group title="Интерфейс">
             <Toggle label="Прятать шапку при прокрутке" note="Вниз — шапка уезжает, вверх — возвращается" checked={p.hideHeader !== false} onChange={(on) => setPref("hideHeader", on)} />
             <Toggle label="Полоса прокрутки поверх сайта" note="Тонкая, как в Android; контент не сдвигается" checked={p.overlayScroll !== false} onChange={(on) => setPref("overlayScroll", on)} />
+            <Toggle label="Мягкая прокрутка" note="Колесом мыши страница доезжает плавно" checked={p.smoothScroll !== false} onChange={(on) => setPref("smoothScroll", on)} />
             <Row label="«Где смотрели» в карточке">
                <Segmented
                   value={p.details === "cards" ? "cards" : "table"}
@@ -137,6 +159,7 @@ export default function Settings({ streamer }) {
                <Group title={<>Для разработки<DevBadge /></>}>
                   <LinkRow href={href(streamer.id, "base")} icon={<RiDatabase2Line size={22} />} label="База — таблица каталога" note="Править данные и отправлять в Google Таблицу" />
                   <LinkRow href={href(streamer.id, "kit")} icon={<RiLayoutGridLine size={22} />} label="UI-кит" note="Все компоненты и цвета Material 3 на одной странице" />
+                  <LinkRow href={href(streamer.id, "decor")} icon={<RiPaletteLine size={22} />} label="Оформление из Telegram" note="Лого и узор из эмодзи, стикеров и гифок — жанрам, разделам, плейлистам, аукциону" />
                </Group>
             </Box>
          )}
@@ -211,10 +234,10 @@ function Preview({ roles }) {
             <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>
                <Box sx={{ width: 44, height: 44, borderRadius: radius.md, bgcolor: roles.tertiaryContainer, color: roles.onTertiaryContainer, display: "grid", placeItems: "center", fontWeight: 800 }}>Ж</Box>
                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Box sx={{ height: 10, width: "70%", borderRadius: 5, bgcolor: roles.onSurface, opacity: 0.85 }} />
-                  <Box sx={{ height: 8, width: "45%", borderRadius: 4, bgcolor: roles.onSurfaceVariant, opacity: 0.6, mt: 0.75 }} />
+                  <Box sx={{ height: 10, width: "70%", borderRadius: "2px", bgcolor: roles.onSurface, opacity: 0.85 }} />
+                  <Box sx={{ height: 8, width: "45%", borderRadius: "2px", bgcolor: roles.onSurfaceVariant, opacity: 0.6, mt: 0.75 }} />
                </Box>
-               <Box sx={{ width: 52, height: 32, borderRadius: 16, bgcolor: roles.primary, position: "relative", flex: "none" }}>
+               <Box sx={{ width: 52, height: 32, borderRadius: "2px", bgcolor: roles.primary, position: "relative", flex: "none" }}>
                   <Box sx={{ position: "absolute", right: 4, top: 4, width: 24, height: 24, borderRadius: "50%", bgcolor: roles.onPrimary }} />
                </Box>
             </Stack>

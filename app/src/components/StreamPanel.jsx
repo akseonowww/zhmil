@@ -14,7 +14,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useInlineVideo } from "./InlineShell.jsx";
-import MediaCard, { Kicker, SourceLine, CardActions } from "./MediaCard.jsx";
+import MediaCard, { SourceLine, CardActions } from "./MediaCard.jsx";
 import EditPiece from "./EditPiece.jsx";
 import { pieceSources } from "./TitlePanel.jsx";
 import { InlinePanel, ColoredTitle, radius, streamSummary } from "../kit";
@@ -22,7 +22,7 @@ import { useStore, KEYS } from "../lib/store.js";
 import { streamHref, navigate } from "../lib/router.js";
 import { usePlaylists } from "../lib/data.js";
 import StreamParts from "./StreamParts.jsx";
-import { formatDate, formatDuration, formatTime, parseTimestampLines } from "../lib/format.js";
+import { formatDate, formatTime, parseTimestampLines } from "../lib/format.js";
 
 export default function StreamPanel({ streamId, start: startAt = null, data, scope = "", streamer = null, onClose, onOpenTitle, bleed = true, hero = false }) {
    const theme = useTheme();
@@ -31,7 +31,7 @@ export default function StreamPanel({ streamId, start: startAt = null, data, sco
    if (!stream) return null;
    if (hero && !mobile) return <StreamView key={stream.id} stream={stream} startAt={startAt} data={data} scope={scope} streamer={streamer} mobile={false} hero onClose={onClose} onOpenTitle={onOpenTitle} />;
    return (
-      <InlinePanel
+      <InlinePanel className="z-stream-panel"
          openKey={stream.id}
          label={stream.shortTitle}
          sx={{
@@ -80,13 +80,12 @@ function StreamView({ stream, startAt, data, scope, mobile, hero = false, onClos
    };
 
    const tabs = [{ id: "about", label: "О стриме" }, ...(chapters.length ? [{ id: "chapters", label: "Таймкоды", badge: chapters.length }] : [])];
-   const meta = ["Запись стрима", stream.date && formatDate(stream.date), stream.duration > 0 && formatDuration(stream.duration)].filter(Boolean).join(" · ");
    const summary = streamSummary(stream, 80).text;
    const label = streamSummary(stream, 60).text;
 
    const about = (
       <Stack sx={{ gap: mobile ? 1.5 : 1.75, minHeight: 0 }}>
-         <Kicker edited={pieces.some((p) => p.w.edited)}>{meta}</Kicker>
+         {/* Строки «Запись стрима · дата · длина» над названием нет — дата и источник уже слева вверху */}
          <Typography data-anim data-keep component="h2" className="clamp-3" sx={{ fontSize: mobile ? 26 : 34, fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.01em", textShadow: "0 4px 30px rgba(0,0,0,.5)" }}>
             {summary || <ColoredTitle text={stream.shortTitle} />}
          </Typography>

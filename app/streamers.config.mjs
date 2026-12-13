@@ -15,6 +15,7 @@
  *      vk:       { owner: -170567511 }            записи VK Видео (нужен VK_TOKEN в .env)
  *      youtube:  { handle: "@Жмиль" }             видео канала (нужен YT_API_KEY в .env)
  *      telegram: { channel: "KB_Announcments" }   последние посты публичного канала (без ключа)
+ *                emojiSets: ["имя"]               ещё и наборы эмодзи/стикеров целиком для заставки (npm run emoji, нужен TG_TOKEN)
  *   links     — группы ссылок для главной и хедера. icon: yt, vk, vkp, kk, tg, tw, da, dp, ma, bo, rt, gd, ar
  *   vote      — блок «выборы» (необязательно)
  */

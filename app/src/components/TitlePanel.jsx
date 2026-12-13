@@ -22,20 +22,23 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { alpha, useTheme } from "@mui/material/styles";
 import { watchUrl } from "./VideoPlayer.jsx";
 import { useInlineVideo, squareButton } from "./InlineShell.jsx";
-import MediaCard, { SourceLine, ReactionsLine, CardActions, ScoreTile } from "./MediaCard.jsx";
+import MediaCard, { ReactionsLine, CardActions, ScoreTile } from "./MediaCard.jsx";
 import EditPiece from "./EditPiece.jsx";
 import EndCard from "./EndCard.jsx";
 import { saveEdit } from "../lib/edits.js";
-import { Rating, StreamerAvatar, ColoredTitle, InlinePanel, LinkIcon, BrandIcon, color } from "../kit";
+import { Rating, StreamerAvatar, ColoredTitle, FocusTitle, InlinePanel, LinkIcon, BrandIcon, StarRating, ZhLogo, color } from "../kit";
 import Sheet from "../lib/sheet.js";
 import { useJson, watchedSeasons, heroImage } from "../lib/data.js";
 import { useReactionIndex, reactionsFor, sampleHref } from "../lib/reactions.js";
-import { useStore, KEYS, toggleSeen, setPref } from "../lib/store.js";
+import { useStore, KEYS, toggleSeen, setPref, setStatus } from "../lib/store.js";
+import { DEV } from "../lib/dev.js";
 import { introInfo, hasTimecodes, mainSourceOf } from "../lib/intro.js";
 import { TYPE_LABELS, isSeriesType, formatDate, formatDuration, formatTime, toSeconds, plural, count } from "../lib/format.js";
 import { streamHref, titleHref, franchiseHref, navigate } from "../lib/router.js";
+import CatLinks from "../lib/links.js";
+import TitleParser from "../lib/parser.js";
 import { gsap, useGSAP, reducedMotion } from "../lib/gsap.js";
-import { RiCloseLine, RiStarFill, RiCheckLine, RiExternalLinkLine, RiPlayFill, RiPencilLine, RiTableLine, RiLayoutGridLine, RiArrowLeftLine, RiArrowRightSLine, RiStackLine } from "../lib/icons.js";
+import { RiCloseLine, RiStarFill, RiCheckLine, RiExternalLinkLine, RiPlayFill, RiPencilLine, RiTableLine, RiLayoutGridLine, RiArrowLeftLine, RiArrowRightSLine, RiStackLine, RiArrowDownSLine, RiBookmarkLine, RiBookmarkFill, RiShareLine } from "../lib/icons.js";
 
 // initialEpisode — серия из адреса ({ season, episode } или { part } у игр); onEpisode — выбрали другую (для адреса)
 // hero — карточка на месте главного слайдера; autoPlay — открыли кнопкой «Смотреть»: сразу заставка и видео
@@ -64,7 +67,7 @@ export default function TitlePanel({ titleKey, data, cat = null, streamer, strea
    if (hero && !mobile) return view;
 
    return (
-      <InlinePanel
+      <InlinePanel className="z-title-panel"
          openKey={title.key}
          label={title.title}
          sx={{
@@ -104,6 +107,7 @@ function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPl
    const root = useRef(null);
    const [tab, setTab] = useState("about");
    const [reactionsOpen, setReactionsOpen] = useState(false);
+   const [seasonsOpen, setSeasonsOpen] = useState(false);
    const [editing, setEditing] = useState(false);
    const { data: kp } = useJson(title.kp ? `kp/${title.kp}.json` : null);
    const positions = useStore(KEYS.watch);
@@ -130,7 +134,7 @@ function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPl
    const firstEp = firstEpisode(seasons) || (title.watch[0] && { stream: title.watch[0].stream, time: title.watch[0].start || 0 });
    const firstPiece = firstEp ? pieceFor(firstEp.stream, firstEp.episode) : null;
    const first = firstEp && { stream: firstEp.stream, start: firstEp.time ? toSeconds(firstEp.time) : null, end: (firstPiece && firstPiece.end) || null, episode: firstEp.episode || null, intro: introFor(firstPiece) };
-   const v = useInlineVideo({ root, first, positions, mobile });
+   const v = useInlineVideo({ root, first, positions, mobile, hero });
 
    // Серия из сетки, полосы серий или «Деталей»: заставка (если есть таймкоды) и видео со звуком, вкладка — «Обзор»
    const play = (stream, start = null, episode = null, fromAddress = false) => {
@@ -171,11 +175,14 @@ function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPl
            : formatDate(v.video.stream.date)
       : "";
 
+   // Вкладки — по центру: «О фильме» и «Детали» (серии — строкой «Сезоны» внизу описания, окно со списком)
    const tabs = [
       { id: "about", label: ABOUT_LABELS[title.type] || "О фильме" },
-      ...(series && seasons.length ? [{ id: "seasons", label: "Серии", badge: stats.total > 1 ? `${stats.watched}/${stats.total}` : null }] : []),
       { id: "details", label: "Детали", badge: title.watch.length > 1 ? title.watch.length : null },
    ];
+   const statuses = useStore(KEYS.status);
+   const statusKey = "title:" + title.key;
+   const [viewingsOpen, setViewingsOpen] = useState(false);
    const editPieces = title.watch.map((w) => ({ w, title }));
    const editIndex = Math.max(0, active ? title.watch.indexOf(active) : 0);
 
@@ -217,8 +224,52 @@ function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPl
          onPlay={play}
          onEdit={title.watch.length ? () => setEditing({ index: editIndex }) : null}
          seen={seen[title.key]}
+         seasonsOpen={seasonsOpen}
+         setSeasonsOpen={setSeasonsOpen}
       />
    );
+
+   // Части записи, которая играет: «0:00 Подкаст», «1:12:05 х/ф Казино» — списком слева вверху на весь экран
+   const playing = v.video ? v.video.stream : null;
+   const chapters = useMemo(() => {
+      if (!playing) return [];
+      return CatLinks.streamParts(playing, { Parser: TitleParser, titles: (data && data.titlesByStream.get(playing.id)) || [], playlists: [], chapters: [], tagRules: [], cleanTitle: () => playing.shortTitle || playing.title }).filter((p) => p.time !== null);
+   }, [playing, data]);
+   const fullChapters = playing
+      ? {
+           source: mainSourceOf(playing, streamer),
+           date: playing.date ? watchDate(playing.date) : "",
+           items: chapters.map((p) => ({ time: p.time, label: p.label, mine: Boolean(p.title && p.title.key === title.key), onClick: () => v.startVideo(playing, p.time, null, { sound: true }) })),
+        }
+      : null;
+
+   // Поделиться моментом: ссылка на запись с текущей секундой (или просто на тайтл, если видео не играет)
+   const shareMoment = () => {
+      const at = v.video && !v.muted ? Math.floor(v.time()) : null;
+      const url = v.video && at ? window.location.origin + streamHref(streamer.id, v.video.stream.id, at) : window.location.href;
+      if (navigator.share) navigator.share({ title: title.title, url }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+   };
+
+   // На весь экран, рядом с ✕: в «Буду смотреть», поделиться, править
+   const bookmarked = statuses[statusKey] === "watchlist";
+   const fullActions = [
+      { label: bookmarked ? "Убрать из «Буду смотреть»" : "Буду смотреть", icon: bookmarked ? <RiBookmarkFill size={24} /> : <RiBookmarkLine size={24} />, active: bookmarked, onClick: () => setStatus(statusKey, bookmarked ? null : "watchlist") },
+      { label: "Поделиться этим моментом", icon: <RiShareLine size={24} />, onClick: shareMoment },
+      ...(title.watch.length
+         ? [
+              {
+                 label: "Править",
+                 icon: <RiPencilLine size={24} />,
+                 // Окно правки — поверх страницы, а не полного экрана: сначала выходим из него
+                 onClick: () => {
+                    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+                    setEditing({ index: editIndex });
+                 },
+              },
+           ]
+         : []),
+   ];
 
    const other =
       tab === "seasons" ? (
@@ -240,7 +291,21 @@ function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPl
          onClose={onClose}
          slider={slider}
          onEdit={title.watch.length ? () => setEditing({ index: editIndex }) : null}
+         corner={!mobile && active ? <WatchCorner title={title} piece={active} streamer={streamer} onOpen={() => setViewingsOpen(true)} /> : null}
+         afterTabs={
+            DEV && active && title.watch.length ? (
+               <Stack direction="row" sx={{ alignItems: "center", gap: 0.75, height: 36, px: 1.25, bgcolor: alpha("#000", 0.45), backdropFilter: "blur(10px)", borderRadius: "2px" }} title={`Оценка ${streamer.name}: поставь — правка попадёт в список правок`}>
+                  <ZhLogo size={12} />
+                  <StarRating value={myRating} onChange={rate} size={16} />
+               </Stack>
+            ) : null
+         }
+         bottom={
+            !mobile && series && seasons.length > 0 ? <SeasonLine seasons={seasons} stats={stats} current={v.video && v.video.episode} onOpen={() => setSeasonsOpen(true)} /> : null
+         }
          full={{
+            actions: fullActions,
+            chapters: fullChapters,
             poster: title.poster,
             logo: (kp && kp.logo) || title.logo,
             title: title.title,
@@ -257,7 +322,18 @@ function TitleView({ title, data, cat, streamer, streamers, mobile, hero, autoPl
             v.ended && endPiece ? <EndCard title={title} piece={{ ...endPiece, end: v.time() }} data={data} mobile={mobile} onContinue={v.continueStream} onClose={v.closeEnd} onOpen={openOther} /> : null
          }
       >
-         <ReactionsDialog open={reactionsOpen} onClose={() => setReactionsOpen(false)} title={title} reactions={reactions} />
+         <ReactionsDialog open={reactionsOpen} onClose={() => setReactionsOpen(false)} title={title} reactions={reactions} logo={(kp && kp.logo) || title.logo} />
+         <ViewingsDialog
+            open={viewingsOpen}
+            onClose={() => setViewingsOpen(false)}
+            title={title}
+            streamer={streamer}
+            current={active}
+            onPlay={(w) => {
+               setViewingsOpen(false);
+               play(w.stream, w.start || null);
+            }}
+         />
          {editing && <EditPiece open onClose={() => setEditing(false)} pieces={editPieces} index={editing.index} streamer={streamer} now={v.video ? v.time : null} />}
       </MediaCard>
    );
@@ -268,9 +344,8 @@ const ABOUT_LABELS = { film: "О фильме", cartoon: "О мультфиль�
 
 // ---------------- «О фильме» ----------------
 
-function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, canPlay, active, franchise, others, onReactions, onPlay, onEdit, seen }) {
+function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, canPlay, active, franchise, others, onReactions, onPlay, onEdit, seen, seasonsOpen, setSeasonsOpen }) {
    const [logoFailed, setLogoFailed] = useState(false);
-   const [seasonsOpen, setSeasonsOpen] = useState(false);
    // Логотип с Кинопоиска; не загрузился — обычное название
    const logo = !logoFailed && ((kp && kp.logo) || title.logo);
    const description = (kp && (kp.shortDescription || kp.slogan)) || title.slogan;
@@ -291,6 +366,7 @@ function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, ca
                   {title.title}
                </Typography>
             )}
+            {/* Оценка стримера под логотипом — ставится только в разработке; на сайте она в плашке «Ж» у кнопок */}
          </Box>
 
          <Stack data-anim direction="row" sx={{ flexWrap: "wrap", alignItems: "center", gap: 1, color: alpha("#fff", 0.75), fontSize: mobile ? 14 : 16 }}>
@@ -304,7 +380,7 @@ function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, ca
             )} */}
             {edited && (
                <Tooltip title="Есть правка, ещё не отправленная в Google Таблицу">
-                  <Box component="span" sx={{ fontSize: 11, px: 0.75, py: 0.25, borderRadius: "3px", bgcolor: alpha("#ffb020", 0.18), color: "#ffc24d", letterSpacing: "0.04em", textTransform: "uppercase", fontWeight: 700 }}>
+                  <Box component="span" sx={{ fontSize: 11, px: 0.75, py: 0.25, borderRadius: "2px", bgcolor: alpha("#ffb020", 0.18), color: "#ffc24d", letterSpacing: "0.04em", textTransform: "uppercase", fontWeight: 700 }}>
                      правка
                   </Box>
                </Tooltip>
@@ -322,14 +398,6 @@ function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, ca
             </Typography>
          )}
 
-         {/* Серии — одной строкой; нажал — окно: сезоны с процентом просмотра → серии */}
-         {series && seasons.length > 0 ? (
-            <SeasonLine seasons={seasons} stats={stats} current={v.video && v.video.episode} onOpen={() => setSeasonsOpen(true)} />
-         ) : title.watch.length > 1 ? (
-            <Viewings title={title} current={v.video} onPlay={onPlay} />
-         ) : null}
-
-         <SourceLine sources={active ? pieceSources(active, streamer) : []} />
          <ReactionsLine reactions={others} onAll={onReactions} hrefOf={(r) => (r.sample ? sampleHref(r, title) : titleHref(r.streamer.id, title))} max={3} />
 
          <Box sx={{ pt: mobile ? 0.5 : 1 }}>
@@ -351,11 +419,18 @@ function TitleAbout({ title, kp, streamer, seasons, series, stats, mobile, v, ca
                }
             />
          </Box>
+         {/* Сезоны: на компьютере — по центру внизу карточки (MediaCard bottom), на телефоне — здесь, под кнопками */}
+         {series && seasons.length > 0 ? (
+            mobile && <SeasonLine seasons={seasons} stats={stats} current={v.video && v.video.episode} onOpen={() => setSeasonsOpen(true)} />
+         ) : title.watch.length > 1 ? (
+            <Viewings title={title} current={v.video} onPlay={onPlay} />
+         ) : null}
          {series && seasons.length > 0 && (
             <SeasonsDialog
                open={seasonsOpen}
                onClose={() => setSeasonsOpen(false)}
                title={title}
+               logo={logo}
                seasons={seasons}
                seen={seen}
                current={v.video && v.video.episode}
@@ -376,8 +451,8 @@ const pct = (part, total) => (total > 0 ? Math.round((part / total) * 100) : 0);
 // Тонкая полоска процента
 function Bar({ value, width = 64, sx }) {
    return (
-      <Box sx={{ position: "relative", width, height: 4, borderRadius: 2, bgcolor: alpha("#fff", 0.14), overflow: "hidden", flex: "none", ...sx }}>
-         <Box sx={{ position: "absolute", inset: 0, width: `${Math.max(0, Math.min(100, value))}%`, bgcolor: value >= 100 ? "#3BB33B" : "primary.main", borderRadius: 2 }} />
+      <Box sx={{ position: "relative", width, height: 4, borderRadius: "2px", bgcolor: alpha("#fff", 0.14), overflow: "hidden", flex: "none", ...sx }}>
+         <Box sx={{ position: "absolute", inset: 0, width: `${Math.max(0, Math.min(100, value))}%`, bgcolor: value >= 100 ? "#3BB33B" : "primary.main", borderRadius: "2px" }} />
       </Box>
    );
 }
@@ -440,8 +515,9 @@ function SeasonLine({ seasons, stats, current, onOpen }) {
  * нажал сезон — его серии сеткой: смотрели — светлые и играют, играет сейчас — цветная, отмеченные тобой — с галочкой.
  * Один сезон — сразу серии.
  */
-function SeasonsDialog({ open, onClose, title, seasons, seen = [], current, startSeason, mobile, onPlay }) {
+function SeasonsDialog({ open, onClose, title, logo, seasons, seen = [], current, startSeason, mobile, onPlay }) {
    const single = seasons.length === 1;
+   const [logoFailed, setLogoFailed] = useState(false);
    const [number, setNumber] = useState(null);
    useEffect(() => {
       if (open) setNumber(single ? seasons[0].number : startSeason && seasons.some((s) => s.number === startSeason) ? startSeason : null);
@@ -458,7 +534,7 @@ function SeasonsDialog({ open, onClose, title, seasons, seen = [], current, star
          fullWidth
          maxWidth="sm"
          fullScreen={mobile}
-         slotProps={{ paper: { sx: { bgcolor: color.elevated, backgroundImage: "none", border: mobile ? 0 : `1px solid ${alpha("#fff", 0.08)}`, borderRadius: mobile ? 0 : "var(--r-xl)", maxHeight: mobile ? "none" : "80vh" } } }}
+         slotProps={{ paper: { sx: { bgcolor: color.elevated, backgroundImage: "none", border: mobile ? 0 : `1px solid ${alpha("#fff", 0.08)}`, borderRadius: mobile ? 0 : "var(--r-xl)", height: mobile ? "100%" : "min(80vh, 680px)", maxHeight: mobile ? "none" : "80vh" } } }}
       >
          <Stack direction="row" sx={{ alignItems: "center", gap: 1, px: 1.5, pt: 1.5, pb: 1, flex: "none" }}>
             {season && !single && (
@@ -466,12 +542,15 @@ function SeasonsDialog({ open, onClose, title, seasons, seen = [], current, star
                   <RiArrowLeftLine size={22} />
                </IconButton>
             )}
+            {logo && !logoFailed && (
+               <Box component="img" src={logo} alt={title.title} referrerPolicy="no-referrer" onError={() => setLogoFailed(true)} sx={{ display: "block", flex: "none", maxWidth: 140, maxHeight: 40, objectFit: "contain", ml: season && !single ? 0 : 1 }} />
+            )}
             <Box sx={{ flex: 1, minWidth: 0, pl: season && !single ? 0 : 1 }}>
                <Typography sx={{ fontWeight: 700, fontSize: 18, lineHeight: 1.2 }} className="clamp-1">
                   {season ? `${season.number} сезон` : "Сезоны"}
                </Typography>
                <Typography sx={{ color: "text.secondary", fontSize: 13 }} className="clamp-1">
-                  {title.title}
+                  {logo && !logoFailed ? "" : title.title}
                   {season ? ` · смотрели ${season.watched} из ${season.total} · ${pct(season.watched, season.total)}%` : ` · ${count(seasons.length, "сезон", "сезона", "сезонов")}`}
                </Typography>
             </Box>
@@ -519,45 +598,51 @@ function SeasonsDialog({ open, onClose, title, seasons, seen = [], current, star
                   })}
                </Stack>
             ) : (
-               <Box sx={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${mobile ? 56 : 64}px, 1fr))`, gap: 1, pt: 0.5 }}>
+               <Stack sx={{ gap: 0.25, pt: 0.5 }}>
                   {season.episodes.map((ep) => {
                      const playing = current && current.season === season.number && current.number === ep.number;
                      const can = Boolean(ep.stream);
                      const isSeen = seenSet.has(`${season.number}:${ep.number}`);
                      return (
-                        <Tooltip key={ep.number} title={[`${ep.number} серия`, ep.name && `«${ep.name}»`, can ? (ep.stream.date ? `смотрели ${formatDate(ep.stream.date, { short: true })}` : "смотрели") : "на стримах не смотрели"].filter(Boolean).join(" · ")} disableInteractive>
-                           <span>
-                              <ButtonBase
-                                 disabled={!can}
-                                 onClick={() => onPlay(ep.stream, ep.time ? toSeconds(ep.time) : null, { season: season.number, number: ep.number })}
-                                 sx={{
-                                    position: "relative",
-                                    width: 1,
-                                    aspectRatio: "1",
-                                    borderRadius: "var(--r-sm)",
-                                    fontSize: 18,
-                                    fontWeight: 700,
-                                    fontVariantNumeric: "tabular-nums",
-                                    color: playing ? "primary.contrastText" : can ? "#fff" : alpha("#fff", 0.25),
-                                    bgcolor: playing ? "primary.main" : can ? alpha("#fff", 0.12) : "transparent",
-                                    border: "1px solid",
-                                    borderColor: playing ? "primary.main" : can ? "transparent" : alpha("#fff", 0.08),
-                                    transition: "background-color .15s, transform .15s",
-                                    "&:hover": { bgcolor: "primary.main", color: "primary.contrastText", transform: "translateY(-1px)" },
-                                 }}
-                              >
-                                 {ep.number}
-                                 {isSeen && !playing && (
-                                    <Box sx={{ position: "absolute", top: 3, right: 4, display: "flex", color: "#3BB33B" }}>
-                                       <RiCheckLine size={14} />
-                                    </Box>
-                                 )}
-                              </ButtonBase>
-                           </span>
-                        </Tooltip>
+                        <ButtonBase
+                           key={ep.number}
+                           disabled={!can}
+                           onClick={() => onPlay(ep.stream, ep.time ? toSeconds(ep.time) : null, { season: season.number, number: ep.number })}
+                           sx={{
+                              justifyContent: "flex-start",
+                              gap: 1.5,
+                              px: 1.25,
+                              py: 1,
+                              textAlign: "left",
+                              borderRadius: "var(--r-sm)",
+                              color: can ? "#fff" : alpha("#fff", 0.35),
+                              bgcolor: playing ? alpha("#fff", 0.1) : "transparent",
+                              boxShadow: playing ? "inset 2px 0 0 var(--md-sys-color-primary)" : "none",
+                              "&:hover": { bgcolor: alpha("#fff", 0.08) },
+                           }}
+                        >
+                           <Box component="span" sx={{ width: 32, flex: "none", textAlign: "right", fontSize: 15, fontWeight: 700, fontVariantNumeric: "tabular-nums", color: playing ? "primary.light" : "inherit" }}>
+                              {ep.number}
+                           </Box>
+                           <Box sx={{ flex: 1, minWidth: 0 }}>
+                              <Typography className="clamp-1" sx={{ fontSize: 15, fontWeight: 600, color: "inherit" }}>
+                                 {ep.name || `${ep.number} серия`}
+                              </Typography>
+                              <Typography sx={{ fontSize: 12.5, color: alpha("#fff", can ? 0.55 : 0.3) }}>
+                                 {can ? (ep.stream.date ? `смотрели ${formatDate(ep.stream.date, { short: true })}` : "смотрели") : "на стримах не смотрели"}
+                                 {playing && " · играет"}
+                              </Typography>
+                           </Box>
+                           {isSeen && (
+                              <Box component="span" sx={{ display: "flex", color: "#3BB33B" }} title="Ты отметил">
+                                 <RiCheckLine size={18} />
+                              </Box>
+                           )}
+                           {can && <RiPlayFill size={18} style={{ flex: "none", opacity: 0.6 }} />}
+                        </ButtonBase>
                      );
                   })}
-               </Box>
+               </Stack>
             )}
          </Box>
       </Dialog>
@@ -592,12 +677,106 @@ function Viewings({ title, current, onPlay }) {
    );
 }
 
+// ---------------- слева вверху: где и когда смотрели ----------------
+
+const MONTHS_OF = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+// «2026-11-25» → «2026 год - 25 ноября»
+export function watchDate(iso) {
+   const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+   return m ? `${m[1]} год - ${Number(m[3])} ${MONTHS_OF[Number(m[2]) - 1]}` : "";
+}
+
+// «[VK] @karelian_balsam - 2026 (2) ▾   2026 год - 25 ноября»: источник куска, год, сколько раз смотрели; нажал — все просмотры
+function WatchCorner({ title, piece, streamer, onOpen }) {
+   const source = mainSourceOf(piece.stream, streamer);
+   const year = String(piece.stream.date || "").slice(0, 4);
+   const times = new Set(title.watch.map((w) => w.stream.id)).size;
+   return (
+      <Stack direction="row" sx={{ alignItems: "center", gap: 1.5, minWidth: 0 }}>
+         <ButtonBase
+            onClick={onOpen}
+            aria-haspopup="dialog"
+            title="Где и когда смотрели — выбрать другой просмотр"
+            sx={{ flex: "none", height: 32, pl: 0.75, pr: 0.5, gap: 0.75, borderRadius: "var(--r-xs)", color: "#fff", fontSize: 13, fontWeight: 600, bgcolor: alpha("#000", 0.45), backdropFilter: "blur(10px)", border: `1px solid ${alpha("#fff", 0.12)}`, "&:hover": { bgcolor: alpha("#000", 0.7) } }}
+         >
+            <LinkIcon icon={source.icon} size={18} mono />
+            <span>
+               {source.who ? "@" + String(source.who).replace(/^@/, "") : source.name}
+               {year && ` - ${year}`}
+               {times > 1 && (
+                  <Box component="span" sx={{ color: alpha("#fff", 0.6) }}>
+                     {" "}
+                     ({times})
+                  </Box>
+               )}
+            </span>
+            <RiArrowDownSLine size={18} />
+         </ButtonBase>
+         {piece.stream.date && (
+            <Typography sx={{ fontSize: 13, fontWeight: 600, color: alpha("#fff", 0.75), textShadow: "0 1px 8px rgba(0,0,0,.6)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>
+               {watchDate(piece.stream.date)}
+            </Typography>
+         )}
+      </Stack>
+   );
+}
+
+// Все просмотры тайтла: площадка и канал, дата, запись стрима (кусок с фильмом — цветом темы); нажал — включить этот
+function ViewingsDialog({ open, onClose, title, streamer, current, onPlay }) {
+   const list = title.watch.slice().sort((a, b) => String(b.stream.date || "").localeCompare(String(a.stream.date || "")));
+   return (
+      <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" slotProps={{ paper: { sx: { bgcolor: color.elevated, border: `1px solid ${alpha("#fff", 0.08)}`, borderRadius: "var(--r-xl)" } } }}>
+         <Stack direction="row" sx={{ alignItems: "center", px: 2.5, pt: 2, pb: 1 }}>
+            <Typography sx={{ flex: 1, fontWeight: 700, fontSize: 18 }}>
+               {title.title} — {count(new Set(title.watch.map((w) => w.stream.id)).size, "просмотр", "просмотра", "просмотров")}
+            </Typography>
+            <IconButton aria-label="Закрыть" onClick={onClose} sx={{ borderRadius: "var(--r-sm)" }}>
+               <RiCloseLine size={22} />
+            </IconButton>
+         </Stack>
+         <Stack sx={{ px: 1.5, pb: 2, gap: 0.5 }}>
+            {list.map((w, i) => {
+               const source = mainSourceOf(w.stream, streamer);
+               const on = current && current.stream.id === w.stream.id && (current.start || 0) === (w.start || 0);
+               return (
+                  <ButtonBase
+                     key={w.stream.id + ":" + i}
+                     onClick={() => onPlay(w)}
+                     sx={{ display: "grid", gridTemplateColumns: "auto minmax(0, 1fr)", gap: 1.25, alignItems: "start", textAlign: "left", p: 1, borderRadius: "var(--r-sm)", bgcolor: on ? alpha("#fff", 0.08) : "transparent", border: `1px solid ${on ? "var(--md-sys-color-primary)" : "transparent"}`, "&:hover": { bgcolor: alpha("#fff", 0.06) } }}
+                  >
+                     <LinkIcon icon={source.icon} size={28} />
+                     <Box sx={{ minWidth: 0 }}>
+                        <Typography sx={{ fontSize: 13, color: alpha("#fff", 0.6), fontWeight: 600 }}>
+                           {[source.who ? "@" + String(source.who).replace(/^@/, "") : source.name, watchDate(w.stream.date), segmentLabel(w)].filter(Boolean).join(" · ")}
+                        </Typography>
+                        <Typography sx={{ fontSize: 14.5, lineHeight: 1.35, mt: 0.25 }}>
+                           <FocusTitle text={w.stream.shortTitle || w.stream.title || ""} name={title.title} />
+                        </Typography>
+                     </Box>
+                  </ButtonBase>
+               );
+            })}
+         </Stack>
+      </Dialog>
+   );
+}
+
 // Кто реагировал: аватарка — ник, под ним год, сколько посмотрено и оценка. Ссылка — каталог стримера с этим тайтлом
-function ReactionsDialog({ open, onClose, title, reactions }) {
+function ReactionsDialog({ open, onClose, title, reactions, logo }) {
+   const [logoFailed, setLogoFailed] = useState(false);
    return (
       <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs" slotProps={{ paper: { sx: { bgcolor: color.elevated, border: `1px solid ${alpha("#fff", 0.08)}`, borderRadius: "var(--r-xl)" } } }}>
          <Stack direction="row" sx={{ alignItems: "center", px: 2.5, pt: 2, pb: 1 }}>
-            <Typography sx={{ flex: 1, fontWeight: 600, fontSize: 18 }}>Реакции · {title.title}</Typography>
+            <Stack direction="row" sx={{ flex: 1, minWidth: 0, alignItems: "center", gap: 1.25 }}>
+               <Typography sx={{ fontWeight: 600, fontSize: 18, flex: "none" }}>Реакции ·</Typography>
+               {logo && !logoFailed ? (
+                  <Box component="img" src={logo} alt={title.title} referrerPolicy="no-referrer" onError={() => setLogoFailed(true)} sx={{ display: "block", minWidth: 0, maxWidth: 200, maxHeight: 32, objectFit: "contain", objectPosition: "left" }} />
+               ) : (
+                  <Typography className="clamp-1" sx={{ fontWeight: 600, fontSize: 18 }}>
+                     {title.title}
+                  </Typography>
+               )}
+            </Stack>
             <IconButton aria-label="Закрыть" onClick={onClose}>
                <RiCloseLine size={22} />
             </IconButton>
@@ -616,7 +795,7 @@ function ReactionsDialog({ open, onClose, title, reactions }) {
                >
                   <StreamerAvatar streamer={r.streamer} size={48} />
                   <Box sx={{ minWidth: 0, flex: 1 }}>
-                     <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
+                     <Typography sx={{ fontWeight: 700, fontSize: 16, color: "#fff" }}>
                         {r.streamer.handle || r.streamer.name}
                         {r.sample && (
                            <Box component="span" sx={{ ml: 1, fontSize: 11, fontWeight: 600, color: "text.secondary", textTransform: "uppercase", letterSpacing: "0.06em" }}>
@@ -624,8 +803,8 @@ function ReactionsDialog({ open, onClose, title, reactions }) {
                            </Box>
                         )}
                      </Typography>
-                     <Typography sx={{ color: "text.secondary", fontSize: 13 }}>
-                        {[r.year, r.percent != null && `посмотрено ${r.percent}%`, count(r.streams, "запись", "записи", "записей")].filter(Boolean).join(" · ")}
+                     <Typography sx={{ color: alpha("#fff", 0.7), fontSize: 13 }}>
+                        {[r.year, count(r.streams, "запись", "записи", "записей")].filter(Boolean).join(" · ")}
                      </Typography>
                   </Box>
                   {r.rating != null && (
@@ -803,7 +982,7 @@ function DetailsPanel({ title, kp, streamer, onPlay, onEdit, mobile }) {
         };
    return (
       <Stack direction={mobile ? "column" : "row"} sx={{ gap: mobile ? 3 : { md: 4, lg: 6 }, ...(mobile ? {} : { flex: 1, minHeight: 0 }) }}>
-         <Box sx={{ flex: mobile ? "none" : "0 1 460px", minWidth: 0, ...scroll, ...(mobile ? {} : { pr: 1.5, pb: 4, maskImage: "linear-gradient(180deg, #000 calc(100% - 40px), transparent)" }) }}>
+         <Box sx={{ flex: mobile ? "none" : "1 1 0", minWidth: 0, ...scroll, ...(mobile ? {} : { pr: 1.5, pb: 4, maskImage: "linear-gradient(180deg, #000 calc(100% - 40px), transparent)" }) }}>
             <Typography data-anim sx={{ fontSize: { xs: 26, md: 32 }, fontWeight: 700, lineHeight: 1.1, mb: 1.5 }}>
                {title.title}
             </Typography>
@@ -832,7 +1011,7 @@ function DetailsPanel({ title, kp, streamer, onPlay, onEdit, mobile }) {
             </Stack>
          </Box>
 
-         <Box sx={{ flex: 1, minWidth: 0, ...(mobile ? {} : { minHeight: 0, display: "flex", flexDirection: "column" }) }}>
+         <Box sx={{ flex: mobile ? "none" : "1 1 0", minWidth: 0, ...(mobile ? {} : { minHeight: 0, display: "flex", flexDirection: "column" }) }}>
             <Stack data-anim direction="row" sx={{ alignItems: "center", gap: 1, mb: 1.5, flex: "none" }}>
                <Typography sx={{ fontSize: 20, fontWeight: 700, flex: 1 }}>
                   Смотрели на {title.watch.length > 1 ? count(title.watch.length, "стриме", "стримах", "стримах") : "стриме"}
@@ -908,10 +1087,7 @@ function WatchTable({ title, streamer, onPlay, onEdit, mobile, fill = false }) {
                      Запись
                   </Box>
                   <Box component="th" sx={head}>
-                     Серии
-                  </Box>
-                  <Box component="th" sx={head}>
-                     С — По
+                     {isSeriesType(title.type) ? "Серии · время" : "С — По"}
                   </Box>
                   <Box component="th" sx={head}>
                      Источники
@@ -927,24 +1103,25 @@ function WatchTable({ title, streamer, onPlay, onEdit, mobile, fill = false }) {
                            <RiPlayFill size={16} />
                         </IconButton>
                      </Box>
-                     <Box component="td" sx={{ ...cell, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", color: alpha("#fff", 0.8) }}>
-                        {formatDate(w.stream.date, { short: true })}
+                     {/* Дата в две строки: «2025» / «02-25» */}
+                     <Box component="td" sx={{ ...cell, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", lineHeight: 1.25 }}>
+                        <Box sx={{ color: alpha("#fff", 0.9) }}>{String(w.stream.date || "").slice(0, 4) || "—"}</Box>
+                        <Box sx={{ color: alpha("#fff", 0.55) }}>{String(w.stream.date || "").slice(5, 10)}</Box>
                      </Box>
                      <Box component="td" sx={{ ...cell, minWidth: 220 }}>
                         <Box component="a" href={streamHref(w.stream.streamer || streamer.id, w.stream.id)} sx={{ color: "#fff", textDecoration: "none", fontWeight: 600, "&:hover": { textDecoration: "underline" } }}>
-                           <ColoredTitle text={w.stream.shortTitle} />
+                           <FocusTitle text={w.stream.shortTitle} name={title.title} />
                         </Box>
                         {w.edited && (
-                           <Box component="span" sx={{ ml: 0.75, fontSize: 11, px: 0.5, borderRadius: "3px", bgcolor: alpha("#ffb020", 0.18), color: "#ffc24d" }}>
+                           <Box component="span" sx={{ ml: 0.75, fontSize: 11, px: 0.5, borderRadius: "2px", bgcolor: alpha("#ffb020", 0.18), color: "#ffc24d" }}>
                               правка
                            </Box>
                         )}
                      </Box>
-                     <Box component="td" sx={{ ...cell, whiteSpace: "nowrap", color: alpha("#fff", 0.8) }}>
-                        {w.episodes.length ? Sheet.formatEpisodes(w.season, w.episodes) : "—"}
-                     </Box>
-                     <Box component="td" sx={{ ...cell, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", color: alpha("#fff", 0.8) }}>
-                        {segmentLabel(w) || formatDuration(w.stream.duration) || "—"}
+                     {/* Серии и время — в две строки: «5: 34-39» / «12 ч 34 мин» */}
+                     <Box component="td" sx={{ ...cell, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", lineHeight: 1.25 }}>
+                        {w.episodes.length > 0 && <Box sx={{ color: alpha("#fff", 0.9) }}>{Sheet.formatEpisodes(w.season, w.episodes)}</Box>}
+                        <Box sx={{ color: alpha("#fff", w.episodes.length ? 0.55 : 0.8) }}>{segmentLabel(w) || formatDuration(w.stream.duration) || "—"}</Box>
                      </Box>
                      <Box component="td" sx={cell}>
                         <Stack direction="row" sx={{ gap: 0.5, flexWrap: "wrap" }}>
@@ -995,7 +1172,7 @@ function WatchCards({ title, streamer, onPlay }) {
                      </Box>
                   </Box>
                   <Typography sx={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3, mt: 1 }} className="clamp-2">
-                     <ColoredTitle text={w.stream.shortTitle} />
+                     <FocusTitle text={w.stream.shortTitle} name={title.title} />
                   </Typography>
                   <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 0.5 }}>{[formatDate(w.stream.date), episodesLabel(w)].filter(Boolean).join(" · ")}</Typography>
                </Box>

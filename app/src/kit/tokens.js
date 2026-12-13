@@ -31,13 +31,14 @@ export const color = {
 export const md = new Proxy({}, { get: (_, name) => v(String(name).replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())) });
 
 // Плашка снизу постера и подсветка слов в названиях: КИНО, АНИМЕ…
+// Кино — красный, аниме — зелёный, мульты — фиолетовые, игры — серые как Steam (те же цвета — CSS-переменные в styles.css)
 export const typeColor = {
    film: "#fe0000",
    series: "#ff7a00",
-   anime: "#064fda",
-   cartoon: "#00a651",
-   animated: "#0f9d8a",
-   game: "#8653ff",
+   anime: "#1fae4b",
+   cartoon: "#8653ff",
+   animated: "#a77bff",
+   game: "#66707a",
    video: "#d6336c",
 };
 
@@ -58,7 +59,7 @@ export const font = {
 };
 
 // Углы (Android 16 — скруглённые, «Острые» — как раньше; выбираются в настройках): xs метки · sm плашки · md карточки · lg большие · xl окна · btn кнопки
-export const radius = { xs: "var(--r-xs)", sm: "var(--r-sm)", md: "var(--r-md)", lg: "var(--r-lg)", xl: "var(--r-xl)", btn: "var(--r-btn)", pill: "999px" };
+export const radius = { xs: "var(--r-xs)", sm: "var(--r-sm)", md: "var(--r-md)", lg: "var(--r-lg)", xl: "var(--r-xl)", btn: "var(--r-btn)", pill: "2px" };
 
 // Движение M3 Expressive: пружины (кнопки, блоки) и спокойные эффекты (цвет, прозрачность)
 export const motion = {
@@ -67,6 +68,13 @@ export const motion = {
    slow: "650ms var(--md-sys-motion-spring-slow)",
    effects: "200ms var(--md-sys-motion-effects)",
 };
+
+/*
+ * Классы для своих стилей (src/custom.css): у каждого блока сайта есть понятный класс z-<блок>, у частей —
+ * z-<блок>__<часть>, у вариантов — z-<блок>--<вариант> (например z-btn z-btn--accent, z-row__title).
+ * cx("z-btn", active && "z-btn--active", className) — склеивает, пропуская пустые.
+ */
+export const cx = (...names) => names.filter(Boolean).join(" ");
 
 // Шрифты лежат в общей папке fonts/ в корне репозитория
 export const fontFaces = `

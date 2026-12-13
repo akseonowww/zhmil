@@ -255,15 +255,17 @@ export async function syncEdits() {
    try {
       if (settings.url) {
          // Прямо в Apps Script: text/plain — без предварительного запроса, ответ читается после редиректа Google
-         const response = await fetch(settings.url, { method: "POST", body: JSON.stringify({ ...body, secret: settings.secret || "" }) });
-         result = await response.json();
+         const response = await fetch(settings.url, { method: "POST", redirect: "follow", body: JSON.stringify({ ...body, secret: settings.secret || "" }) });
+         result = await readJsonAnswer(response);
       } else {
          const response = await fetch("/api/sheet-push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
          if (response.status === 404) return { ok: false, needSetup: true, message: "Таблица не подключена: нажми «Подключить таблицу» (или запусти сайт через npm start с SHEET_SYNC_URL в .env)." };
-         result = await response.json().catch(() => ({ ok: false, error: "Сервер ответил не JSON" }));
+         result = await readJsonAnswer(response);
       }
    } catch (error) {
-      return { ok: false, message: "Не отправилось: " + error.message };
+      // Google не пустил запрос из браузера (нет доступа «Все» или адрес не /exec) — fetch падает без подробностей
+      const blocked = /failed to fetch|networkerror|load failed/i.test(error.message);
+      return { ok: false, message: blocked ? "Apps Script не ответил: проверь, что развёртывание — «Веб-приложение» с доступом «Все» и адрес заканчивается на /exec." : "Не отправилось: " + error.message };
    }
    if (!result || !result.ok) return { ok: false, needSetup: Boolean(result && result.needSetup), message: (result && result.error) || "Таблица не приняла правки" };
 
@@ -286,6 +288,20 @@ export async function syncEdits() {
       pulled: Boolean(result.pulled),
       message: `В таблице: ${n} ${n === 1 ? "строка" : n < 5 ? "строки" : "строк"}` + (result.pulled ? " — данные сайта обновлены" : " — сайт обновится после npm run sheet / деплоя"),
    };
+}
+
+// Ответ сервера или Apps Script: JSON — как есть; HTML-страница (вход Google, ошибка скрипта) — понятная ошибка, а не «Unexpected token '<'»
+async function readJsonAnswer(response) {
+   const text = await response.text();
+   if (/^\s*</.test(text)) {
+      const title = (text.match(/<title>([^<]*)<\/title>/i) || [])[1] || "";
+      return { ok: false, error: `Таблица ответила страницей вместо данных (HTTP ${response.status}${title ? ", «" + title.trim() + "»" : ""}). Проверь развёртывание Apps Script: доступ «Все», адрес на /exec.` };
+   }
+   try {
+      return JSON.parse(text);
+   } catch {
+      return { ok: false, error: `Сервер ответил не JSON (HTTP ${response.status})` };
+   }
 }
 
 // Таблица забрана заново (npm run sheet) — отправленные правки уже в ней

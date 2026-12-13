@@ -18,7 +18,7 @@ import InputBase from "@mui/material/InputBase";
 import Tooltip from "@mui/material/Tooltip";
 import { alpha } from "@mui/material/styles";
 import { Field, IconBtn, color, radius, font } from "../../kit";
-import { matchTitles, watchedLabel, formatSum, digitsOnly, parseSum, fitFont } from "./model.js";
+import { matchTitles, findTitle, watchedLabel, formatSum, digitsOnly, parseSum, fitFont } from "./model.js";
 import { RiAddLine, RiCloseLine, RiEyeFill, RiFilmLine, RiLinkM, RiAuctionLine } from "../../lib/icons.js";
 
 // Металл первых трёх мест — градиентом, как медаль
@@ -172,7 +172,7 @@ function Place({ place, blank, adding = false }) {
             height: { xs: 34, md: 40 },
             display: "grid",
             placeItems: "center",
-            borderRadius: "10px",
+            borderRadius: "2px",
             background: medal || (adding ? "transparent" : "rgba(255, 255, 255, 0.04)"),
             border: medal ? "none" : `1px ${adding ? "dashed" : "solid"} rgba(255, 255, 255, ${adding ? 0.22 : 0.08})`,
             boxShadow: medal ? "inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.25)" : "none",
@@ -234,7 +234,7 @@ export function LotRow({ lot, place, share, title, onTitle, onLink, onRename, on
                      type="button"
                      onClick={() => (title ? onTitle(title) : onLink())}
                      aria-label={`${lot.name} — подробнее`}
-                     sx={{ width: { xs: 34, md: 42 }, flex: "none", aspectRatio: "2 / 3", p: 0, border: 0, borderRadius: "4px", overflow: "hidden", cursor: "pointer", bgcolor: color.cover, boxShadow: `0 0 0 1px ${alpha("#fff", 0.22)}, 0 6px 14px rgba(0,0,0,.55)` }}
+                     sx={{ width: { xs: 34, md: 42 }, flex: "none", aspectRatio: "2 / 3", p: 0, border: 0, borderRadius: "2px", overflow: "hidden", cursor: "pointer", bgcolor: color.cover, boxShadow: `0 0 0 1px ${alpha("#fff", 0.22)}, 0 6px 14px rgba(0,0,0,.55)` }}
                   >
                      <Box component="img" src={poster} alt="" loading="lazy" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover", display: "block" }} />
                   </Box>
@@ -342,6 +342,8 @@ export function BlankLot({ place, titles, onAdd, onShowTitle, adding = false }) 
    const [name, setName] = useState("");
    const [amount, setAmount] = useState("");
    const hint = useHints(titles, name);
+   // Уже смотрели на стриме — предупреждение прямо под строкой, пока печатаешь
+   const seen = useMemo(() => findTitle(titles, name), [titles, name]);
 
    const create = (stay = false) => {
       if (!name.trim()) return;
@@ -399,6 +401,14 @@ export function BlankLot({ place, titles, onAdd, onShowTitle, adding = false }) 
             </Stack>
             {hint.shown && <HintList hint={hint} onPick={pick} onShowTitle={onShowTitle} sx={{ left: { xs: 48, md: 60 }, right: { xs: 8, md: 210 } }} />}
          </Shell>
+         {seen && !hint.shown && (
+            <Box component="button" type="button" onClick={() => onShowTitle(seen)} sx={{ display: "flex", alignItems: "center", gap: 0.5, ml: { xs: "48px", md: "60px" }, mt: 0.5, p: 0, border: 0, bgcolor: "transparent", color: color.gold, font: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+               <RiEyeFill size={14} />
+               Уже смотрели: {seen.title}
+               {seen.year ? `, ${seen.year}` : ""} — {watchedLabel(seen)}
+               {seen.watch && seen.watch.length > 1 ? ` (${seen.watch.length} раза)` : ""}
+            </Box>
+         )}
       </Box>
    );
 }

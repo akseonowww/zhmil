@@ -29,6 +29,7 @@ import { IconBtn, LinkIcon, StreamerAvatar, color, font } from "../kit";
 import CatalogSearch from "./CatalogSearch.jsx";
 import EditsTray from "./EditsTray.jsx";
 import { peekStore, KEYS } from "../lib/store.js";
+import LaterTray from "./LaterTray.jsx";
 import {
    RiSearchLine,
    RiHome5Line,
@@ -44,6 +45,7 @@ import {
    RiExternalLinkLine,
    RiHistoryLine,
    RiDatabase2Line,
+   RiPaletteLine,
    RiPlayCircleLine,
    RiLinksLine,
    RiGridLine,
@@ -160,6 +162,7 @@ export default function Header({ streamer, streamers, route, data, playlists, on
             component="a"
             href={href(streamer.id, item.page)}
             aria-current={on ? "page" : undefined}
+            className={on ? "z-header__nav-link z-header__nav-link--active" : "z-header__nav-link"}
             sx={{ height: 1, px: 1, font: "inherit", fontSize: 15, fontWeight: on ? 600 : 500, color: on ? "#fff" : alpha("#fff", 0.62), textShadow: "0 1px 8px rgba(0,0,0,.4)", "&:hover": { color: "#fff" } }}
          >
             {item.label}
@@ -172,22 +175,22 @@ export default function Header({ streamer, streamers, route, data, playlists, on
          <Box
             ref={header}
             component="header"
-            className="mui-fixed"
+            className={solid ? "mui-fixed z-header z-header--solid" : "mui-fixed z-header"}
             sx={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 1100, height: "var(--header-h)", color: "#fff" }}
          >
-            {/* Фон: над слайдером — затемнение сверху, иначе — тёмное стекло */}
+            {/* Фон — всегда просто тень сверху: над слайдером лёгкая, при прокрутке гуще (без стекла и линии) */}
             <Box aria-hidden sx={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.25) 65%, rgba(0,0,0,0) 100%)", opacity: solid ? 0 : 1, transition: "opacity .35s", pointerEvents: "none" }} />
             <Box
                aria-hidden
-               sx={{ position: "absolute", inset: 0, bgcolor: alpha("#000", 0.84), backdropFilter: "blur(18px) saturate(1.4)", borderBottom: `1px solid ${color.border}`, opacity: solid ? 1 : 0, transition: "opacity .35s", pointerEvents: "none" }}
+               sx={{ position: "absolute", inset: 0, bottom: "-28px", background: "linear-gradient(180deg, rgba(9,9,11,.96) 0%, rgba(9,9,11,.78) 55%, rgba(9,9,11,0) 100%)", opacity: solid ? 1 : 0, transition: "opacity .35s", pointerEvents: "none" }}
             />
 
             {/* Строка шапки */}
-            <Stack direction="row" sx={{ position: "relative", height: 52, alignItems: "center", px: { xs: 0.5, md: 1 } }}>
+            <Stack direction="row" className="z-header__bar" sx={{ position: "relative", height: 52, alignItems: "center", px: { xs: 0.5, md: 1 } }}>
                {mobile ? (
                   brand
                ) : (
-                  <Stack component="nav" aria-label="Разделы" direction="row" sx={{ height: 1, alignItems: "center" }}>
+                  <Stack component="nav" aria-label="Разделы" direction="row" className="z-header__nav" sx={{ height: 1, alignItems: "center" }}>
                      {NAV.map(navButton)}
                      <ButtonBase
                         onClick={(e) => setOther(e.currentTarget)}
@@ -253,6 +256,8 @@ export default function Header({ streamer, streamers, route, data, playlists, on
                      <RiSearchLine size={21} />
                   </IconBtn>
                )}
+               {/* Отложенное «Смотреть позже» — справа от поиска, по нажатию список */}
+               {!(searching && !mobile) && <LaterTray data={data} streamerId={streamer.id} mainId={mainId} />}
                {!mobile && brand}
             </Stack>
 
@@ -304,6 +309,13 @@ export default function Header({ streamer, streamers, route, data, playlists, on
                   <MenuItem key="base" component="a" href={href(streamer.id, "base")} onClick={() => setOther(null)} sx={{ ...devMark }}>
                      <RiDatabase2Line size={20} />
                      <ListItemText primary="База — таблица каталога" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
+                     <DevBadge />
+                  </MenuItem>
+               ),
+               DEV && (
+                  <MenuItem key="decor" component="a" href={href(streamer.id, "decor")} onClick={() => setOther(null)} sx={{ ...devMark }}>
+                     <RiPaletteLine size={20} />
+                     <ListItemText primary="Оформление из Telegram" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
                      <DevBadge />
                   </MenuItem>
                ),
@@ -486,6 +498,7 @@ function MoreSheet({ open, onClose, streamer, route, install }) {
       { label: "Все записи стримов", icon: RiPlayCircleLine, href: catHref(streamer.id, { kind: "records" }), on: route.page === "records", dev: true },
       { label: "История просмотров", icon: RiHistoryLine, href: href(streamer.id, "history"), on: route.page === "history" },
       { label: "База — таблица каталога", icon: RiDatabase2Line, href: href(streamer.id, "base"), on: route.page === "base", dev: true },
+      { label: "Оформление из Telegram", icon: RiPaletteLine, href: href(streamer.id, "decor"), on: route.page === "decor", dev: true },
       { label: "Настройки", icon: RiSettings3Line, href: href(streamer.id, "settings"), on: route.page === "settings" },
       { label: "Колёсный", icon: RiLinksLine, href: WHEEL_URL, external: true },
       { label: "Лёгкая версия сайта", icon: RiExternalLinkLine, href: LEGACY_URL },

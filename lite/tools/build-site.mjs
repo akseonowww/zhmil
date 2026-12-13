@@ -4,6 +4,7 @@
  *
  *   npm run build        (то же: node lite/tools/build-site.mjs)
  *
+ * 0. Докачивает эмодзи Telegram в app/public/tg (app/scripts/tg-emoji.mjs) — не вышло, сборка всё равно идёт
  * 1. Собирает app (React) — npm run build в папке app/
  * 2. Складывает всё в _site/:
  *      lite/   — лёгкая версия вместе с data/, assets/, fonts/ (без tools/ и tests/)
@@ -22,6 +23,15 @@ const LITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = path.resolve(LITE, "..");
 const APP = path.join(REPO, "app");
 const OUT = path.join(REPO, "_site");
+
+if (!process.env.SKIP_APP_BUILD && !process.env.SKIP_EMOJI) {
+   console.log("→ Эмодзи Telegram…");
+   try {
+      execSync("node scripts/tg-emoji.mjs", { cwd: APP, stdio: "inherit", timeout: 180000 });
+   } catch (error) {
+      console.warn("! Эмодзи Telegram не обновились:", error.message);
+   }
+}
 
 if (!process.env.SKIP_APP_BUILD) {
    console.log("→ Собираю app…");

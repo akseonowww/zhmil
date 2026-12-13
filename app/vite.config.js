@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+// Менеджер оформления /app/decor: эмодзи, стикеры и гифки Telegram (только при разработке, токен бота остаётся здесь)
+import { decorApi } from "./scripts/lib/tg-dev-api.mjs";
 
 // Папка app и рядом — lite: в ней общие assets/, fonts/, data/ и схема адресов js/links.js
 const APP = path.dirname(fileURLToPath(import.meta.url));
@@ -52,13 +54,15 @@ export default defineConfig({
    // Адреса без # (/app/cat/@Жмиль/707636), поэтому пути к файлам — от корня сайта.
    // npm run dev в папке app → http://localhost:5173/app/
    base: "/app/",
-   plugins: [react(), liteFiles()],
+   plugins: [react(), liteFiles(), decorApi({ app: APP })],
    server: {
       // Чтобы открыть сайт с телефона в той же Wi-Fi сети: адрес Network из консоли
       host: true,
       port: 5173,
       // src/lib/links.js подключает ../lite/js/links.js — разрешаем Vite читать папку lite
       fs: { allow: [APP, LITE] },
+      // Данные (public/data) пересобираются после правок — без полной перезагрузки страницы: app перечитывает их сам (reloadData)
+      watch: { ignored: ["**/public/data/**", "**/public/tg/**"] },
    },
    build: {
       outDir: "dist",

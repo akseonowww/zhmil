@@ -7,6 +7,7 @@
  *   справа лента как на YouTube: очередь хронологии (если пришли из неё), «Дальше» с автовоспроизведением,
  *   чипсы «Все · Этот тайтл · Франшиза · Похожие · Свежие» и рекомендации (lib/catalog.js → recommend).
  * Кинотеатр (кнопка или клавиша T) — плеер на всю ширину, лента уходит под него. Запоминается.
+ * Прокрутил вниз — видео в мини-плеере справа внизу (MiniDock); «Поверх окон» (или P) — плеер поверх всего (lib/pip.js).
  * Телефон: плеер прилипает сверху, ниже — описание и лента одной колонкой.
  *
  * Адрес /app/cat/@Жмиль/s/<id>?t=23m40s — с нужного момента; &list=chrono:<id> — играть хронологию по порядку
@@ -22,6 +23,9 @@ import Snackbar from "@mui/material/Snackbar";
 import Tooltip from "@mui/material/Tooltip";
 import { alpha } from "@mui/material/styles";
 import VideoPlayer from "../components/VideoPlayer.jsx";
+import MiniDock from "../components/MiniDock.jsx";
+import { cardsOpen } from "../components/InlineShell.jsx";
+import { openPip, closePip, usePip, willDock, reportPipTime, pipSourceGone } from "../lib/pip.js";
 import SaveToList, { pill } from "../components/SaveToList.jsx";
 import StreamParts from "../components/StreamParts.jsx";
 import { Loader as PageLoader, EmptyState, ColoredTitle, MediaCounts, SourceChips, StreamerAvatar, Grain, color, font, typeLabel, streamSummary } from "../kit";
@@ -44,6 +48,8 @@ import {
    RiRoadMapLine,
    RiArrowDownSLine,
    RiArrowUpSLine,
+   RiPictureInPicture2Line,
+   RiPictureInPictureExitLine,
 } from "../lib/icons.js";
 
 // Тайтл со стрима открывается блоком прямо под карточками
@@ -89,6 +95,7 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
    const [filter, setFilter] = useState("all");
    const [moreText, setMoreText] = useState(false);
    const [feedSize, setFeedSize] = useState(16);
+   const [started, setStarted] = useState(false); // видео пошло — прокрутил вниз, и оно в мини-плеере справа внизу
    const cat = useCatalog(data, { playlists });
    useHeroMode(theater); // в кинотеатре шапка прозрачная над залом
 
@@ -97,10 +104,20 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
    const listId = route.query.get("list") || "";
    const queue = useMemo(() => (cat && stream ? queueOf(cat.allChronologies, listId, stream, at) : null), [cat, stream, listId, at]);
    const queueItem = queue && queue.index >= 0 ? queue.items[queue.index] : null;
+   // Плеер поверх окон: эта запись там — здесь плеер на паузе
+   const pip = usePip();
+   const inPip = Boolean(pip.item && pip.item.source === "watch" && stream && pip.item.stream.id === stream.id);
+   const shownId = useRef(null); // какая запись сейчас на странице (страница живёт, а запись в ней меняется)
+   shownId.current = stream ? stream.id : null;
+   const popOutRef = useRef(null); // для клавиши P; ниже, когда запись найдена, — popOut
+   popOutRef.current = null;
 
    useEffect(() => {
       if (stream) rememberOpened(stream.id);
       current.current = 0;
+      setStarted(false);
+      // Ушли со страницы (или на другую запись), а iframe этой записи стоял в окне поверх — окно ставит свой плеер
+      return () => pipSourceGone("watch");
    }, [stream]);
    useEffect(() => setOpenTitleKey(""), [route.param]);
 
@@ -115,11 +132,15 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
       setAutoplay(!autoplay);
    };
 
-   // T — кинотеатр
+   // T — кинотеатр, P — поверх окон (если открыта карточка тайтла — P её)
    useEffect(() => {
       const onKey = (e) => {
          if (/input|textarea|select/i.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-         if (e.key === "t" || e.key === "е") toggleTheater();
+         if ((e.key === "t" || e.key === "е") && !inPip) toggleTheater(); // пока видео поверх окон — зал не перестраиваем
+         if (e.code === "KeyP" && !e.repeat && !cardsOpen() && popOutRef.current) {
+            e.preventDefault();
+            popOutRef.current();
+         }
       };
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
@@ -157,6 +178,36 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
    const nextInQueue = queue && queue.index >= 0 ? queue.items[queue.index + 1] : null;
    const nextUp = nextInQueue ? { stream: nextInQueue.stream, start: nextInQueue.start, list: listId } : feed[0] ? { stream: feed[0].stream, start: null, list: "" } : null;
    const goNext = () => nextUp && navigate(watchHref(scope, nextUp.stream.id, { time: nextUp.start || null, list: nextUp.list }));
+
+   // Поверх окон с того же места; здесь — пауза. Вернули — перемотка сюда и играет; закрыли окно — перемотка и пауза.
+   // Ушли на другую запись — «Вернуть» откроет ту, что была в окне
+   const popOut = () => {
+      if (inPip) return closePip({ back: true });
+      const id = stream.id;
+      const dock = willDock(); // внутри сайта — этот же iframe переезжает в окно и играет дальше
+      openPip({
+         dock,
+         stream,
+         start: current.current || start,
+         end: queueItem && queueItem.end ? queueItem.end : null,
+         title: stream.shortTitle || stream.title,
+         sub: formatDate(stream.date),
+         source: "watch",
+         alive: () => shownId.current === id && Boolean(player.current),
+         onBack: (t, play, docked) => {
+            if (!player.current) return;
+            if (!docked) player.current.seek(t);
+            if (!play) return player.current.pause();
+            player.current.play();
+            // Вернули на сайт — к плееру (на телефоне он и так прилип сверху)
+            if (!window.matchMedia("(max-width: 899.95px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
+         },
+      });
+      if (!player.current) return;
+      if (dock) player.current.play();
+      else player.current.pause();
+   };
+   popOutRef.current = popOut;
 
    const seek = (seconds) => {
       if (player.current) player.current.seek(seconds);
@@ -197,27 +248,62 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
                sx={{ display: { xs: "none", md: "block" }, position: "absolute", inset: "-6%", width: "112%", height: "112%", objectFit: "cover", filter: "blur(60px) saturate(1.6)", opacity: 0.38, pointerEvents: "none", transform: "translateZ(0)" }}
             />
          )}
-         <VideoPlayer
-            ref={player}
-            stream={stream}
-            start={start}
-            onTime={(t) => {
-               current.current = t;
-               if (t > 5) savePosition(stream.id, t);
-               // Кусок хронологии кончился — следующий
-               if (autoplay && queueItem && queueItem.end && t >= queueItem.end && nextInQueue) goNext();
-            }}
-            onEnded={() => autoplay && goNext()}
+         {/* Прокрутил вниз (к ленте, описанию) — видео играет дальше в мини-плеере справа внизу */}
+         <MiniDock
+            on={started && !inPip}
+            pinned={inPip && pip.docked}
+            title={stream.shortTitle || stream.title}
+            sub={formatDate(stream.date)}
+            onClose={() => player.current && player.current.pause()}
+            onPip={popOut}
+            // Запись смотрят поверх окон — здесь обложка и «Вернуть сюда» (слой не уезжает вместе с кадром)
+            cover={
+               inPip && (
+                  <Stack sx={{ position: "absolute", inset: 0, zIndex: 2, alignItems: "center", justifyContent: "center", gap: 1.25, bgcolor: "#000", textAlign: "center", px: 2 }}>
+                     {stream.image && <Box component="img" src={stream.image} alt="" referrerPolicy="no-referrer" sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", opacity: 0.3 }} />}
+                     <Typography sx={{ position: "relative", fontSize: { xs: 14, md: 16 }, fontWeight: 700 }}>Смотрите поверх окон</Typography>
+                     <ButtonBase onClick={popOut} sx={{ position: "relative", height: 40, px: 2, gap: 1, fontSize: 15, fontWeight: 700, color: "#09090B", bgcolor: "#fff", borderRadius: "var(--r-btn)", "&:hover": { bgcolor: alpha("#fff", 0.88) } }}>
+                        <RiPictureInPictureExitLine size={18} /> Вернуть сюда
+                     </ButtonBase>
+                  </Stack>
+               )
+            }
+            placeholder={
+               <Box sx={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
+                  {stream.image && <Box component="img" src={stream.image} alt="" referrerPolicy="no-referrer" sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", opacity: 0.3 }} />}
+                  <Box sx={{ position: "relative", fontSize: 15, fontWeight: 600, color: alpha("#fff", 0.75) }}>Играет в мини-плеере</Box>
+               </Box>
+            }
             sx={{
                position: "relative",
                aspectRatio: "16 / 9",
                mx: "auto",
+               overflow: "hidden",
+               bgcolor: "#000",
                // В кинотеатре экран целиком помещается в окно и остаётся 16:9
                width: { xs: "100%", md: theater ? "min(100%, calc((100vh - var(--header-h) - 150px) * 16 / 9))" : "100%" },
                borderRadius: { xs: 0, md: theater ? "2px" : "8px" },
                boxShadow: { md: theater ? "0 0 0 1px rgba(255,255,255,.06), 0 30px 120px rgba(0,0,0,.9)" : "0 24px 60px rgba(0,0,0,.5)" },
             }}
-         />
+         >
+            <VideoPlayer
+               ref={player}
+               stream={stream}
+               start={start}
+               // Что-то уже играет поверх окон — эта запись ждёт нажатия, а не играет вторым звуком
+               autoplay={!pip.item}
+               onTime={(t) => {
+                  current.current = t;
+                  if (inPip) reportPipTime(t); // iframe стоит в окне поверх — оно знает, где мы
+                  if (t > 5) savePosition(stream.id, t);
+                  // Кусок хронологии кончился — следующий
+                  if (autoplay && queueItem && queueItem.end && t >= queueItem.end && nextInQueue) goNext();
+               }}
+               onEnded={() => autoplay && goNext()}
+               onPlaying={() => setStarted(true)}
+               sx={{ position: "absolute", inset: 0 }}
+            />
+         </MiniDock>
       </Box>
    );
 
@@ -251,8 +337,13 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
                <ButtonBase onClick={share} sx={pill}>
                   <RiShareLine size={18} /> Поделиться
                </ButtonBase>
+               <Tooltip title={inPip ? "Вернуть сюда (P)" : "Смотреть поверх окон (P)"}>
+                  <ButtonBase onClick={popOut} aria-pressed={inPip} sx={{ ...pill, bgcolor: inPip ? (t) => alpha(t.palette.primary.main, 0.35) : pill.bgcolor }}>
+                     {inPip ? <RiPictureInPictureExitLine size={18} /> : <RiPictureInPicture2Line size={18} />} Поверх окон
+                  </ButtonBase>
+               </Tooltip>
                <Tooltip title="Кинотеатр (T)">
-                  <ButtonBase onClick={toggleTheater} aria-pressed={theater} sx={{ ...pill, display: { xs: "none", md: "inline-flex" }, bgcolor: theater ? (t) => alpha(t.palette.primary.main, 0.35) : pill.bgcolor }}>
+                  <ButtonBase onClick={toggleTheater} disabled={inPip} aria-pressed={theater} sx={{ ...pill, display: { xs: "none", md: "inline-flex" }, bgcolor: theater ? (t) => alpha(t.palette.primary.main, 0.35) : pill.bgcolor }}>
                      <RiTvLine size={18} /> Кинотеатр
                   </ButtonBase>
                </Tooltip>
@@ -379,7 +470,7 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
             <Box data-reveal sx={{ p: 1.5, borderRadius: "var(--r-md)", bgcolor: alpha("#fff", 0.06) }}>
                <Stack direction="row" sx={{ alignItems: "center", mb: 1 }}>
                   <Typography sx={{ fontWeight: 700, flex: 1 }}>Дальше</Typography>
-                  <ButtonBase onClick={toggleAutoplay} role="switch" aria-checked={autoplay} sx={{ gap: 1, fontSize: 13, color: color.muted, font: "inherit", borderRadius: 2, px: 0.5 }}>
+                  <ButtonBase onClick={toggleAutoplay} role="switch" aria-checked={autoplay} sx={{ gap: 1, fontSize: 13, color: color.muted, font: "inherit", borderRadius: "2px", px: 0.5 }}>
                      Автовоспроизведение
                      <Switch on={autoplay} />
                   </ButtonBase>
@@ -420,7 +511,7 @@ export default function Watch({ streamer, streamers, data, route, scope = "", pl
    );
 
    return (
-      <Box ref={root} sx={{ pb: 6 }}>
+      <Box className="z-watch" ref={root} sx={{ pb: 6 }}>
          {theater ? (
             <>
                <CinemaHall stream={stream} label={[formatDate(stream.date), summary.text].filter(Boolean).join(" · ")}>

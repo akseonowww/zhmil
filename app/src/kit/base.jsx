@@ -14,7 +14,7 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import ListItemText from "@mui/material/ListItemText";
 import { alpha } from "@mui/material/styles";
-import { color, font, radius } from "./tokens.js";
+import { color, font, radius, cx } from "./tokens.js";
 import { RiSearchLine, RiArrowDownSLine, RiCheckLine, RiStarFill, RiStarLine } from "../lib/icons.js";
 import { LinkIcon } from "./media.jsx";
 import { gsap, reducedMotion } from "../lib/gsap.js";
@@ -31,7 +31,7 @@ import { gsap, reducedMotion } from "../lib/gsap.js";
  */
 const HEIGHT = { sm: 36, md: 44, lg: 52 };
 
-export const Btn = forwardRef(function Btn({ tone = "soft", size = "md", active = false, sx, children, ...props }, ref) {
+export const Btn = forwardRef(function Btn({ tone = "soft", size = "md", active = false, sx, children, className, ...props }, ref) {
    const tones = {
       accent: {
          bgcolor: "primary.main",
@@ -76,6 +76,7 @@ export const Btn = forwardRef(function Btn({ tone = "soft", size = "md", active 
          ref={ref}
          disableElevation
          {...props}
+         className={cx("z-btn", `z-btn--${tone}`, `z-btn--${size}`, active && "z-btn--active", className)}
          sx={{
             minHeight: HEIGHT[size],
             height: HEIGHT[size],
@@ -95,12 +96,13 @@ export const Btn = forwardRef(function Btn({ tone = "soft", size = "md", active 
 });
 
 // Квадратная кнопка с иконкой
-export const IconBtn = forwardRef(function IconBtn({ size = "md", tone = "soft", sx, children, ...props }, ref) {
+export const IconBtn = forwardRef(function IconBtn({ size = "md", tone = "soft", sx, children, className, ...props }, ref) {
    const side = HEIGHT[size];
    return (
       <IconButton
          ref={ref}
          {...props}
+         className={cx("z-icon-btn", `z-icon-btn--${tone}`, `z-icon-btn--${size}`, className)}
          sx={{
             width: side,
             height: side,
@@ -123,6 +125,7 @@ export function Segmented({ value, options, onChange, size = "md", sx }) {
       <Stack
          direction="row"
          role="radiogroup"
+         className={cx("z-segmented", `z-segmented--${size}`)}
          sx={{ display: "inline-flex", height, border: "1px solid var(--md-sys-color-outline)", borderRadius: radius.btn, overflow: "hidden", flex: "none", maxWidth: 1, ...sx }}
       >
          {options.map((option, i) => {
@@ -133,6 +136,7 @@ export function Segmented({ value, options, onChange, size = "md", sx }) {
                   role="radio"
                   aria-checked={selected}
                   disabled={option.disabled}
+                  className={cx("z-segmented__option", selected && "z-segmented__option--selected")}
                   onClick={() => onChange(option.value)}
                   sx={{
                      flex: "1 1 auto",
@@ -154,7 +158,7 @@ export function Segmented({ value, options, onChange, size = "md", sx }) {
                   {selected && <RiCheckLine size={size === "sm" ? 16 : 18} />}
                   {option.label}
                   {option.count != null && (
-                     <Box component="span" sx={{ color: selected ? "inherit" : color.muted, fontWeight: 500, opacity: selected ? 0.7 : 1 }}>
+                     <Box component="span" className="z-segmented__count" sx={{ color: selected ? "inherit" : color.muted, fontWeight: 500, opacity: selected ? 0.7 : 1 }}>
                         {option.count}
                      </Box>
                   )}
@@ -166,7 +170,7 @@ export function Segmented({ value, options, onChange, size = "md", sx }) {
 }
 
 // Переключатель Material 3: дорожка 52×32, кружок растёт, когда включён (и ещё больше, пока держишь)
-export const Switch = forwardRef(function Switch({ checked, onChange, disabled, sx, ...props }, ref) {
+export const Switch = forwardRef(function Switch({ checked, onChange, disabled, sx, className, ...props }, ref) {
    return (
       <ButtonBase
          ref={ref}
@@ -176,6 +180,7 @@ export const Switch = forwardRef(function Switch({ checked, onChange, disabled, 
          disableRipple
          onClick={(e) => onChange && onChange(!checked, e)}
          {...props}
+         className={cx("z-switch", checked && "z-switch--on", className)}
          sx={{
             position: "relative",
             width: 52,
@@ -222,6 +227,7 @@ export function StarRating({ value, onChange, max = 10, size = 26, fill = false,
          direction="row"
          role="radiogroup"
          aria-label="Оценка"
+         className="z-stars"
          onMouseLeave={() => setHover(null)}
          onKeyDown={(e) => {
             if (e.key === "ArrowRight" || e.key === "ArrowUp") onChange(String(Math.min(max, current + 1)));
@@ -262,18 +268,19 @@ export function StarRating({ value, onChange, max = 10, size = 26, fill = false,
 // Подпись раздела: «ДОНАТ», «СТРИМ», «ХАЙЛАЙТЫ»
 export function SectionLabel({ children, sx }) {
    return (
-      <Typography component="div" sx={{ fontSize: 16, fontWeight: 600, letterSpacing: "1px", textTransform: "uppercase", opacity: 0.5, mt: 4, mb: 0.5, ...sx }}>
+      <Typography component="div" className="z-section-label" sx={{ fontSize: 16, fontWeight: 600, letterSpacing: "1px", textTransform: "uppercase", opacity: 0.5, mt: 4, mb: 0.5, ...sx }}>
          {children}
       </Typography>
    );
 }
 
 // Крупный заголовок шрифтом Sexsmith: ЖМИЛЕВСКИЙ.РФ, КАТАЛОГ
-export function DisplayTitle({ children, size = 48, component = "h1", sx, ...props }) {
+export function DisplayTitle({ children, size = 48, component = "h1", sx, className, ...props }) {
    return (
       <Typography
          component={component}
          {...props}
+         className={cx("z-display-title", className)}
          sx={{ fontFamily: font.display, fontWeight: 400, textTransform: "uppercase", letterSpacing: "0.04em", lineHeight: 1, fontSize: size, m: 0, ...sx }}
       >
          {children}
@@ -282,10 +289,11 @@ export function DisplayTitle({ children, size = 48, component = "h1", sx, ...pro
 }
 
 // Плашка-контейнер
-export function Surface({ children, glass = false, sx, ...props }) {
+export function Surface({ children, glass = false, sx, className, ...props }) {
    return (
       <Box
          {...props}
+         className={cx("z-surface", glass && "z-surface--glass", className)}
          sx={{
             borderRadius: `${radius.md}`,
             bgcolor: glass ? "rgba(0,0,0,0.65)" : color.surface,
@@ -300,11 +308,12 @@ export function Surface({ children, glass = false, sx, ...props }) {
 }
 
 // Поле ввода как в аукционе lite: высокое, серое, крупный текст
-export const Field = forwardRef(function Field({ size = "lg", sx, inputProps, ...props }, ref) {
+export const Field = forwardRef(function Field({ size = "lg", sx, inputProps, className, ...props }, ref) {
    return (
       <InputBase
          inputRef={ref}
          {...props}
+         className={cx("z-field", `z-field--${size}`, className)}
          slotProps={{ input: inputProps }}
          sx={{
             height: HEIGHT[size],
@@ -328,6 +337,7 @@ export function SearchField({ value, onChange, placeholder = "Фильм, ани
    return (
       <Stack
          direction="row"
+         className="z-search-field"
          sx={{
             alignItems: "center",
             gap: 1,
@@ -387,11 +397,37 @@ export function LinksDropdown({ label, items, tone = "ghost", size = "md" }) {
    );
 }
 
-// Загрузка: бегущая полоска, как на заставке сайта. Появляется с задержкой — быстрые загрузки не мигают
+// Полоска загрузки как в Windows XP (и на заставке сайта): серая рамка, три синих кубика едут рывками
+export function XpBar({ sx }) {
+   return (
+      <Box aria-hidden className="z-xp-bar" sx={{ position: "relative", width: 150, height: 16, boxSizing: "border-box", overflow: "hidden", border: "2px solid #b2b4bc", borderRadius: "2px", bgcolor: "#000", ...sx }}>
+         <Box
+            component="span"
+            sx={{
+               position: "absolute",
+               top: 2,
+               left: 0,
+               display: "flex",
+               gap: "2px",
+               animation: "xp-run 2.4s steps(30, end) infinite",
+               "@keyframes xp-run": { from: { transform: "translateX(-32px)" }, to: { transform: "translateX(150px)" } },
+               "& i": { width: 8, height: 8, borderRadius: "2px", background: "linear-gradient(180deg, #d6e2ff 0%, #7a9bff 22%, #2f56e0 55%, #1b3bbf 80%, #4f76f5 100%)", boxShadow: "0 0 3px #4f76f599" },
+            }}
+         >
+            <i />
+            <i />
+            <i />
+         </Box>
+      </Box>
+   );
+}
+
+// Загрузка: полоска как в Windows XP и что грузится. Появляется с задержкой — быстрые загрузки не мигают
 export function Loader({ label = "Загружаю…", sx }) {
    return (
       <Stack
          role="status"
+         className="z-loader"
          sx={{
             alignItems: "center",
             justifyContent: "center",
@@ -403,25 +439,15 @@ export function Loader({ label = "Загружаю…", sx }) {
             ...sx,
          }}
       >
-         <Box sx={{ width: 120, height: 2, borderRadius: 2, overflow: "hidden", bgcolor: alpha("#fff", 0.12) }}>
-            <Box
-               sx={{
-                  width: "40%",
-                  height: 1,
-                  bgcolor: "primary.main",
-                  animation: "loader-bar 1.1s ease-in-out infinite",
-                  "@keyframes loader-bar": { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(250%)" } },
-               }}
-            />
-         </Box>
-         <Typography sx={{ fontSize: 13 }}>{label}</Typography>
+         <XpBar />
+         <Typography sx={{ fontFamily: font.mono, fontSize: 12, letterSpacing: "0.06em", textTransform: "uppercase" }}>{label}</Typography>
       </Stack>
    );
 }
 
 export function EmptyState({ title, children, sx }) {
    return (
-      <Box sx={{ textAlign: "center", py: 8, px: 3, color: color.muted, ...sx }}>
+      <Box className="z-empty" sx={{ textAlign: "center", py: 8, px: 3, color: color.muted, ...sx }}>
          <Typography sx={{ color: color.text, mb: 1, fontWeight: 700, fontSize: 20 }}>{title}</Typography>
          {children}
       </Box>
@@ -429,9 +455,9 @@ export function EmptyState({ title, children, sx }) {
 }
 
 // Колонка по центру, как главная lite
-export function Column({ children, width = 680, sx, ...props }) {
+export function Column({ children, width = 680, sx, className, ...props }) {
    return (
-      <Box {...props} sx={{ width: 1, maxWidth: width, mx: "auto", px: "var(--page-pad)", ...sx }}>
+      <Box {...props} className={cx("z-column", className)} sx={{ width: 1, maxWidth: width, mx: "auto", px: "var(--page-pad)", ...sx }}>
          {children}
       </Box>
    );
@@ -445,7 +471,7 @@ export function Column({ children, width = 680, sx, ...props }) {
  * поэтому блок встаёт правильно и после поворота телефона.
  *   <InlineGrid active={индекс выбранной} panel={<TitlePanel …/>} sx={{ gridTemplateColumns: … }}>{карточки}</InlineGrid>
  */
-export function InlineGrid({ children, active = -1, panel, sx, ...props }) {
+export function InlineGrid({ children, active = -1, panel, sx, className, ...props }) {
    const ref = useRef(null);
    const [columns, setColumns] = useState(1);
 
@@ -464,7 +490,7 @@ export function InlineGrid({ children, active = -1, panel, sx, ...props }) {
    const after = panel && active >= 0 && active < items.length ? Math.min(items.length - 1, Math.floor(active / columns) * columns + columns - 1) : -1;
 
    return (
-      <Box ref={ref} sx={{ display: "grid", ...sx }} {...props}>
+      <Box ref={ref} className={cx("z-inline-grid", className)} sx={{ display: "grid", ...sx }} {...props}>
          {items.flatMap((child, i) =>
             i === after
                ? [
@@ -485,7 +511,7 @@ export function InlineGrid({ children, active = -1, panel, sx, ...props }) {
  * страницу так, чтобы блок встал по центру экрана (под шапкой). Без рывков: и высота, и прокрутка — одна анимация.
  * openKey — что открыто (смена ключа = новое раскрытие и прокрутка).
  */
-export function InlinePanel({ children, label, openKey, sx, ...props }) {
+export function InlinePanel({ children, label, openKey, sx, className, ...props }) {
    const ref = useRef(null);
 
    useLayoutEffect(() => {
@@ -505,10 +531,12 @@ export function InlinePanel({ children, label, openKey, sx, ...props }) {
          window.scrollTo({ top: target, behavior: "instant" });
          return;
       }
+      // Мягко: дольше и с плавным разгоном/торможением (мягкая прокрутка колесом на это время уступает)
+      window.dispatchEvent(new Event("zhmil:scroll-take"));
       const tl = gsap.timeline();
-      tl.fromTo(el, { height: 0, minHeight: 0, autoAlpha: 0, overflow: "hidden" }, { height, autoAlpha: 1, duration: 0.65, ease: "power3.inOut", clearProps: "height,minHeight,opacity,visibility,overflow" }, 0);
+      tl.fromTo(el, { height: 0, minHeight: 0, autoAlpha: 0, overflow: "hidden" }, { height, autoAlpha: 1, duration: 0.95, ease: "power2.inOut", clearProps: "height,minHeight,opacity,visibility,overflow" }, 0);
       const scroll = { y: window.scrollY };
-      tl.to(scroll, { y: target, duration: 0.75, ease: "power3.inOut", onUpdate: () => window.scrollTo({ top: scroll.y, behavior: "instant" }) }, 0);
+      tl.to(scroll, { y: target, duration: 1.05, ease: "power2.inOut", onUpdate: () => window.scrollTo({ top: scroll.y, behavior: "instant" }) }, 0);
       // Покрутил колесо сам — не мешаем
       const stop = () => tl.getChildren().forEach((t) => t.targets()[0] === scroll && t.kill());
       window.addEventListener("wheel", stop, { once: true, passive: true });
@@ -524,7 +552,7 @@ export function InlinePanel({ children, label, openKey, sx, ...props }) {
    }, [openKey]);
 
    return (
-      <Box ref={ref} role="region" aria-label={label} data-inline-panel sx={{ position: "relative", ...sx }} {...props}>
+      <Box ref={ref} role="region" aria-label={label} data-inline-panel className={cx("z-inline-panel", className)} sx={{ position: "relative", ...sx }} {...props}>
          {children}
       </Box>
    );

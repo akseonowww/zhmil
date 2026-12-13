@@ -1,10 +1,12 @@
 /*
  * Свои подборки — плейлисты, франшизы, хронологии: обложка и фоновая шапка.
  *   CoverFields      — две картинки: ссылка или файл с компьютера (файл ужимается и хранится в браузере)
- *   CollectionDialog — название, вид (плейлист / франшиза), обложка, шапка, удалить
- *   CollectionHead   — шапка подборки в «Моё»: фон-шапка, обложка, название, сколько, ✎
+ *   CollectionDialog — название, вид (плейлист / франшиза), обложка, шапка, лого и узор из Telegram, удалить
+ *   CollectionHead   — шапка подборки в «Моё»: фон-шапка (или узор), обложка (или лого), название, сколько, ✎
+ *   Лого и узор (list.decor, формат — lib/decor.js) встают туда, где нет своей картинки: лого — вместо обложки,
+ *   узор — вместо фоновой шапки.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -14,7 +16,9 @@ import Dialog from "@mui/material/Dialog";
 import IconButton from "@mui/material/IconButton";
 import InputBase from "@mui/material/InputBase";
 import { alpha } from "@mui/material/styles";
-import { Segmented, color } from "../kit";
+import { Segmented, Btn, TgMedia, DecorPattern, useTgMap, color } from "../kit";
+import { DecorDialog } from "./DecorEditor.jsx";
+import { hasDecor } from "../lib/decor.js";
 import { updateList, removeList } from "../lib/store.js";
 import { RiImageAddLine, RiCloseLine, RiPencilLine, RiDeleteBin6Line, RiStackLine, RiPlayList2Line } from "../lib/icons.js";
 
@@ -90,6 +94,35 @@ export function CoverFields({ cover, banner, onChange }) {
    );
 }
 
+// Лого и узор из Telegram: превью, «Выбрать…» (окно с библиотекой), «Убрать»
+function DecorField({ list, onChange }) {
+   const [open, setOpen] = useState(false);
+   const decor = hasDecor(list.decor) ? list.decor : null;
+   const map = useTgMap(decor ? [decor.logo] : []);
+   const logo = decor && decor.logo ? map.get(decor.logo) : null;
+   return (
+      <Box>
+         <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 0.5 }}>
+            Лого и узор из Telegram <Box component="span" sx={{ color: color.muted, fontWeight: 400 }}>— вместо обложки и шапки, если их нет</Box>
+         </Typography>
+         <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>
+            <DecorPattern decor={decor} logo={0.5} logoMin={12} item={0.5} rings={3} sx={{ width: 56, height: 56, flex: "none", borderRadius: "var(--r-sm)", bgcolor: color.cover, display: "grid", placeItems: "center", color: color.muted }}>
+               {!logo && !decor && <RiImageAddLine size={20} />}
+            </DecorPattern>
+            <Btn size="sm" tone="soft" onClick={() => setOpen(true)}>
+               {decor ? "Поменять…" : "Выбрать…"}
+            </Btn>
+            {decor && (
+               <Button size="small" onClick={() => onChange(null)} sx={{ height: 30, px: 1.25, fontSize: 13, color: color.muted }}>
+                  Убрать
+               </Button>
+            )}
+         </Stack>
+         <DecorDialog open={open} value={decor} onChange={onChange} onClose={() => setOpen(false)} preview={(value) => <CollectionHead list={{ ...list, decor: value }} count={list.items ? list.items.length : 0} />} />
+      </Box>
+   );
+}
+
 // Правка своего плейлиста или франшизы
 export function CollectionDialog({ list, onClose }) {
    const [name, setName] = useState(list ? list.name : "");
@@ -117,6 +150,7 @@ export function CollectionDialog({ list, onClose }) {
             )}
             {!later && <Segmented value={list.kind || "playlist"} onChange={(kind) => patch({ kind })} options={KINDS} />}
             <CoverFields cover={list.cover} banner={list.banner} onChange={patch} />
+            <DecorField list={list} onChange={(decor) => patch({ decor: decor || null })} />
             {!later && (
                <Button
                   startIcon={<RiDeleteBin6Line size={18} />}
@@ -134,11 +168,20 @@ export function CollectionDialog({ list, onClose }) {
    );
 }
 
-// Шапка подборки: фон — шапка (или размытая обложка), слева обложка, название, «Франшиза · 12», ✎
+// Шапка подборки: фон — шапка (или узор из Telegram, или размытая обложка), слева обложка (или лого), название, «Франшиза · 12», ✎
 export function CollectionHead({ list, count, onEdit }) {
    const franchise = list.kind === "franchise";
-   const bg = list.banner || list.cover;
-   if (!bg) {
+   const decor = hasDecor(list.decor) ? list.decor : null;
+   const bg = list.banner || (!decor && list.cover);
+   const slot = useRef(null);
+   const map = useTgMap(decor ? [decor.logo] : []);
+   const logo = decor && decor.logo && !list.cover ? map.get(decor.logo) : null;
+   const edit = onEdit && (
+      <ButtonBase aria-label="Обложка, шапка, название" onClick={onEdit} sx={{ width: 40, height: 40, flex: "none", borderRadius: "var(--r-btn)", bgcolor: alpha("#000", 0.5), color: "#fff", backdropFilter: "blur(8px)", "&:hover": { bgcolor: alpha("#000", 0.75) } }}>
+         <RiPencilLine size={20} />
+      </ButtonBase>
+   );
+   if (!bg && !decor) {
       return (
          <Stack direction="row" sx={{ alignItems: "center", gap: 1, px: "var(--page-pad)", mb: 1.5 }}>
             {franchise ? <RiStackLine size={20} /> : <RiPlayList2Line size={20} />}
@@ -146,18 +189,29 @@ export function CollectionHead({ list, count, onEdit }) {
                {list.name}
             </Typography>
             <Typography sx={{ color: color.muted, fontSize: 15 }}>{count}</Typography>
-            <IconButton aria-label="Обложка, шапка, название" onClick={onEdit} size="small" sx={{ ml: 0.5, color: color.muted }}>
-               <RiPencilLine size={18} />
-            </IconButton>
+            {onEdit && (
+               <IconButton aria-label="Обложка, шапка, название" onClick={onEdit} size="small" sx={{ ml: 0.5, color: color.muted }}>
+                  <RiPencilLine size={18} />
+               </IconButton>
+            )}
          </Stack>
       );
    }
    return (
       <Box sx={{ position: "relative", mx: "var(--page-pad)", mb: 1.5, height: { xs: 150, md: 200 }, borderRadius: "var(--r-md)", overflow: "hidden", bgcolor: color.cover }}>
-         <Box aria-hidden component="img" src={bg} alt="" referrerPolicy="no-referrer" sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", filter: list.banner ? "none" : "blur(24px) brightness(.6)", transform: list.banner ? "none" : "scale(1.2)" }} />
-         <Box aria-hidden sx={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,0) 100%)" }} />
-         <Stack direction="row" sx={{ position: "relative", height: 1, alignItems: "flex-end", gap: 2, p: { xs: 1.5, md: 2.5 } }}>
-            {list.cover && <Box component="img" src={list.cover} alt="" referrerPolicy="no-referrer" sx={{ height: { xs: 110, md: 150 }, aspectRatio: "2 / 3", objectFit: "cover", borderRadius: "var(--r-sm)", boxShadow: "0 8px 24px rgba(0,0,0,.5)" }} />}
+         {bg && <Box aria-hidden component="img" src={bg} alt="" referrerPolicy="no-referrer" sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover", filter: list.banner ? "none" : "blur(24px) brightness(.6)", transform: list.banner ? "none" : "scale(1.2)" }} />}
+         {!list.banner && decor && <DecorPattern decor={decor} anchor={slot} showLogo={false} item={0.34} shrink={0.9} halo={0.3} sx={{ position: "absolute", inset: 0 }} />}
+         {bg && <Box aria-hidden sx={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.35) 55%, rgba(0,0,0,0) 100%)" }} />}
+         <Stack direction="row" sx={{ position: "relative", height: 1, alignItems: "flex-end", gap: 2, p: { xs: 1.5, md: 2.5 }, textShadow: decor ? "0 1px 12px #000" : "none" }}>
+            {list.cover ? (
+               <Box ref={slot} component="img" src={list.cover} alt="" referrerPolicy="no-referrer" sx={{ height: { xs: 110, md: 150 }, aspectRatio: "2 / 3", objectFit: "cover", borderRadius: "var(--r-sm)", boxShadow: "0 8px 24px rgba(0,0,0,.5)" }} />
+            ) : (
+               decor && (
+                  <Box ref={slot} sx={{ height: { xs: 96, md: 132 }, aspectRatio: "1 / 1", flex: "none", alignSelf: "center", display: "grid", placeItems: "center" }}>
+                     {logo && <TgMedia item={logo} fit="cover" sx={{ width: 1, height: 1 }} />}
+                  </Box>
+               )
+            )}
             <Box sx={{ flex: 1, minWidth: 0 }}>
                <Typography sx={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: alpha("#fff", 0.75) }}>
                   {franchise ? "Моя франшиза" : "Мой плейлист"} · {count}
@@ -166,9 +220,7 @@ export function CollectionHead({ list, count, onEdit }) {
                   {list.name}
                </Typography>
             </Box>
-            <ButtonBase aria-label="Обложка, шапка, название" onClick={onEdit} sx={{ width: 40, height: 40, borderRadius: "var(--r-btn)", bgcolor: alpha("#000", 0.5), color: "#fff", backdropFilter: "blur(8px)", "&:hover": { bgcolor: alpha("#000", 0.75) } }}>
-               <RiPencilLine size={20} />
-            </ButtonBase>
+            {edit}
          </Stack>
       </Box>
    );

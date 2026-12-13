@@ -4,13 +4,14 @@
  *
  *   npm start                (в корне репозитория; то же: node lite/tools/server.mjs)
  *
- *   http://localhost:8080/lite/     лёгкая версия   (/ ведёт сюда же)
- *   http://localhost:8080/cat       каталог Жмиля, /cat/@2txt — каталог Тохи
- *   http://localhost:8080/app/      React-версия — живая: правишь app/src, страница обновляется сама
+ *   http://localhost:3133/lite/     лёгкая версия   (/ ведёт сюда же)
+ *   http://localhost:3133/cat       каталог Жмиля, /cat/@2txt — каталог Тохи
+ *   http://localhost:3133/app/      React-версия — живая: правишь app/src, страница обновляется сама
  *   /api/vote                       живые числа голосования (ключи TG_* из .env)
  *   /api/kp-search?q=пацаны         поиск на Кинопоиске для аукциона («Где смотреть») — ключ KP_TOKEN остаётся
  *                                   на компьютере, в браузер не попадает
  *   /api/sheet                      забрать правки из Google Таблицы (SHEET_URL в .env) без перезапуска
+ *   /api/schedule     (POST)        график стримов из календаря на сайте (кнопка ✎, только здесь) → lite/data/config.js
  *   /api/sheet-push   (POST)        правки с сайта (база /app/base, «Править» в карточке) → в Google Таблицу через
  *                                   Apps Script (SHEET_SYNC_URL и SHEET_SYNC_SECRET в .env, скрипт — lite/tools/sheet-sync.gs),
  *                                   потом забирает таблицу обратно и пересобирает данные app
@@ -30,7 +31,7 @@
  */
 import http from "node:http";
 import os from "node:os";
-import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -38,7 +39,7 @@ import { ROOT, REPO, loadEnv } from "./env.mjs";
 import { readPoll } from "./vote.mjs";
 
 const env = loadEnv();
-const PORT = Number(env.PORT) || 8080;
+const PORT = Number(env.PORT) || 3133;
 const VOTE_CACHE_MS = 30 * 1000;
 const APP = path.join(REPO, "app");
 const APP_DIST = path.join(APP, "dist");
@@ -143,6 +144,7 @@ async function handle(req, res) {
    if (pathname === "/api/kp-search") return sendKpSearch(res, url.searchParams.get("q") || "");
    if (pathname === "/api/sheet") return sendSheet(res);
    if (pathname === "/api/sheet-push") return pushSheet(req, res);
+   if (pathname === "/api/schedule") return saveSchedule(req, res);
 
    // Корень → lite. #адрес браузер сохранит сам (старые ссылки /#streams/…, /#auction)
    if (pathname === "/" || pathname === "/index.html" || pathname === "/lite") return redirect(res, "/lite/" + url.search);
@@ -303,7 +305,7 @@ async function pushSheet(req, res) {
          body: JSON.stringify({ updates: body.updates || [], appends: body.appends || [], secret: env.SHEET_SYNC_SECRET || "" }),
          redirect: "follow",
       });
-      const result = await response.json();
+      const result = await readAppsScript(response);
       if (!result.ok) return json(502, { ok: false, error: result.error || "Таблица не приняла правки" });
       console.log(`Google Таблица: записал правки с сайта (ячеек: ${result.updated || 0}, новых строк: ${(result.appended || []).length}) — забираю обратно…`);
       const pulled = (env.SHEET_URL || env.SHEET_CSV_URL) && pullSheet();
@@ -311,6 +313,65 @@ async function pushSheet(req, res) {
       json(200, { ...result, ok: true, pulled: Boolean(pulled) });
    } catch (error) {
       json(502, { ok: false, error: "Apps Script не ответил: " + error.message });
+   }
+}
+
+// /api/schedule: { startHour, startMinute, endHour, endMinute, weekdays, timezone } → блок schedule в lite/data/config.js
+async function saveSchedule(req, res) {
+   const json = (status, body) => {
+      res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(JSON.stringify(body));
+   };
+   if (req.method !== "POST") return json(405, { ok: false, error: "Нужен POST" });
+   let body;
+   try {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+   } catch {
+      return json(400, { ok: false, error: "Плохой JSON" });
+   }
+   const int = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : null);
+   const values = [int(body.startHour, 23), int(body.startMinute, 59), int(body.endHour, 23), int(body.endMinute, 59)];
+   const weekdays = Array.isArray(body.weekdays) ? [...new Set(body.weekdays.filter((d) => int(d, 6) !== null))] : [];
+   if (values.includes(null) || !weekdays.length) return json(400, { ok: false, error: "Нужны время (ЧЧ:ММ) и хотя бы один день" });
+   const timezone = /^[A-Za-z_]+\/[A-Za-z_]+$/.test(body.timezone || "") ? body.timezone : "Europe/Moscow";
+   const file = path.join(ROOT, "data", "config.js");
+   const text = readFileSync(file, "utf8");
+   const eol = text.includes("\r\n") ? "\r\n" : "\n";
+   const block = ["schedule: {", `      startHour: ${values[0]},`, `      startMinute: ${values[1]},`, `      endHour: ${values[2]},`, `      endMinute: ${values[3]},`, `      weekdays: [${weekdays.join(", ")}],`, `      timezone: "${timezone}",`, "   },"].join(eol);
+   const next = text.replace(/schedule:\s*\{[^}]*\},/, block);
+   if (next === text && !/schedule:\s*\{/.test(text)) return json(500, { ok: false, error: "В lite/data/config.js не нашёлся блок schedule" });
+   writeFileSync(file, next);
+   console.log(`График стримов: ${weekdays.join(",")} ${values[0]}:${String(values[1]).padStart(2, "0")}–${values[2]}:${String(values[3]).padStart(2, "0")} → lite/data/config.js`);
+   if (vite) syncAppData();
+   json(200, { ok: true });
+}
+
+/*
+ * Ответ Apps Script → { ok, … }. Вместо JSON Google иногда отдаёт HTML-страницу (вход в аккаунт, «нет доступа»,
+ * ошибка в скрипте) — тогда не падаем на JSON.parse, а объясняем, что поправить.
+ */
+async function readAppsScript(response) {
+   const text = await response.text();
+   const type = response.headers.get("content-type") || "";
+   if (!/json/i.test(type) && /^\s*</.test(text)) {
+      const title = (text.match(/<title>([^<]*)<\/title>/i) || [])[1] || "";
+      const error = (text.match(/(?:TypeError|ReferenceError|Exception|Ошибка)[^<]{0,200}/) || [])[0] || "";
+      return {
+         ok: false,
+         error:
+            `Apps Script вернул страницу вместо данных (HTTP ${response.status}${title ? ", «" + title.trim() + "»" : ""}). ` +
+            (error
+               ? "Ошибка в скрипте: " + error.trim()
+               : "Проверь развёртывание: «Веб-приложение», доступ «Все», адрес заканчивается на /exec; после правки кода — «Новое развёртывание»."),
+      };
+   }
+   if (!response.ok && !text) return { ok: false, error: `Apps Script ответил HTTP ${response.status}` };
+   try {
+      return JSON.parse(text);
+   } catch {
+      return { ok: false, error: `Apps Script ответил не JSON (HTTP ${response.status}): ${text.slice(0, 120)}` };
    }
 }
 

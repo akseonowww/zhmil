@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "sync": "node scripts/sync.mjs",
-    "sync:offline": "node scripts/sync.mjs --offline"
+    "sync:offline": "node scripts/sync.mjs --offline",
+    "emoji": "node scripts/tg-emoji.mjs"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

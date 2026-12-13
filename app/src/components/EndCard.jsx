@@ -113,7 +113,7 @@ export default function EndCard({ title, piece, data, onContinue, onOpen, onClos
             {picks.length > 0 && (
                <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography sx={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: alpha("#fff", 0.6), mb: 1.5 }}>Посмотреть ещё</Typography>
-                  <Stack direction="row" sx={{ gap: 1.5, overflowX: "auto", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, pb: 0.5 }}>
+                  <Stack direction="row" sx={{ gap: 1.5, overflowX: "auto", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, pt: 1, pb: 1, px: "4px", mx: "-4px", mt: -1 }}>
                      {picks.map((t) => (
                         <ButtonBase
                            key={t.key}

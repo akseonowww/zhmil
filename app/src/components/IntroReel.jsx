@@ -4,6 +4,8 @@
  *      поворачивается, отъезжает и делает оборот, буквы названия прилетают из глубины и встают на места, весь логотип
  *      плавно поворачивается, чуть отъезжает и по нему проходит блик; снизу — «представляет».
  *      Звук — свой «та-дам» (lib/sound.js, синтез в браузере, без файлов и лицензий), отключается тут же кнопкой 🔊.
+ *   1½. «Вы смотрите это на ЖМИЛЕВСКИЙ.РФ» и блоки с цифрами сайта (записи, кино, аниме, игры…) — свой слайд,
+ *      настраивается в /app/settings → «Заставка» (components/WatchingSlide.jsx, lib/watching.js); цифры отсчитываются
  *   2. реакция Жмиля на фильм «Казино» — где лежит (VK Видео · ник · дата), серии и время куска
  *   3. предупреждения: возраст, мат, курение, эротика…; плашка иностранного агента, если источник в списке
  * Дальше видео во весь экран, сверху по центру логотип фильма (InlineShell.FullInfo).
@@ -21,6 +23,8 @@ import { setPref, useStore, KEYS } from "../lib/store.js";
 import { playTadum } from "../lib/sound.js";
 import { font, LinkIcon, Grain } from "../kit";
 import { RiSkipForwardLine, RiVolumeUpLine, RiVolumeMuteLine } from "../lib/icons.js";
+import { watchingConfig, useSiteNumbers, useTgEmoji } from "../lib/watching.js";
+import WatchingSlide from "./WatchingSlide.jsx";
 
 const BRAND = "ЖМИЛЕВСКИЙ.РФ";
 
@@ -63,6 +67,9 @@ export default function IntroReel({ info, onDone }) {
    const root = useRef(null);
    const prefs = useStore(KEYS.prefs);
    const soundOn = prefs.introSound !== false;
+   const watching = watchingConfig(prefs);
+   const numbers = useSiteNumbers();
+   const tg = useTgEmoji();
    const sounded = useRef(false);
    const timeline = useRef(null);
    const done = useRef(false);
@@ -114,9 +121,25 @@ export default function IntroReel({ info, onDone }) {
             .fromTo("[data-shield-shine]", { attr: { x: -60 } }, { attr: { x: 140 }, duration: 0.9, ease: "power2.inOut" }, 2.55)
             .fromTo('[data-slide="1"] [data-shine]', { xPercent: -130 }, { xPercent: 230, duration: 1.1, ease: "power2.inOut" }, 2.6)
             .from('[data-slide="1"] [data-sub]', { autoAlpha: 0, y: 10, letterSpacing: "0.9em", duration: 0.7, ease: "power2.out" }, 2.75)
-            .to('[data-slide="1"]', { autoAlpha: 0, duration: 0.5 }, 4.2)
+            .to('[data-slide="1"]', { autoAlpha: 0, duration: 0.5 }, 4.2);
 
-            // 2 — что и откуда
+         // 1½ — «Вы смотрите это на…»: надпись, название, блоки по очереди, цифры отсчитываются от нуля
+         if (watching.on) {
+            // fromTo, а не from: конечное состояние задано явно и не зависит от того, что сейчас на экране
+            tl.to('[data-slide="w"]', { autoAlpha: 1, duration: 0.3 })
+               .fromTo('[data-slide="w"] [data-w-lead]', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }, "<")
+               .fromTo('[data-slide="w"] [data-w-brand]', { autoAlpha: 0, y: 18, scale: 0.96 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: "power3.out" }, "<0.1")
+               .fromTo('[data-slide="w"] [data-w-block]', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.5, ease: "power2.out" }, "<0.25");
+            gsap.utils.toArray('[data-slide="w"] [data-w-num][data-value]').forEach((el) => {
+               const counter = { value: 0 };
+               const target = Number(el.dataset.value);
+               tl.to(counter, { value: target, duration: 1.1, ease: "power2.out", onUpdate: () => (el.textContent = Math.round(counter.value).toLocaleString("ru-RU")) }, "<");
+            });
+            tl.to('[data-slide="w"]', { autoAlpha: 0, duration: 0.4 }, "+=1.6");
+         }
+
+         // 2 — что и откуда
+         tl
             .to('[data-slide="2"]', { autoAlpha: 1, duration: 0.3 })
             .from('[data-slide="2"] [data-i]', { autoAlpha: 0, y: 16, stagger: 0.12, duration: 0.55, ease: "power2.out" }, "<")
             .to('[data-slide="2"]', { autoAlpha: 0, duration: 0.4 }, "+=1.4");
@@ -136,6 +159,8 @@ export default function IntroReel({ info, onDone }) {
    useEffect(() => {
       const onKey = (e) => {
          if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+            // Esc на полном экране — только выйти из него, заставку не пропускать (иначе видео само включается)
+            if (e.key === "Escape" && document.fullscreenElement) return;
             e.preventDefault();
             finish();
          }
@@ -213,6 +238,13 @@ export default function IntroReel({ info, onDone }) {
                </Box>
             </Stack>
          </Box>
+
+         {/* 1½ — «Вы смотрите это на ЖМИЛЕВСКИЙ.РФ» */}
+         {watching.on && (
+            <Box data-slide="w" sx={{ position: "absolute", inset: 0 }}>
+               <WatchingSlide config={watching} brand={BRAND} numbers={numbers} tg={tg} />
+            </Box>
+         )}
 
          {/* 2 — что и откуда */}
          <Box data-slide="2" sx={slide}>

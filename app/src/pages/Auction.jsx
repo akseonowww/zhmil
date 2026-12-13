@@ -25,12 +25,15 @@ import InputBase from "@mui/material/InputBase";
 import Tooltip from "@mui/material/Tooltip";
 import Dialog from "@mui/material/Dialog";
 import { alpha } from "@mui/material/styles";
-import { Btn, color, radius } from "../kit";
+import { Btn, AuctionBackdrop, color, radius } from "../kit";
+import { useDecor, hasDecor } from "../lib/decor.js";
 import { gsap, Flip, reducedMotion } from "../lib/gsap.js";
 import { simplify, count } from "../lib/format.js";
 import {
    STORAGE_KEY,
    BACKGROUND_KEY,
+   DECOR_KEY,
+   cleanDecor,
    LAYOUT_KEY,
    SETTINGS_KEY,
    HISTORY_LIMIT,
@@ -63,6 +66,10 @@ export default function Auction({ data, streamer }) {
    const [settings, setSettings] = useState(loadSettings);
    const [state, setState] = useState(() => loadState(settings));
    const [background, setBackgroundState] = useState(() => readText(BACKGROUND_KEY));
+   // Узор из Telegram: свой (этот браузер) или общий для сайта (менеджер /app/decor). Картинка главнее
+   const [ownDecor, setOwnDecor] = useState(() => cleanDecor(readJson(DECOR_KEY, null)) || null);
+   const siteDecor = useDecor().auction;
+   const decor = ownDecor || (hasDecor(siteDecor) ? siteDecor : null);
    const [editing, setEditing] = useState(false); // «Разметка»
    const [layout, setLayout] = useState(() => cleanLayout(readJson(LAYOUT_KEY, {})));
    const [winner, setWinner] = useState(null);
@@ -93,6 +100,12 @@ export default function Auction({ data, streamer }) {
       const ok = writeText(BACKGROUND_KEY, value);
       if (ok) setBackgroundState(value);
       return ok;
+   };
+
+   const setDecor = (value) => {
+      const next = cleanDecor(value) || null;
+      setOwnDecor(next);
+      writeText(DECOR_KEY, next ? JSON.stringify(next) : "");
    };
 
    // ---------- таймер ----------
@@ -203,9 +216,10 @@ export default function Auction({ data, streamer }) {
    const showRules = settings.showRules && Boolean(rules);
 
    // ---------- «Камера и настройки»: сведения и кнопки ----------
+   // Блок незаметный: без рамки и фона и уже своей зоны — его целиком закрывает камера в OBS, зрители его не видят
    const tool = { color: color.text, fontWeight: 600, "&:hover": { bgcolor: alpha("#fff", 0.08), color: "#fff" }, "&.Mui-disabled": { color: color.text, opacity: 0.35 } };
    const controls = (
-      <Stack role="toolbar" aria-label="Управление аукционом" sx={{ gap: 0.75, width: 1, maxWidth: 1, p: 1, borderRadius: `${radius.lg}`, bgcolor: alpha("#141416", 0.9), border: `1px solid ${color.border}`, backdropFilter: "blur(8px)" }}>
+      <Stack role="toolbar" aria-label="Управление аукционом" sx={{ gap: 0.5, width: "84%", maxWidth: 1, mx: "auto", p: 0.5, border: 0, bgcolor: "transparent" }}>
          {/* Сведения об ауке: время, банк, лоты */}
          <Stats startedAt={state.startedAt} endedAt={state.endedAt} total={total} lots={lots.length} buyout={settings.buyout} />
          <Stack direction="row" sx={{ gap: 0.5, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
@@ -347,6 +361,12 @@ export default function Auction({ data, streamer }) {
          {background && (
             <Box aria-hidden sx={{ position: "fixed", inset: 0, zIndex: -1, backgroundImage: `url("${background}")`, backgroundSize: "cover", backgroundPosition: "center", "&::after": { content: '""', position: "absolute", inset: 0, bgcolor: alpha("#000", 0.62) } }} />
          )}
+         {/* Или узор из Telegram во весь экран: лого в центре, кольца вокруг (цветной — приглушён, чтобы лоты читались) */}
+         {!background && decor && (
+            <AuctionBackdrop decor={decor} aria-hidden sx={{ position: "fixed", inset: 0, zIndex: -1, bgcolor: "transparent" }}>
+               {decor.tint === "color" && <Box sx={{ position: "absolute", inset: 0, bgcolor: alpha("#000", 0.45) }} />}
+            </AuctionBackdrop>
+         )}
 
          <Box
             ref={gridEl}
@@ -390,7 +410,7 @@ export default function Auction({ data, streamer }) {
          />
          <TitleDialog title={shownTitle} streamer={streamer} onClose={() => setShownTitle(null)} onCinema={(name) => setLotTarget({ name })} />
          <LotDialog target={lotTarget} lot={targetLot} titles={titles} settings={settings} onClose={() => setLotTarget(null)} onSettings={() => setSettingsOpen(true)} onLot={updateLot} />
-         <SettingsDialog open={settingsOpen} settings={settings} background={background} onChange={setSettings} onBackground={setBackground} onClose={() => setSettingsOpen(false)} />
+         <SettingsDialog open={settingsOpen} settings={settings} background={background} decor={ownDecor} siteDecor={hasDecor(siteDecor) ? siteDecor : null} onChange={setSettings} onBackground={setBackground} onDecor={setDecor} onClose={() => setSettingsOpen(false)} />
       </Box>
    );
 }
@@ -614,7 +634,7 @@ function DragHandle({ edge, onWidth, gridEl }) {
          aria-label="Граница колонки — тяни, чтобы поменять ширину"
          sx={{ position: "absolute", zIndex: 5, top: 0, bottom: 0, width: 16, cursor: "col-resize", display: "grid", placeItems: "center", touchAction: "none", ...(edge === "right" ? { right: -16 } : { left: -16 }) }}
       >
-         <Box sx={{ width: 6, height: 64, borderRadius: 4, bgcolor: "primary.main", boxShadow: "0 0 0 3px rgba(0,0,0,.5)", transition: "transform .15s", "*:hover > &": { transform: "scale(1.3)" } }} />
+         <Box sx={{ width: 6, height: 64, borderRadius: "2px", bgcolor: "primary.main", boxShadow: "0 0 0 3px rgba(0,0,0,.5)", transition: "transform .15s", "*:hover > &": { transform: "scale(1.3)" } }} />
       </Box>
    );
 }
@@ -639,7 +659,7 @@ function SplitHandle({ split, onSplit }) {
          aria-label="Граница Нейросеть / Камера — тяни, чтобы поменять высоту"
          sx={{ position: "absolute", zIndex: 5, left: 0, right: 0, top: `calc(${split}% - 8px)`, height: 16, cursor: "row-resize", display: "grid", placeItems: "center", touchAction: "none" }}
       >
-         <Box sx={{ width: 64, height: 6, borderRadius: 4, bgcolor: "primary.main", boxShadow: "0 0 0 3px rgba(0,0,0,.5)", transition: "transform .15s", "*:hover > &": { transform: "scale(1.3)" } }} />
+         <Box sx={{ width: 64, height: 6, borderRadius: "2px", bgcolor: "primary.main", boxShadow: "0 0 0 3px rgba(0,0,0,.5)", transition: "transform .15s", "*:hover > &": { transform: "scale(1.3)" } }} />
       </Box>
    );
 }

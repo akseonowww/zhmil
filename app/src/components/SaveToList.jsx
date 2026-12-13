@@ -95,7 +95,7 @@ export default function SaveToList({ item, chrono: chronoProp = null, statusKey 
             })}
             <Box component="form" onSubmit={(e) => (e.preventDefault(), create())} sx={{ display: "flex", alignItems: "center", gap: 1, px: 1.5, py: 0.5 }} onKeyDown={(e) => e.stopPropagation()}>
                <RiAddLine size={20} />
-               <InputBase value={name} onChange={(e) => setName(e.target.value)} placeholder="Новый плейлист" inputProps={{ "aria-label": "Название нового плейлиста" }} sx={{ flex: 1, fontSize: 14, px: 1, borderRadius: 1, bgcolor: alpha("#fff", 0.06) }} />
+               <InputBase value={name} onChange={(e) => setName(e.target.value)} placeholder="Новый плейлист" inputProps={{ "aria-label": "Название нового плейлиста" }} sx={{ flex: 1, fontSize: 14, px: 1, borderRadius: "2px", bgcolor: alpha("#fff", 0.06) }} />
             </Box>
 
             {chrono && <Divider />}
@@ -118,7 +118,7 @@ export default function SaveToList({ item, chrono: chronoProp = null, statusKey 
             {chrono && (
                <Box component="form" onSubmit={(e) => (e.preventDefault(), createChronology())} sx={{ display: "flex", alignItems: "center", gap: 1, px: 1.5, py: 0.5 }} onKeyDown={(e) => e.stopPropagation()}>
                   <RiAddLine size={20} />
-                  <InputBase value={chronoName} onChange={(e) => setChronoName(e.target.value)} placeholder="Новая хронология" inputProps={{ "aria-label": "Название новой хронологии" }} sx={{ flex: 1, fontSize: 14, px: 1, borderRadius: 1, bgcolor: alpha("#fff", 0.06) }} />
+                  <InputBase value={chronoName} onChange={(e) => setChronoName(e.target.value)} placeholder="Новая хронология" inputProps={{ "aria-label": "Название новой хронологии" }} sx={{ flex: 1, fontSize: 14, px: 1, borderRadius: "2px", bgcolor: alpha("#fff", 0.06) }} />
                </Box>
             )}
          </Menu>

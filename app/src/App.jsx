@@ -4,7 +4,7 @@
  * Ссылки внутри app открываются без перезагрузки страницы; старые #/zhmil/… перекидываются на новые.
  * Карточки тайтлов и записей открываются блоком под рядом в каталоге (pages/Catalog.jsx), не поверх страницы.
  */
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ThemeProvider } from "@mui/material/styles";
 import { CacheProvider } from "@emotion/react";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -25,6 +25,10 @@ import { Loader as PageLoader, EmptyState, StreamerAvatar, color } from "./kit";
 import { gsap, ScrollTrigger, reducedMotion } from "./lib/gsap.js";
 import { useStore, KEYS } from "./lib/store.js";
 import { DEV, DevBadge, devMark, devOnly, pageAllowed } from "./lib/dev.js";
+import ExternalGuard from "./components/ExternalGuard.jsx";
+import { startSmoothScroll } from "./lib/smooth.js";
+import { setSiteData } from "./lib/watching.js";
+import { usePip } from "./lib/pip.js";
 
 // Каждая страница — отдельный файл сборки: на главной не грузится код каталога и плеера
 const Home = lazy(() => import("./pages/Home.jsx"));
@@ -38,12 +42,25 @@ const Chronology = lazy(() => import("./pages/Chronology.jsx"));
 const Franchise = lazy(() => import("./pages/Franchise.jsx"));
 const Base = lazy(() => import("./pages/Base.jsx"));
 const Settings = lazy(() => import("./pages/Settings.jsx"));
+const Decor = lazy(() => import("./pages/Decor.jsx"));
 const SearchDialog = lazy(() => import("./components/SearchDialog.jsx"));
+// Плеер поверх окон (lib/pip.js) — один на сайт, не зависит от страницы; код грузится, когда его впервые открыли
+const PipPlayer = lazy(() => import("./components/PipPlayer.jsx"));
+function PipSlot() {
+   const pip = usePip();
+   return pip.item ? (
+      <Suspense fallback={null}>
+         <PipPlayer />
+      </Suspense>
+   ) : null;
+}
 
-// UI-кит, «Все записи» и База — только в разработке (lib/dev.js): на сайте в интернете их нет
-const PAGES = { home: Home, catalog: Catalog, records: Records, watch: Watch, auction: Auction, kit: Kit, history: History, chrono: Chronology, franchise: Franchise, base: Base, settings: Settings };
+// UI-кит, «Все записи», База и менеджер оформления — только в разработке (lib/dev.js): на сайте в интернете их нет
+const PAGES = { home: Home, catalog: Catalog, records: Records, watch: Watch, auction: Auction, kit: Kit, history: History, chrono: Chronology, franchise: Franchise, base: Base, settings: Settings, decor: Decor };
 // Страницы, которым для первого показа нужны записи и каталог — заставка ждёт и их
 const NEEDS_DATA = new Set(["catalog", "records", "watch", "history", "chrono", "franchise"]);
+// Как страница называется в строке «что грузится» на заставке и в загрузке страницы
+const PAGE_NAMES = { home: "главная", catalog: "каталог", records: "все записи", watch: "просмотр", auction: "аукцион", kit: "UI-кит", history: "история", chrono: "хронология", franchise: "франшиза", base: "база", settings: "настройки", decor: "оформление" };
 
 /*
  * Заставка из index.html держится, пока первая страница не готова: код страницы, данные, шрифты
@@ -86,9 +103,22 @@ function hideSplash() {
 }
 setTimeout(hideSplash, 9000); // что-то зависло — всё равно показываем сайт
 
-// Ждём шрифты и картинки первого экрана (не дольше 5 секунд)
+// Строка под полоской заставки: что сейчас грузится
+function setSplashStatus(text) {
+   const line = !splashDone && document.querySelector("[data-splash-status]");
+   if (line) line.textContent = text;
+}
+
+// Пока этот компонент на экране — на заставке написано, что грузится
+function SplashStatus({ text }) {
+   useEffect(() => setSplashStatus(text), [text]);
+   return null;
+}
+
+// Ждём шрифты и картинки первого экрана (не дольше 5 секунд). Узоры из Telegram (kit/decor.jsx) не ждём —
+// их картинки грузятся лениво и могут стоять за краем ряда
 function waitForAssets() {
-   const images = [...document.querySelectorAll("main img")].filter((img) => !img.complete && img.getBoundingClientRect().top < window.innerHeight);
+   const images = [...document.querySelectorAll("main img")].filter((img) => !img.complete && img.getBoundingClientRect().top < window.innerHeight && !img.closest("[data-decor]"));
    const loaded = images.map(
       (img) =>
          new Promise((done) => {
@@ -104,6 +134,7 @@ function Ready({ when }) {
    useEffect(() => {
       if (!when || splashDone) return;
       let alive = true;
+      setSplashStatus("Шрифты и картинки…");
       // Кадр — чтобы React успел вставить картинки страницы
       const timer = setTimeout(() => waitForAssets().then(() => alive && hideSplash()), 60);
       return () => {
@@ -135,6 +166,8 @@ export default function App() {
    const streamer = streamers ? streamers.find((s) => s.id === route.streamer) || (route.unknown ? null : fallback) || null : null;
    const scopeIds = !streamers ? [] : route.cat && route.all ? streamers.map((s) => s.id) : streamer ? [streamer.id] : [];
    const { data } = useScopeData(scopeIds);
+   // Цифры сайта для заставки «Вы смотрите это на…» (lib/watching.js)
+   useEffect(() => setSiteData(data), [data]);
    // Тема Material 3: цвет стримера (или свой из настроек) → все цвета, формы и движение (lib/m3.js)
    const prefs = useStore(KEYS.prefs);
    const themeKey = [streamer && streamer.color, prefs.seed, prefs.palette, prefs.contrast, prefs.surface, prefs.shape].join("|");
@@ -183,11 +216,54 @@ export default function App() {
 
    // Новая страница — наверх (блоки и фильтры в каталоге — нет: запись, открытая блоком, тоже не новая страница,
    // иначе каталог пересоздаётся и пропадает плавное раскрытие карточки)
+   const backNav = useRef(false); // перешли кнопкой «Назад»/«Вперёд» браузера
    const pageKey = `${route.streamer}/${route.all}/${route.page}/${route.page === "catalog" ? "" : route.param}`;
    useEffect(() => {
+      if (backNav.current) return; // «Назад» — место восстановит эффект ниже
       window.scrollTo({ top: 0, behavior: "instant" });
       requestAnimationFrame(() => ScrollTrigger.refresh());
    }, [pageKey]);
+
+   // «Назад» / «Вперёд» — на то же место страницы, где был (жанр → назад в каталог — туда, где листал)
+   const scrollMemo = useRef(new Map());
+   const urlKey = window.location.pathname + window.location.search;
+   useEffect(() => {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      const onPop = () => (backNav.current = true);
+      window.addEventListener("popstate", onPop, true);
+      return () => window.removeEventListener("popstate", onPop, true);
+   }, []);
+   useEffect(() => {
+      const memo = scrollMemo.current;
+      let frame = 0;
+      const onScroll = () => {
+         if (frame) return;
+         frame = requestAnimationFrame(() => {
+            frame = 0;
+            memo.set(urlKey, window.scrollY);
+         });
+      };
+      if (backNav.current) {
+         backNav.current = false;
+         const y = memo.get(urlKey) || 0;
+         // Страница дорисовывается не сразу — пробуем, пока она не станет достаточно высокой (до 1,5 с)
+         let tries = 0;
+         const restore = () => {
+            window.scrollTo({ top: y, behavior: "instant" });
+            if (Math.abs(window.scrollY - y) > 2 && tries++ < 30) setTimeout(restore, 50);
+            else ScrollTrigger.refresh();
+         };
+         requestAnimationFrame(restore);
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => {
+         window.removeEventListener("scroll", onScroll);
+         cancelAnimationFrame(frame);
+      };
+   }, [urlKey]);
+
+   // Мягкая прокрутка колёсиком (выключается в настройках)
+   useEffect(() => (prefs.smoothScroll === false ? undefined : startSmoothScroll()), [prefs.smoothScroll]);
 
    // «/» или Ctrl+K — поиск
    useEffect(() => {
@@ -203,25 +279,41 @@ export default function App() {
    }, []);
 
    const Page = pageAllowed(route.page) ? PAGES[route.page] : null;
+   const pageName = PAGE_NAMES[route.page] || "страница";
+   const waitingData = Boolean(streamer) && NEEDS_DATA.has(route.page) && !data;
 
    return (
       <CacheProvider value={mono ? monoEmotionCache() : normalEmotionCache()}>
       <ThemeProvider theme={theme}>
          <CssBaseline />
          {prefs.overlayScroll !== false && <OverlayScrollbar />}
+         <ExternalGuard />
+         <PipSlot />
          <Header streamer={streamer} streamers={streamers} route={route} data={data} playlists={playlists} onSearch={() => setSearchOpen(true)} />
 
          {/* Подвал всегда внизу: main — колонка на всю высоту, страница растягивается, подвал прижат к низу */}
          <Box component="main" sx={{ pt: "var(--header-h)", pb: "var(--bottom-nav-h)", minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
             {error && <DataError error={error} />}
             {error && <Ready when />}
-            {!error && !streamers && <PageLoader />}
+            {!error && !streamers && (
+               <>
+                  <PageLoader label="Загружаю список стримеров…" />
+                  <SplashStatus text="Список стримеров…" />
+               </>
+            )}
             {streamers && route.unknown && <UnknownStreamer streamers={streamers} />}
             {streamers && route.unknown && <Ready when />}
             {streamer && (
-               <Suspense fallback={<PageLoader />}>
+               <Suspense
+                  fallback={
+                     <>
+                        <PageLoader label={`Загружаю: ${pageName}…`} />
+                        <SplashStatus text={`Код страницы: ${pageName}…`} />
+                     </>
+                  }
+               >
                   {/* Каждая новая страница появляется мягко (класс page-in в styles.css) */}
-                  <Box key={pageKey} className="page-in" sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", "& > *": { flexShrink: 0 } }}>
+                  <Box key={pageKey} className={`page-in z-page z-page--${route.page || "home"}`} sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", "& > *": { flexShrink: 0 } }}>
                      {Page && devOnly(route.page) && <DevPageNote />}
                      {Page ? (
                         <Page key={pageKey} streamer={streamer} streamers={streamers} data={data} route={route} scope={route.cat && route.all ? "" : streamer.id} playlists={playlists} />
@@ -229,7 +321,8 @@ export default function App() {
                         <EmptyState title="Такой страницы нет" />
                      )}
                   </Box>
-                  <Ready when={!NEEDS_DATA.has(route.page) || Boolean(data)} />
+                  {waitingData && <SplashStatus text={`Каталог и записи: ${streamer.name}…`} />}
+                  <Ready when={!waitingData} />
                </Suspense>
             )}
             {streamer && route.page !== "auction" && <Footer streamer={streamer} />}
@@ -249,7 +342,7 @@ export default function App() {
 function Footer({ streamer }) {
    const footer = streamer.footer || {};
    return (
-      <Box component="footer" sx={{ px: { xs: "var(--page-pad)", md: "20vw" }, pt: 6, pb: 3, mt: "auto", color: color.muted, fontSize: 14 }}>
+      <Box component="footer" className="z-footer" sx={{ px: { xs: "var(--page-pad)", md: "20vw" }, pt: 6, pb: 3, mt: "auto", color: color.muted, fontSize: 14 }}>
          <Stack direction="row" sx={{ gap: 2, justifyContent: "space-between", alignItems: "center", color: color.text, fontSize: 16 }}>
             <span>{footer.text || streamer.site || streamer.name}</span>
             {footer.link && (

@@ -80,7 +80,7 @@ export default function Hero({ titles, streamer, scope, onAbout, onWatch, mobile
    };
 
    return (
-      <Box
+      <Box className="z-hero"
          ref={root}
          component="section"
          aria-roledescription="карусель"
@@ -146,7 +146,7 @@ export default function Hero({ titles, streamer, scope, onAbout, onWatch, mobile
                      aria-label={`Слайд ${i + 1}: ${t.title}`}
                      aria-current={i === index ? "true" : undefined}
                      onClick={() => go(i)}
-                     sx={{ width: i === index ? 40 : 8, height: 8, borderRadius: 4, overflow: "hidden", bgcolor: alpha("#fff", 0.32), transition: "width 500ms var(--md-sys-motion-spring-default)", "&:hover": { bgcolor: alpha("#fff", 0.55) } }}
+                     sx={{ width: i === index ? 40 : 8, height: 8, borderRadius: "2px", overflow: "hidden", bgcolor: alpha("#fff", 0.32), transition: "width 500ms var(--md-sys-motion-spring-default)", "&:hover": { bgcolor: alpha("#fff", 0.55) } }}
                   >
                      {i === index && (
                         <Box
@@ -415,7 +415,7 @@ function SlideNav({ index, count, titles, go, auto, paused }) {
                   aria-label={`Слайд ${i + 1}: ${titles[i].title}`}
                   aria-current={i === index ? "true" : undefined}
                   onClick={() => go(i)}
-                  sx={{ width: i === index ? 28 : 6, height: 6, borderRadius: 3, overflow: "hidden", bgcolor: alpha("#fff", 0.35), transition: "width 400ms var(--md-sys-motion-spring-default)", "&:hover": { bgcolor: alpha("#fff", 0.6) } }}
+                  sx={{ width: i === index ? 28 : 6, height: 6, borderRadius: "2px", overflow: "hidden", bgcolor: alpha("#fff", 0.35), transition: "width 400ms var(--md-sys-motion-spring-default)", "&:hover": { bgcolor: alpha("#fff", 0.6) } }}
                >
                   {i === index && (
                      <Box

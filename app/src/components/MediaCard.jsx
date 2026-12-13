@@ -13,14 +13,15 @@
  *   │ [▶ Смотреть] [🔖] [≡+]                             [🔇] [⛶] └───────────────┘│
  *   └──────────────────────────────────────────────────────────────────────────────┘
  *
- * Высота одна (компактно, как экран в зале); вкладки «Серии» и «Детали» открываются в этом же блоке.
- * «Смотреть» — описание остаётся слева, видео целиком справа, высота кадра та же. Навёл на видео и нажал —
- * видео на всю ширину карточки, описание уходит под него, остаётся только логотип (нажал на него — описание вернулось).
+ * Высота одна (компактно, как экран в зале); вкладки — по центру сверху, открываются в этом же блоке.
+ * Видео — фон всего блока (и под вкладками); «Смотреть» и звук размер кадра не меняют, описание остаётся поверх.
+ * corner — слева вверху (где и когда смотрели), afterTabs — справа от вкладок (оценка стримера в разработке),
+ * bottom — по центру внизу карточки, не шире 20% (строка «Сезоны»).
  * hero — карточка вместо главного слайдера: заезжает под шапку, как сам слайдер. Слайдер (Hero.jsx) собран в той же
  * геометрии (высота, колонка текста, кадр справа) — открыл «О фильме» или «Смотреть», и ничего не сдвигается.
  * На телефоне: вкладки и закрыть сверху, видео 16:9, ниже текст.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -39,7 +40,7 @@ import { gsap, useGSAP, reducedMotion } from "../lib/gsap.js";
 import { primeSound } from "../lib/sound.js";
 import { useHeroMode } from "../lib/ui.js";
 import { formatDate, plural, count } from "../lib/format.js";
-import { RiCloseLine, RiPencilLine, RiPlayFill, RiBookmarkLine, RiBookmarkFill, RiExternalLinkLine, RiArrowRightLine, RiArrowLeftLine, RiInformationLine, RiMovie2Line, RiEyeLine, RiEyeFill } from "../lib/icons.js";
+import { RiCloseLine, RiPencilLine, RiPlayFill, RiBookmarkLine, RiBookmarkFill, RiExternalLinkLine, RiArrowRightLine, RiArrowLeftLine, RiEyeLine, RiEyeFill, RiPictureInPicture2Line, RiPictureInPictureExitLine } from "../lib/icons.js";
 
 // Высота карточки на компьютере: компактно, без пустоты (≈ 580 на 1556 — как экран в зале)
 export const CARD_H = "clamp(520px, 38vw, 660px)";
@@ -65,10 +66,14 @@ export const aboutColumn = (top) => ({
 // otherScroll={false} — вкладка листает себя сама (у «Деталей» свои прокрутки у описания и у таблицы)
 // full — что показать на весь экран: { poster, logo, title, label, rating, onRate, letter, name } (InlineShell.FullInfo)
 // endCard — экран «что дальше», когда кусок дошёл до конца (поверх видео, и на весь экран тоже)
-export default function MediaCard({ root, v, mobile, hero = false, image, tabs, tab, onTab, onClose, onEdit, page, full, about, other, otherScroll = true, endCard = null, slider = null, children }) {
+export default function MediaCard({ root, v, mobile, hero = false, image, tabs, tab, onTab, onClose, onEdit, page, full, about, other, otherScroll = true, endCard = null, slider = null, corner = null, afterTabs = null, bottom = null, children }) {
    const box = useRef(null);
    const showAbout = tab === "about" || v.full;
    useHeroMode(hero); // на месте слайдера шапка остаётся прозрачной поверх кадра
+   // Подпись для плеера поверх окон (кнопка ниже и клавиша P): название и что играет
+   useEffect(() => {
+      v.pipInfo.current = full ? { title: full.title, sub: full.label } : null;
+   });
 
    // Появление: сначала строки слева по очереди (и при смене вкладки)
    useGSAP(
@@ -80,57 +85,34 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
    );
 
 
-   // Смотрят со звуком — описание остаётся, видео справа целиком. Навёл на видео и нажал (фокус уходит в плеер) —
-   // focus: видео на всю ширину, описание уходит под него, виден только логотип. Нажали вкладку — звук выкл., всё как было
+   // Смотрят со звуком — видео тем же фоном, описание поверх. Нажали вкладку — звук выкл., всё как было
    const theater = v.theater && !mobile;
-   const [focus, setFocus] = useState(false);
-   const [hoverVideo, setHoverVideo] = useState(false);
-   const hoverRef = useRef(false);
-   const onHover = (on) => {
-      hoverRef.current = on;
-      setHoverVideo(on);
-   };
-   useEffect(() => {
-      if (!theater) setFocus(false);
-   }, [theater]);
-   // Нажатие внутри плеера (VK / YouTube — чужой iframe) само до нас не доходит: окно теряет фокус, а фокус у iframe
-   useEffect(() => {
-      if (!theater || focus || !showAbout) return;
-      const onBlur = () =>
-         setTimeout(() => {
-            const el = document.activeElement;
-            if (hoverRef.current && el && el.tagName === "IFRAME" && root.current && root.current.contains(el)) setFocus(true);
-         }, 0);
-      window.addEventListener("blur", onBlur);
-      return () => window.removeEventListener("blur", onBlur);
-   }, [theater, focus, showAbout, root]);
-   useEffect(() => {
-      if (!focus) return;
-      const onKey = (e) => e.key === "Escape" && setFocus(false);
-      window.addEventListener("keydown", onKey);
-      return () => window.removeEventListener("keydown", onKey);
-   }, [focus]);
 
    const tabsBar = (
-      <CardTabs
-         tabs={tabs}
-         tab={tab}
-         onTab={(id) => {
-            if (theater) v.toggleSound();
-            onTab(id);
-         }}
-      />
+      <Stack direction="row" sx={{ alignItems: "center", gap: 1, minWidth: 0 }}>
+         <CardTabs
+            tabs={tabs}
+            tab={tab}
+            onTab={(id) => {
+               if (theater && !v.inPip) v.toggleSound(); // видео поверх окон — играет дальше там
+               onTab(id);
+            }}
+         />
+         {afterTabs}
+      </Stack>
+   );
+   // Поверх окон: видео в окне поверх всего (lib/pip.js); уже там — вернуть сюда
+   const pipButton = v.canPip && (
+      <Tooltip title={v.inPip ? "Вернуть сюда (P)" : "Смотреть поверх окон (P)"}>
+         <IconButton aria-label={v.inPip ? "Вернуть видео сюда" : "Смотреть поверх окон"} aria-pressed={v.inPip} onClick={v.popOut} sx={{ ...glass, width: 40, height: 40, color: v.inPip ? "primary.main" : "#fff" }}>
+            {v.inPip ? <RiPictureInPictureExitLine size={20} /> : <RiPictureInPicture2Line size={20} />}
+         </IconButton>
+      </Tooltip>
    );
    const tools = (
       <Stack direction="row" sx={{ gap: 1, alignItems: "center", flex: "none" }}>
-         {theater && showAbout && (
-            <Tooltip title={focus ? "Вернуть описание (Esc)" : "Видео на всю карточку — или просто нажми на видео"}>
-               <Button onClick={() => setFocus(!focus)} startIcon={focus ? <RiInformationLine size={18} /> : <RiMovie2Line size={18} />} sx={{ ...glass, height: 40, px: 1.75, fontSize: 14 }}>
-                  {focus ? "Описание" : "Только видео"}
-               </Button>
-            </Tooltip>
-         )}
          {slider}
+         {pipButton}
          {onEdit && (
             <Tooltip title="Править: время, серии, источники → Google Таблица">
                <IconButton aria-label="Править" onClick={onEdit} sx={{ ...glass, width: 40, height: 40 }}>
@@ -153,7 +135,7 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
       </Stack>
    );
    const intro = v.intro && <IntroReel info={v.intro} onDone={v.finishIntro} />;
-   const fullInfo = v.full && !v.intro && <FullInfo {...full} onExit={v.toggleFullscreen} />;
+   const fullInfo = v.full && !v.intro && <FullInfo {...full} actions={[{ label: "Смотреть поверх окон (P)", icon: <RiPictureInPicture2Line size={24} />, onClick: v.popOut }, ...((full && full.actions) || [])]} time={v.time} onExit={v.toggleFullscreen} />;
 
    // ---------- телефон: как отдельная страница — слева «назад», дальше вкладки ----------
    if (mobile) {
@@ -168,7 +150,7 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
                <Box sx={{ flex: 1, minWidth: 0 }}>{tabsBar}</Box>
                {tools}
             </Stack>
-            <MediaFrame v={v} image={image} mobile controls />
+            <MediaFrame v={v} image={image} mobile controls title={full && full.title} sub={full && full.label} />
             {fullInfo}
             <Box data-tab={tab} sx={{ px: 2, pt: 1.5, pb: 3 }}>
                {tab === "about" ? about : other}
@@ -183,7 +165,7 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
    // ---------- компьютер ----------
    const top = hero ? "var(--header-h)" : "0px";
    return (
-      <Box
+      <Box className="z-card"
          ref={root}
          sx={{
             position: "relative",
@@ -194,9 +176,13 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
             height: hero ? `calc(${CARD_H} + var(--header-h))` : CARD_H,
          }}
       >
-         {showAbout ? (
-            <MediaFrame v={v} image={image} controls theaterTop={`calc(${top} + ${TOP_BAR}px)`} focus={focus} onHover={theater ? onHover : undefined} />
-         ) : (
+         {/* Кадр — только на «Обзоре»; но если видео смотрят поверх окон, кадр (и его iframe в окне) живёт и на других вкладках, скрытый */}
+         {(showAbout || v.inPip) && (
+            <Box sx={{ position: "absolute", inset: 0, display: showAbout ? "block" : "none" }}>
+               <MediaFrame v={v} image={image} controls title={full && full.title} sub={full && full.label} />
+            </Box>
+         )}
+         {!showAbout && (
             <Box aria-hidden sx={{ position: "absolute", inset: 0, overflow: "hidden" }}>
                {image && <Box component="img" src={image} alt="" referrerPolicy="no-referrer" sx={{ width: 1, height: 1, objectFit: "cover", filter: "blur(36px) brightness(.32)", transform: "scale(1.15)" }} />}
             </Box>
@@ -204,30 +190,14 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
          {fullInfo}
          {!v.full && (
             <>
-               <Stack ref={box} direction="row" sx={{ position: "absolute", top, left: 0, right: 0, height: TOP_BAR, alignItems: "center", gap: 2, px: "var(--page-pad)", zIndex: 3 }}>
-                  <Stack direction="row" sx={{ flex: 1, minWidth: 0, alignItems: "center", gap: 2 }}>
-                     {tabsBar}
-                  </Stack>
-                  {tools}
-               </Stack>
+               {/* Верхняя строка: слева — где и когда смотрели, по центру — вкладки, справа — кнопки */}
+               <Box ref={box} sx={{ position: "absolute", top, left: 0, right: 0, height: TOP_BAR, display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)", alignItems: "center", gap: 2, px: "var(--page-pad)", zIndex: 3 }}>
+                  <Box sx={{ minWidth: 0 }}>{corner}</Box>
+                  {tabsBar}
+                  <Box sx={{ justifySelf: "end" }}>{tools}</Box>
+               </Box>
                {showAbout ? (
-                  <Box
-                     data-tab="about"
-                     onClick={focus ? () => setFocus(false) : undefined}
-                     title={focus ? "Вернуть описание" : undefined}
-                     sx={{
-                        ...aboutColumn(top),
-                        // Навёл на видео — описание чуть гаснет (нажмёшь — уйдёт под видео); focus — виден только логотип
-                        opacity: theater && hoverVideo && !focus ? 0.55 : 1,
-                        transition: "opacity .35s",
-                        pointerEvents: focus ? "none" : "auto",
-                        ...(theater && { "& [data-anim]": { transition: "opacity .35s, transform .45s cubic-bezier(.2,.8,.2,1)" } }),
-                        ...(focus && {
-                           "& [data-anim]:not([data-keep])": { opacity: 0, transform: "translateY(24px)", pointerEvents: "none" },
-                           "& [data-keep]": { pointerEvents: "auto", cursor: "pointer" },
-                        }),
-                     }}
-                  >
+                  <Box data-tab="about" sx={aboutColumn(top)}>
                      {about}
                   </Box>
                ) : (
@@ -260,6 +230,11 @@ export default function MediaCard({ root, v, mobile, hero = false, image, tabs, 
                )}
             </>
          )}
+         {bottom && showAbout && !v.full && (
+            <Box className="card-bottom" sx={{ position: "absolute", zIndex: 3, left: "50%", bottom: 20, transform: "translateX(-50%)", width: "20%", minWidth: 240, "& > *": { width: 1, maxWidth: "none" } }}>
+               {bottom}
+            </Box>
+         )}
          {intro}
          {endCard}
          {children}
@@ -273,7 +248,7 @@ export const glass = { borderRadius: "var(--r-btn)", color: "#fff", bgcolor: alp
 export function CardTabs({ tabs, tab, onTab }) {
    if (tabs.length < 2) return null;
    return (
-      <Stack direction="row" role="tablist" sx={{ gap: 0.5, overflowX: "auto", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}>
+      <Stack direction="row" role="tablist" className="card-tabs" sx={{ gap: 0.5, p: 0.5, bgcolor: alpha("#000", 0.45), backdropFilter: "blur(10px)", borderRadius: "2px", overflowX: "auto", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}>
          {tabs.map((t) => {
             const on = tab === t.id;
             return (
@@ -284,22 +259,21 @@ export function CardTabs({ tabs, tab, onTab }) {
                   onClick={() => onTab(t.id)}
                   sx={{
                      flex: "none",
-                     height: 36,
-                     px: 1.75,
-                     borderRadius: "8px",
+                     height: 32,
+                     px: 1.5,
+                     borderRadius: "2px",
                      fontSize: { xs: 14, md: 15 },
                      fontWeight: 700,
-                     color: on ? "#fff" : alpha("#fff", 0.5),
-                     bgcolor: on ? alpha("#2a2a2e", 0.92) : "transparent",
-                     backdropFilter: on ? "blur(10px)" : "none",
+                     color: on ? "#09090B" : alpha("#fff", 0.78),
+                     bgcolor: on ? "#fff" : "transparent",
                      transition: "color .2s, background-color .2s, transform .15s",
-                     "&:hover": { color: "#fff", bgcolor: on ? alpha("#2a2a2e", 0.92) : alpha("#fff", 0.06) },
+                     "&:hover": { color: on ? "#09090B" : "#fff", bgcolor: on ? "#fff" : alpha("#fff", 0.12) },
                      "&:active": { transform: "scale(0.97)" },
                   }}
                >
                   {t.label}
                   {t.badge != null && (
-                     <Box component="span" sx={{ ml: 0.75, fontSize: 12, color: alpha("#fff", on ? 0.6 : 0.45), fontWeight: 600 }}>
+                     <Box component="span" sx={{ ml: 0.75, fontSize: 12, color: on ? alpha("#09090B", 0.55) : alpha("#fff", 0.5), fontWeight: 600 }}>
                         {t.badge}
                      </Box>
                   )}
@@ -320,7 +294,7 @@ export function Kicker({ children, edited }) {
          </Box>
          {edited && (
             <Tooltip title="Есть правка, ещё не отправленная в Google Таблицу">
-               <Box component="span" sx={{ flex: "none", fontSize: 11, px: 0.75, py: 0.25, borderRadius: "3px", bgcolor: alpha("#ffb020", 0.18), color: "#ffc24d", letterSpacing: "0.04em" }}>
+               <Box component="span" sx={{ flex: "none", fontSize: 11, px: 0.75, py: 0.25, borderRadius: "2px", bgcolor: alpha("#ffb020", 0.18), color: "#ffc24d", letterSpacing: "0.04em" }}>
                   правка
                </Box>
             </Tooltip>
@@ -408,7 +382,7 @@ export function SourceLine({ sources, reactions = [], onReactions, max = 4 }) {
                   height: 32,
                   pl: 0.75,
                   pr: 1.25,
-                  borderRadius: "8px",
+                  borderRadius: "2px",
                   bgcolor: alpha("#fff", 0.05),
                   border: "1px solid rgba(255, 255, 255, 0.08)",
                   backdropFilter: "blur(8px)",
@@ -430,7 +404,7 @@ export function SourceLine({ sources, reactions = [], onReactions, max = 4 }) {
                   </Box>
                )}
                {s.label && (
-                  <Box component="span" sx={{ fontSize: 11, px: 0.6, py: 0.1, borderRadius: "3px", bgcolor: alpha("#3BB33B", 0.2), color: "#6fdc6f", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                  <Box component="span" sx={{ fontSize: 11, px: 0.6, py: 0.1, borderRadius: "2px", bgcolor: alpha("#3BB33B", 0.2), color: "#6fdc6f", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                      {s.label}
                   </Box>
                )}

@@ -1,5 +1,5 @@
 /*
- * Разделы только для разработки: UI-кит, «Все записи стримов», База (таблица каталога).
+ * Разделы только для разработки: UI-кит, «Все записи стримов», База (таблица каталога), Оформление из Telegram.
  * Видны, когда сайт запущен у себя (npm start / npm run dev — режим разработки Vite).
  * На сайте в интернете (сборка для Vercel) их нет: ссылки спрятаны, адреса ведут в каталог / «Такой страницы нет».
  * В разработке такие блоки помечены: жёлтая пунктирная рамка и плашка DEV (devMark, <DevBadge />).
@@ -9,7 +9,7 @@ import { createElement } from "react";
 export const DEV = Boolean(import.meta.env && import.meta.env.DEV);
 
 // Страницы только для разработки
-export const DEV_PAGES = new Set(["kit", "records", "base"]);
+export const DEV_PAGES = new Set(["kit", "records", "base", "decor"]);
 export const devOnly = (page) => DEV_PAGES.has(page);
 export const pageAllowed = (page) => DEV || !DEV_PAGES.has(page);
 
@@ -34,7 +34,7 @@ export function DevBadge({ sx }) {
             height: 18,
             padding: "0 6px",
             marginLeft: 8,
-            borderRadius: 4,
+            borderRadius: "2px",
             fontSize: 10,
             fontWeight: 800,
             letterSpacing: "0.08em",

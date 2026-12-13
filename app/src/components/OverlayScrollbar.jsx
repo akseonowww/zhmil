@@ -123,7 +123,7 @@ export default function OverlayScrollbar() {
                top: 0,
                right: active ? 3 : 4,
                width: active ? 10 : 6,
-               borderRadius: "3px",
+               borderRadius: "2px",
                bgcolor: active ? "rgba(255,255,255,.62)" : "rgba(255,255,255,.38)",
                boxShadow: "0 0 0 1px rgba(0,0,0,.35)",
                opacity: shown ? 1 : 0,

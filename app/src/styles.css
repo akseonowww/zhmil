@@ -1,5 +1,13 @@
 /* Глобальное, чего нет в теме MUI: скроллбары, ряды со свайпом, затухание краёв */
 
+/* Цвета типов — как typeColor в kit/tokens.js */
+:root {
+   --color-movie: #fe0000;
+   --color-anime: #1fae4b;
+   --color-cartoon: #8653ff;
+   --color-game: #66707a;
+}
+
 html {
    -webkit-text-size-adjust: 100%;
    scroll-behavior: smooth;
@@ -77,6 +85,12 @@ html.overlay-scroll::-webkit-scrollbar {
    mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent);
 }
 
+/* Обрезка текста многоточием: в 1, 2 или 3 строки */
+.clamp-1 {
+   overflow: hidden;
+   white-space: nowrap;
+   text-overflow: ellipsis;
+}
 .clamp-2 {
    display: -webkit-box;
    -webkit-line-clamp: 2;
@@ -219,4 +233,218 @@ html.overlay-scroll::-webkit-scrollbar {
 }
 .page-in {
    animation: page-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* ---------- мини-плеер (components/MiniDock.jsx) ---------- */
+/* Видео со звуком прокрутили из вида — кадр переезжает сюда, в правый нижний угол. Пустой угол не виден */
+.mini-host {
+   position: fixed;
+   right: 16px;
+   bottom: 16px;
+   z-index: 1290; /* над шапкой, под окнами */
+   width: clamp(280px, 24vw, 420px);
+   aspect-ratio: 16 / 9;
+   display: none;
+   overflow: hidden;
+   background: #000;
+   border: 1px solid rgba(255, 255, 255, 0.14);
+   border-radius: 2px;
+   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.7);
+}
+.mini-host.on {
+   display: block;
+   animation: mini-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mini-screen {
+   position: absolute;
+   inset: 0;
+}
+/* Сверху на кадре: название, «Вернуться», ✕ — видны при наведении (на телефоне всегда) */
+.mini-bar {
+   position: absolute;
+   top: 0;
+   left: 0;
+   right: 0;
+   z-index: 1;
+   display: flex;
+   align-items: flex-start;
+   gap: 4px;
+   padding: 6px 6px 20px 6px;
+   background: linear-gradient(180deg, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+   opacity: 0;
+   transition: opacity 0.2s;
+   pointer-events: none;
+}
+.mini-bar > * {
+   pointer-events: auto;
+}
+.mini-host:hover .mini-bar,
+.mini-host.near .mini-bar,
+.mini-host:focus-within .mini-bar {
+   opacity: 1;
+}
+@media (hover: none) {
+   .mini-bar {
+      opacity: 1;
+   }
+}
+@media (max-width: 899.95px) {
+   .mini-host {
+      right: 10px;
+      bottom: calc(var(--bottom-nav-h, 0px) + 10px);
+      width: min(58vw, 280px);
+   }
+   /* Внутри окна (карточка на телефоне) нижней панели нет */
+   .MuiModal-root > .mini-host {
+      bottom: calc(10px + env(safe-area-inset-bottom));
+   }
+}
+@keyframes mini-in {
+   from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+   }
+}
+@media (prefers-reduced-motion: reduce) {
+   .mini-host.on {
+      animation: none;
+   }
+}
+
+/* ---------- плеер поверх (components/PipPlayer.jsx) ---------- */
+/* Полоска сверху: название, «Вернуть на сайт», ✕ — видна при наведении (на телефоне всегда) */
+.pip-bar {
+   position: absolute;
+   top: 0;
+   left: 0;
+   right: 0;
+   z-index: 1;
+   display: flex;
+   align-items: flex-start;
+   gap: 4px;
+   padding: 6px 6px 20px 6px;
+   color: #fff;
+   background: linear-gradient(180deg, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+   opacity: 0;
+   transition: opacity 0.2s;
+   user-select: none;
+}
+.pip-surface:hover .pip-bar,
+.pip-surface.near .pip-bar,
+.pip-float:hover .pip-bar,
+.pip-float.near .pip-bar,
+.pip-float.dragging .pip-bar,
+.pip-float:focus-within .pip-bar {
+   opacity: 1;
+}
+@media (hover: none) {
+   .pip-bar {
+      opacity: 1;
+   }
+}
+/* Окно внутри сайта: как «картинка в картинке» — в углу, поверх всего, тянется и прилипает к углам */
+.pip-float {
+   position: fixed;
+   z-index: 1350; /* поверх окон сайта, под подсказками */
+   width: clamp(300px, 28vw, 480px);
+   aspect-ratio: 16 / 9;
+   overflow: hidden;
+   background: #000;
+   color: #fff;
+   border: 1px solid rgba(255, 255, 255, 0.16);
+   border-radius: 2px;
+   box-shadow: 0 20px 70px rgba(0, 0, 0, 0.75);
+   animation: mini-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pip-tl,
+.pip-tr {
+   top: calc(var(--header-h) + 12px);
+}
+.pip-bl,
+.pip-br {
+   bottom: 16px;
+}
+.pip-tl,
+.pip-bl {
+   left: 16px;
+}
+.pip-tr,
+.pip-br {
+   right: 16px;
+}
+.pip-float.dragging {
+   box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85);
+}
+/* Пока тянешь — iframe не ловит мышь, иначе окно «отпускается» над видео */
+.pip-float.dragging iframe {
+   pointer-events: none;
+}
+.pip-float.dragging .pip-bar {
+   cursor: grabbing !important;
+}
+/* Уголок размера — со стороны центра экрана */
+.pip-resize {
+   position: absolute;
+   z-index: 2;
+   width: 18px;
+   height: 18px;
+   touch-action: none;
+}
+.pip-br .pip-resize {
+   left: 0;
+   top: 0;
+   cursor: nwse-resize;
+}
+.pip-bl .pip-resize {
+   right: 0;
+   top: 0;
+   cursor: nesw-resize;
+}
+.pip-tr .pip-resize {
+   left: 0;
+   bottom: 0;
+   cursor: nesw-resize;
+}
+.pip-tl .pip-resize {
+   right: 0;
+   bottom: 0;
+   cursor: nwse-resize;
+}
+/* Уголок размера с полоской заголовка: у нижних углов он слева/справа сверху — полоска начинается правее */
+.pip-br .pip-bar {
+   padding-left: 20px;
+}
+.pip-bl .pip-bar {
+   padding-right: 20px;
+}
+@media (max-width: 899.95px) {
+   .pip-float {
+      width: min(60vw, 300px);
+   }
+   .pip-bl,
+   .pip-br {
+      bottom: calc(var(--bottom-nav-h, 0px) + 10px);
+   }
+   .pip-tl,
+   .pip-bl {
+      left: 10px;
+   }
+   .pip-tr,
+   .pip-br {
+      right: 10px;
+   }
+   .pip-sub,
+   .mini-sub {
+      display: none;
+   }
+}
+@media (prefers-reduced-motion: reduce) {
+   .pip-float {
+      animation: none;
+   }
+}
+/* Место под iframe источника в окне поверх (переезжает вместе с ним, см. PipPlayer.jsx) */
+.pip-screen {
+   position: absolute;
+   inset: 0;
 }

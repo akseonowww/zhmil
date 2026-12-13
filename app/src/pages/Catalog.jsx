@@ -28,6 +28,8 @@ import {
    TopTile,
    FranchiseTile,
    ChronoTile,
+   DecorHead,
+   DecorCover,
    Btn,
    Loader,
    EmptyState,
@@ -52,7 +54,8 @@ import { useStreamerData } from "../lib/data.js";
 import { useCatalog, chronologySpan } from "../lib/catalog.js";
 import { useGSAP, reveal, revealOnScroll } from "../lib/gsap.js";
 import { RiCloseLine, RiFlashlightFill, RiAddLine, RiRoadMapLine } from "../lib/icons.js";
-import { DEV } from "../lib/dev.js";
+import { DEV, devMark } from "../lib/dev.js";
+import { useDecor, decorOf, decorHref, sectionByType } from "../lib/decor.js";
 
 const byLastDate = (a, b) => String(b.lastDate || "").localeCompare(String(a.lastDate || ""));
 
@@ -84,6 +87,7 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
    const history = useStore(KEYS.history);
    const positions = useStore(KEYS.watch);
    const cat = useCatalog(data, { playlists });
+   const decor = useDecor(); // оформление из Telegram: жанры, разделы, плейлисты (lib/decor.js)
 
    // Адрес блока (фильм, игра, запись) или списка. Пока блок открыт, список берём из прошлого адреса списка
    const catRoute = route.cat || { kind: "catalog", slugs: [] };
@@ -220,6 +224,8 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
    const libraryKeys = Object.keys(statuses).filter((k) => k.startsWith("title:") && data.titleByKey.has(k.slice(6)) && MEDIA_STATUSES.some((s) => s.id === statuses[k]));
    const isOpen = (kind, key, row) => Boolean(open && open.kind === kind && open.key === key && open.row === row);
    const showHero = !filtering && section === "all" && data.titles.length > 0;
+   // Страница раздела «Кино», «Аниме», «Игры» без других фильтров — шапка с оформлением, если оно есть
+   const sectionDecor = type && !q && !tag && !playlist && !status && sectionByType(type) ? decorOf(decor, "sections", sectionByType(type).key) : null;
 
    // Обложка тайтла в ряду row
    const poster = (row) => (title) => (
@@ -355,10 +361,26 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
          )}
 
          {/* ---------- плейлист: квадратная обложка, название, вложенные ---------- */}
-         {playlist && <PlaylistHead chain={chain} scope={scope} count={filtered ? filtered.streams.length : 0} data={data} order={playlistOrder} onOrder={setPlaylistOrder} />}
+         {playlist && <PlaylistHead chain={chain} scope={scope} count={filtered ? filtered.streams.length : 0} data={data} order={playlistOrder} onOrder={setPlaylistOrder} decor={decorOf(decor, "playlists", chain.map((p) => p.slug).join("/"))} />}
 
-         {/* ---------- страница жанра: большой заголовок ---------- */}
-         {tag && !q && !playlist && !type && !status && (
+         {/* ---------- страница жанра: большой заголовок (с оформлением из Telegram — шапка с лого и узором) ---------- */}
+         {tag && !q && !playlist && !type && !status && decorOf(decor, "genres", tag) && (
+            <DecorHead
+               decor={decorOf(decor, "genres", tag)}
+               kicker="Жанр"
+               title={tag}
+               sub={filtered && [filtered.titles.length && count(filtered.titles.length, "тайтл", "тайтла", "тайтлов"), filtered.streams.length && count(filtered.streams.length, "видео", "видео", "видео")].filter(Boolean).join(" · ")}
+               actions={
+                  <>
+                     {DEV && <DecorEditLink group="genres" itemKey={tag} />}
+                     <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })} sx={{ borderRadius: "var(--r-sm)" }}>
+                        ← Каталог
+                     </Btn>
+                  </>
+               }
+            />
+         )}
+         {tag && !q && !playlist && !type && !status && !decorOf(decor, "genres", tag) && (
             <Stack direction="row" data-reveal sx={{ px: "var(--page-pad)", mb: 3, gap: 2, alignItems: "flex-end", flexWrap: "wrap" }}>
                <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography sx={{ color: color.muted, fontSize: 13, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Жанр</Typography>
@@ -371,13 +393,32 @@ export default function Catalog({ streamer, streamers, data, route, scope = "", 
                      </Typography>
                   )}
                </Box>
+               {DEV && <DecorEditLink group="genres" itemKey={tag} />}
                <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })} sx={{ borderRadius: "var(--r-sm)" }}>
                   ← Каталог
                </Btn>
             </Stack>
          )}
 
-         {filtering && !(tag && !q && !playlist && !type && !status) && (
+         {/* ---------- страница раздела (Кино, Аниме, Игры) с оформлением: шапка с лого и узором ---------- */}
+         {sectionDecor && (
+            <DecorHead
+               decor={sectionDecor}
+               kicker="Раздел"
+               title={sectionByType(type).label}
+               sub={filtered && [filtered.titles.length && count(filtered.titles.length, "тайтл", "тайтла", "тайтлов"), filtered.streams.length && count(filtered.streams.length, "видео", "видео", "видео")].filter(Boolean).join(" · ")}
+               actions={
+                  <>
+                     {DEV && <DecorEditLink group="sections" itemKey={sectionByType(type).key} />}
+                     <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })} sx={{ borderRadius: "var(--r-sm)" }}>
+                        ← Каталог
+                     </Btn>
+                  </>
+               }
+            />
+         )}
+
+         {filtering && !(tag && !q && !playlist && !type && !status) && !sectionDecor && (
             <Stack direction="row" sx={{ px: "var(--page-pad)", gap: 1, flexWrap: "wrap", mb: 2 }}>
                {(playlist || listCat.kind === "games") && (
                   <Btn size="sm" tone="soft" href={catHref(scope, { kind: "catalog" })} sx={{ borderRadius: "var(--r-sm)" }}>
@@ -497,6 +538,8 @@ function PageHead({ section, q, filtering, cat }) {
 
 function Shelves({ data, cat, streamer, shelf, history }) {
    const { poster, streamTile, panelFor, scope, playlists, select, isOpen } = shelf;
+   const decor = useDecor();
+   const look = (key) => decorOf(decor, "sections", key);
    const sorted = useMemo(() => data.titles.slice().sort(byLastDate), [data]);
    const fresh = sorted.filter((t) => t.type !== "game").slice(0, 20);
    const films = sorted.filter((t) => t.type === "film");
@@ -520,7 +563,7 @@ function Shelves({ data, cat, streamer, shelf, history }) {
    return (
       <>
          {days.length > 0 && (
-            <Row title="Продолжить просмотр" count={days.reduce((n, d) => n + d.items.length, 0)} href={href(scope || streamer.id, "history")} panel={panelFor("history")}>
+            <Row title="Продолжить просмотр" count={days.reduce((n, d) => n + d.items.length, 0)} href={href(scope || streamer.id, "history")} panel={panelFor("history")} decor={look("history")} kind="history">
                {days.flatMap((day) => {
                   if (shown >= 16) return [];
                   const items = day.items.slice(0, 16 - shown);
@@ -542,6 +585,7 @@ function Shelves({ data, cat, streamer, shelf, history }) {
                count={top.label}
                gap={2.5}
                panel={panelFor("top")}
+               decor={look("top")} kind="top"
             >
                {top.titles.map((t, i) => (
                   <TopTile
@@ -560,42 +604,43 @@ function Shelves({ data, cat, streamer, shelf, history }) {
             </Row>
          )}
          {fresh.length > 0 && (
-            <Row title="Новинки на стримах" panel={panelFor("fresh")}>
+            <Row title="Новинки на стримах" panel={panelFor("fresh")} decor={look("fresh")} kind="fresh">
                {fresh.map(poster("fresh"))}
             </Row>
          )}
          {cat.franchises.length > 0 && (
-            <Row title="Франшизы" count={cat.franchises.length} gap={2}>
+            <Row title="Франшизы" count={cat.franchises.length} gap={2} decor={look("franchises")} kind="franchises">
                {cat.franchises.map((f) => (
                   <FranchiseTile key={f.key} franchise={f} href={franchiseHref(f.key)} />
                ))}
             </Row>
          )}
          {films.length > 0 && (
-            <Row title="Кино" count={films.length} href={catHref(scope, { kind: "catalog", extra: { type: "film" } })} panel={panelFor("films")}>
+            <Row title="Кино" count={films.length} href={catHref(scope, { kind: "catalog", extra: { type: "film" } })} panel={panelFor("films")} decor={look("films")} kind="films">
                {films.slice(0, 40).map(poster("films"))}
             </Row>
          )}
          {cat.chronologies.length > 0 && (
-            <Row title="Хронологии" count={cat.chronologies.length} gap={2}>
+            <Row title="Хронологии" count={cat.chronologies.length} gap={2} decor={look("chronologies")} kind="chronologies">
                {cat.chronologies.map((c) => (
                   <ChronoTile key={c.id} chrono={c} span={chronologySpan(c)} href={chronoHref(c.id)} />
                ))}
             </Row>
          )}
          {anime.length > 0 && (
-            <Row title="Аниме" count={anime.length} href={catHref(scope, { kind: "catalog", extra: { type: "anime" } })} panel={panelFor("anime")}>
+            <Row title="Аниме" count={anime.length} href={catHref(scope, { kind: "catalog", extra: { type: "anime" } })} panel={panelFor("anime")} decor={look("anime")} kind="anime">
                {anime.slice(0, 40).map(poster("anime"))}
             </Row>
          )}
          {genres.length > 0 && (
-            <Row title="Жанры">
+            <Row title="Жанры" decor={look("genres")} kind="genres">
                {genres.map((g, i) => (
                   <GenreTile
                      key={g.name}
                      name={g.name}
                      count={g.count}
                      index={i}
+                     decor={decorOf(decor, "genres", g.name)}
                      onClick={() => {
                         // Жанр — отдельная страница: наверх и большой заголовок
                         window.scrollTo({ top: 0, behavior: "instant" });
@@ -606,24 +651,24 @@ function Shelves({ data, cat, streamer, shelf, history }) {
             </Row>
          )}
          {other.length > 0 && (
-            <Row title="Сериалы и мульты" count={other.length} panel={panelFor("other")}>
+            <Row title="Сериалы и мульты" count={other.length} panel={panelFor("other")} decor={look("other")} kind="other">
                {other.map(poster("other"))}
             </Row>
          )}
          {games.length > 0 && (
-            <Row title="Игры" count={games.length} href={catHref(scope, { kind: "games" })} panel={panelFor("games")}>
+            <Row title="Игры" count={games.length} href={catHref(scope, { kind: "games" })} panel={panelFor("games")} decor={look("games")} kind="games">
                {games.map(poster("games"))}
             </Row>
          )}
          {lists.length > 0 && (
-            <Row title="Плейлисты" count={lists.length}>
+            <Row title="Плейлисты" count={lists.length} decor={look("playlists")} kind="playlists">
                {lists.map(({ playlist, count: n }) => (
-                  <PlaylistTile key={playlist.slug} name={playlist.name} cover={playlist.cover} count={n} href={playlistHref(scope, playlist.slug)} />
+                  <PlaylistTile key={playlist.slug} name={playlist.name} cover={playlist.cover} count={n} href={playlistHref(scope, playlist.slug)} decor={decorOf(decor, "playlists", playlist.slug)} />
                ))}
             </Row>
          )}
          {/* «все ›» ведёт во «Все записи» — эта страница только в разработке */}
-         <Row title="Записи стримов" count={data.streams.length} href={DEV ? catHref(scope, { kind: "records" }) : undefined} panel={panelFor("streams")}>
+         <Row title="Записи стримов" count={data.streams.length} href={DEV ? catHref(scope, { kind: "records" }) : undefined} panel={panelFor("streams")} decor={look("streams")} kind="streams">
             {data.streams.slice(0, 24).map((s) => streamTile("streams", { meta: (s.date || "").slice(0, 4) })(s))}
          </Row>
       </>
@@ -749,7 +794,7 @@ function NewChronoTile({ onClick }) {
 // ---------------- шапка плейлиста ----------------
 
 // Квадратная обложка 1:1, название (с родителем), сколько записей и вложенные плейлисты
-function PlaylistHead({ chain, scope, count: total, data, order, onOrder }) {
+function PlaylistHead({ chain, scope, count: total, data, order, onOrder, decor }) {
    const playlist = chain[chain.length - 1];
    const slugs = chain.map((p) => p.slug);
    const children = data
@@ -775,13 +820,22 @@ function PlaylistHead({ chain, scope, count: total, data, order, onOrder }) {
                color: alpha("#fff", 0.6),
             }}
          >
-            {playlist.name.charAt(0)}
-            {playlist.cover && (
-               <Box component="img" src={playlist.cover} alt="" onError={(e) => e.currentTarget.remove()} sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover" }} />
+            {decor ? (
+               <DecorCover decor={decor} sx={{ position: "absolute", inset: 0 }} />
+            ) : (
+               <>
+                  {playlist.name.charAt(0)}
+                  {playlist.cover && (
+                     <Box component="img" src={playlist.cover} alt="" onError={(e) => e.currentTarget.remove()} sx={{ position: "absolute", inset: 0, width: 1, height: 1, objectFit: "cover" }} />
+                  )}
+               </>
             )}
          </Box>
          <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ color: color.muted, fontSize: 13, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}>Плейлист</Typography>
+            <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
+               <Typography sx={{ color: color.muted, fontSize: 13, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}>Плейлист</Typography>
+               {DEV && <DecorEditLink group="playlists" itemKey={slugs.join("/")} />}
+            </Stack>
             <Typography component="h2" sx={{ fontSize: { xs: 26, md: 38 }, fontWeight: 600, lineHeight: 1.1 }}>
                {chain.map((p) => p.name).join(" · ")}
             </Typography>
@@ -919,3 +973,11 @@ function OtherStreamer({ streamer }) {
    );
 }
 
+// Только в разработке: «Оформление» — в менеджер /app/decor на этой штуке (жанр, раздел, плейлист)
+function DecorEditLink({ group, itemKey }) {
+   return (
+      <Btn size="sm" tone="soft" href={decorHref(group, itemKey)} sx={{ borderRadius: "var(--r-sm)", ...devMark }}>
+         Оформление
+      </Btn>
+   );
+}

@@ -12,7 +12,8 @@ import Typography from "@mui/material/Typography";
 import InputBase from "@mui/material/InputBase";
 import Dialog from "@mui/material/Dialog";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { Btn, IconBtn, Field, Segmented, Switch, color, radius } from "../../kit";
+import { Btn, IconBtn, Field, Segmented, Switch, AuctionBackdrop, color, radius } from "../../kit";
+import { DecorDialog } from "../../components/DecorEditor.jsx";
 import { CINEMAS, DEFAULT_SETTINGS, exportSettings, importSettings, formatSum } from "./model.js";
 import { paper } from "./Dialogs.jsx";
 import { RiCloseLine, RiAddLine, RiEyeLine, RiEyeOffLine, RiDownload2Line, RiUpload2Line, RiFileCopyLine, RiCheckLine, RiImageAddLine, RiDeleteBin6Line } from "../../lib/icons.js";
@@ -120,7 +121,10 @@ function shrinkImage(file) {
    });
 }
 
-export default function SettingsDialog({ open, settings, background, onChange, onBackground, onClose }) {
+// Пока открыты настройки, аукцион за окном размыт и затемнён — как в онлайн-кинотеатрах
+const BLUR_BACKDROP = { bgcolor: "rgba(0, 0, 0, 0.55)", backdropFilter: "blur(28px) saturate(0.6)", WebkitBackdropFilter: "blur(28px) saturate(0.6)" };
+
+export default function SettingsDialog({ open, settings, background, decor, siteDecor, onChange, onBackground, onDecor, onClose }) {
    const mobile = useMediaQuery("(max-width:600px)");
    const [showKey, setShowKey] = useState(false);
    const [bgUrl, setBgUrl] = useState("");
@@ -128,6 +132,7 @@ export default function SettingsDialog({ open, settings, background, onChange, o
    const [importText, setImportText] = useState("");
    const [importOpen, setImportOpen] = useState(false);
    const [message, setMessage] = useState(null); // { ok, text } — итог экспорта/импорта
+   const [decorOpen, setDecorOpen] = useState(false);
    const fileInput = useRef(null);
    const imageInput = useRef(null);
 
@@ -150,7 +155,7 @@ export default function SettingsDialog({ open, settings, background, onChange, o
       }
    };
 
-   const exported = () => exportSettings(settings, background);
+   const exported = () => exportSettings(settings, background, decor);
    const download = () => {
       const blob = new Blob([exported()], { type: "application/json" });
       const a = document.createElement("a");
@@ -177,6 +182,7 @@ export default function SettingsDialog({ open, settings, background, onChange, o
       if (result.error) return setMessage({ ok: false, text: result.error });
       onChange(result.settings);
       if (result.background !== undefined) onBackground(result.background);
+      if (result.decor !== undefined) onDecor(result.decor);
       setImportText("");
       setImportOpen(false);
       setMessage({ ok: true, text: "Настройки загружены" });
@@ -190,7 +196,7 @@ export default function SettingsDialog({ open, settings, background, onChange, o
    };
 
    return (
-      <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" fullScreen={mobile} slotProps={paper} scroll="paper">
+      <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" fullScreen={mobile} slotProps={{ ...paper, backdrop: { sx: BLUR_BACKDROP } }} scroll="paper">
          <Stack direction="row" sx={{ alignItems: "center", px: 2.5, py: 1.75, borderBottom: `1px solid ${color.border}` }}>
             <Typography sx={{ flex: 1, fontWeight: 700, fontSize: 20 }}>Настройки аукциона</Typography>
             <IconBtn size="sm" tone="ghost" aria-label="Закрыть" onClick={onClose}>
@@ -248,7 +254,7 @@ export default function SettingsDialog({ open, settings, background, onChange, o
                </Box>
             </Section>
 
-            <Section title="Фон" note="Картинка под всем аукционом, приглушённая. Хранится в этом браузере">
+            <Section title="Фон" note="Картинка или узор из Telegram под всем аукционом, приглушённые. Хранится в этом браузере">
                <Stack direction={{ xs: "column", sm: "row" }} sx={{ gap: 2, alignItems: { xs: "stretch", sm: "flex-start" } }}>
                   <Box sx={{ width: { xs: 1, sm: 200 }, flex: "none", aspectRatio: "16 / 9", borderRadius: `${radius.md}`, overflow: "hidden", bgcolor: color.surface, display: "grid", placeItems: "center", border: `1px solid ${color.border}` }}>
                      {background ? <Box component="img" src={background} alt="Фон аукциона" sx={{ width: 1, height: 1, objectFit: "cover" }} /> : <Typography sx={{ color: color.muted, fontSize: 13 }}>Без картинки</Typography>}
@@ -283,6 +289,30 @@ export default function SettingsDialog({ open, settings, background, onChange, o
                      {bgError && <Typography sx={{ color: "#ff6b6b", fontSize: 13 }}>{bgError}</Typography>}
                   </Stack>
                </Stack>
+               {/* Узор из Telegram: лого в центре и 2–5 эмодзи, стикеров или гифок кольцами (lib/decor.js) */}
+               <Stack direction={{ xs: "column", sm: "row" }} sx={{ gap: 2, mt: 2, alignItems: { xs: "stretch", sm: "center" } }}>
+                  <AuctionBackdrop decor={decor || siteDecor} sx={{ width: { xs: 1, sm: 200 }, flex: "none", aspectRatio: "16 / 9", borderRadius: `${radius.md}`, border: `1px solid ${color.border}`, display: "grid", placeItems: "center" }}>
+                     {!decor && !siteDecor && <Typography sx={{ color: color.muted, fontSize: 13, position: "relative" }}>Без узора</Typography>}
+                  </AuctionBackdrop>
+                  <Stack sx={{ gap: 1, flex: 1, minWidth: 0 }}>
+                     <Typography sx={{ fontWeight: 600, fontSize: 15 }}>Узор из Telegram</Typography>
+                     <Typography sx={{ color: color.muted, fontSize: 13 }}>
+                        {background ? "Сейчас стоит картинка — она главнее узора. " : ""}
+                        {decor ? "Свой узор — в этом браузере." : siteDecor ? "Сейчас — общий узор сайта. Можно поставить свой." : "Лого и 2–5 эмодзи, стикеров или гифок кольцами вокруг него."}
+                     </Typography>
+                     <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap" }}>
+                        <Btn size="sm" tone="soft" onClick={() => setDecorOpen(true)}>
+                           {decor ? "Поменять узор…" : "Свой узор…"}
+                        </Btn>
+                        {decor && (
+                           <Btn size="sm" tone="danger" startIcon={<RiDeleteBin6Line size={16} />} onClick={() => onDecor(null)}>
+                              Убрать
+                           </Btn>
+                        )}
+                     </Stack>
+                  </Stack>
+               </Stack>
+               <DecorDialog open={decorOpen} title="Узор для фона аукциона" value={decor} onChange={onDecor} onClose={() => setDecorOpen(false)} preview={(value) => <AuctionBackdrop decor={value} sx={{ aspectRatio: "16 / 9", borderRadius: `${radius.sm}`, border: `1px solid ${color.border}` }} />} />
             </Section>
 
             <Section title="Ссылки на сайты" note={"Где смотреть лоты. {name} — название лота, {kp} — номер на Кинопоиске; второй адрес — когда номер известен. Отмеченный сайт открывает кнопка «Посмотреть» у победителя"}>
